@@ -190,21 +190,13 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
         for (var g = 0; g < groups.Count; g++)
         {
             var group = groups[g];
-            var itemCount = ((group.LastIndex + 1) - group.StartIndex);
+            var itemCount = GridSize;
 
             var totalPreferredSize = 0f;
-            var totalFlexibleSize = 0f;
-            for (var i = group.StartIndex; i <= group.LastIndex; i++)
-            {
-                totalPreferredSize += GetChildSize(rectChildren[i], axis);
-
-                if (isControlled)
-                    totalFlexibleSize += LayoutUtility.GetFlexibleSize(rectChildren[i], axis);
-            }
 
             var totalSpacing = spacing * (itemCount - 1);
             var remainingSpace = (availableSpace - (totalPreferredSize + totalSpacing));
-            var shouldDistribute = (isControlled) && (remainingSpace > 0.001f) && ((isForceExpanded) || (totalFlexibleSize > 0));
+            var shouldDistribute = (isControlled) && (remainingSpace > 0.001f) && ((isForceExpanded) || (availableSpace > 0));
 
             var position = (shouldDistribute)
                 ? paddingStart
@@ -221,11 +213,9 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
                 if (shouldDistribute)
                 {
                     var flexibleSize = LayoutUtility.GetFlexibleSize(child, axis);
-                    var distributionRatio = (totalFlexibleSize > 0)
-                        ? flexibleSize / totalFlexibleSize
-                        : 1f / itemCount;
+                    var distributionRatio = 1f / itemCount;
 
-                    childSize += remainingSpace * distributionRatio;
+                    childSize = remainingSpace * distributionRatio;
                 }
 
                 if (isControlled)
