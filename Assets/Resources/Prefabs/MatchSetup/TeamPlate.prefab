@@ -37,8 +37,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 243.51, y: -238}
-  m_SizeDelta: {x: 455.02, y: 0}
+  m_AnchoredPosition: {x: 230, y: -238}
+  m_SizeDelta: {x: 428, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &5185820706675030196
 MonoBehaviour:
@@ -1188,6 +1188,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   playerSlotContainer: {fileID: 8456860295291003933}
+  button_increaseSlot: {fileID: 2469577631120918019}
+  button_decreaseSlot: {fileID: 7777847557336796616}
+  button_removeTeam: {fileID: 2009474096093656259}
 --- !u!1 &8896025928223478423
 GameObject:
   m_ObjectHideFlags: 0
