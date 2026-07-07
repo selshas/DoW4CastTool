@@ -54,7 +54,7 @@ public abstract class Popup : MonoBehaviour
     /// <summary>
     /// Set the popup state to closed
     /// </summary>
-    public void Close()
+    public virtual void Close()
     {
         State = PopupState.Closing;
         OnClosed();
