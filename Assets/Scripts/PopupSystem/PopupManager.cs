@@ -4,7 +4,6 @@ using UnityEngine.UI;
 using System.Reflection;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 
 [RequireComponent(typeof(Canvas))]
 [RequireComponent(typeof(GraphicRaycaster))]
