@@ -29,8 +29,7 @@ public class UIItemList<T> : IEnumerable<GameObject>
 
         DestroyInstances();
 
-        for (var i = 0; i < items.Count; i++)
-            InstantiateItem(items[i], i);
+        UpdateItems(items);
     }
 
     /// <summary>
@@ -56,6 +55,9 @@ public class UIItemList<T> : IEnumerable<GameObject>
     /// </summary>
     public void UpdateItems(IList<T> items)
     {
+        if (items == null)
+            return;
+
         var newCount = items.Count;
 
         for (var i = instances.Count; i < newCount; i++)
