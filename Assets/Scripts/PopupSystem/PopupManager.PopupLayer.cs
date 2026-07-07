@@ -92,6 +92,20 @@ public partial class PopupManager
         /// </summary>
         public void ClearAll()
         {
+            Instance.veilingLayerIds.Remove(LayerId);
+            if (Instance.veilingLayerIds.Count == 0)
+            {
+                Instance.veil.gameObject.SetActive(false);
+                Instance.veil.transform.SetAsLastSibling();
+            }
+
+            Instance.inputBlockingLayerIds.Remove(LayerId);
+            if (Instance.inputBlockingLayerIds.Count == 0)
+            {
+                Instance.raycastBlocker.gameObject.SetActive(false);
+                Instance.raycastBlocker.transform.SetAsLastSibling();
+            }
+
             if (coroutine != null)
             {
                 Instance.StopCoroutine(coroutine);
@@ -205,9 +219,13 @@ public partial class PopupManager
 
             if (Instance.inputBlockingLayerIds.Count == 0)
                 Instance.RestoreCanvasInteraction();
+            else
+                Instance.raycastBlocker.UpdateSiblingIndex();
 
             if (Instance.veilingLayerIds.Count == 0)
                 Instance.veil.Disappear();
+            else
+                Instance.veil.UpdateSiblingIndex();
 
             Instance.UpdateLayerInteractableState();
 
