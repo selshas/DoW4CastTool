@@ -84,23 +84,23 @@ public partial class PopupManager : GlobalSingletonBehaviour<PopupManager>
     /// <summary>
     /// Push a popup on the visible stack. New popup will replace current visible popup, 
     /// </summary>
-    public void OverrideCurrentPopup<T>(int layerId, PopupConfiguration config = null) where T : Popup
+    public T OverrideCurrentPopup<T>(int layerId, PopupConfiguration config = null) where T : Popup
     {
         if (!popupLayers.TryGetValue(layerId, out var popupLayer))
             popupLayer = CreateLayer(layerId);
 
-        popupLayer.OverrideCurrentPopup<T>(config);
+        return popupLayer.OverrideCurrentPopup<T>(config);
     }
 
     /// <summary>
     /// Reserve a popup into the queue. Enqueued popup will showup in FIFO.
     /// </summary>
-    public void ShowPopup<T>(int layerId, PopupConfiguration config = null) where T : Popup
+    public T ShowPopup<T>(int layerId, PopupConfiguration config = null) where T : Popup
     {
         if (!popupLayers.TryGetValue(layerId, out var popupLayer))
             popupLayer = CreateLayer(layerId);
 
-        popupLayer.ShowPopup<T>(config);
+        return popupLayer.ShowPopup<T>(config);
     }
 
     public void ClearAll()

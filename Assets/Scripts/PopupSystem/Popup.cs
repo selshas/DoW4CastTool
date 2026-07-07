@@ -11,6 +11,8 @@ public abstract class Popup : MonoBehaviour
         Closed = 5,
     }
 
+    public int LayerId = -1;
+
     public delegate void PopupButtonEvent(Popup popup);
 
     public PopupConfiguration Config;

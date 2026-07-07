@@ -42,7 +42,7 @@ public partial class PopupManager
         /// <summary>
         /// Push a popup on the visible stack. New popup will replace current visible popup, 
         /// </summary>
-        public void OverrideCurrentPopup<T>(PopupConfiguration config = null) where T : Popup
+        public T OverrideCurrentPopup<T>(PopupConfiguration config = null) where T : Popup
         {
             // Retrieve current popup back to the queue.
             if (IsProcessing && CurrentPopup != null)
@@ -54,6 +54,7 @@ public partial class PopupManager
             config ??= PopupConfiguration.Default;
 
             var popup = Instance.CreatePopupInstance<T>(LayerId);
+            popup.LayerId = LayerId;
             popup.Config = config;
             popup.OnInitialize();
             reservingQueue.Insert(0, popup);
@@ -62,25 +63,28 @@ public partial class PopupManager
                 Instance.StopCoroutine(coroutine);
 
             coroutine = Instance.StartCoroutine(Process());
+
+            return popup;
         }
 
         /// <summary>
         /// Reserve a popup into the queue. Enqueued popup will showup in FIFO.
         /// </summary>
-        public void ShowPopup<T>(PopupConfiguration config = null) where T : Popup
+        public T ShowPopup<T>(PopupConfiguration config = null) where T : Popup
         {
             config ??= PopupConfiguration.Default;
 
             var popup = Instance.CreatePopupInstance<T>(LayerId);
+            popup.LayerId = LayerId;
             popup.Config = config;
             popup.OnInitialize();
 
             reservingQueue.Add(popup);
 
-            if (IsProcessing)
-                return;
-
-            coroutine = Instance.StartCoroutine(Process());
+            if (!IsProcessing)
+                coroutine = Instance.StartCoroutine(Process());
+            
+            return popup;
         }
 
         /// <summary>
