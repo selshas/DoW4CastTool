@@ -153,6 +153,8 @@ public partial class PopupManager : GlobalSingletonBehaviour<PopupManager>
 
     private void RestoreCanvasInteraction()
     {
+        raycastBlocker.gameObject.SetActive(false);
+
         foreach (var cache in cachedInteractableState)
         {
             var canvasGroup = cache.Key;
