@@ -51,7 +51,6 @@ public partial class PopupManager
             var veilingLayer = Instance.popupLayers[veilingLayerId];
             
             var veilingLayerIndex = veilingLayer.RectTransform.GetSiblingIndex();
-            var siblingIndex = transform.GetSiblingIndex();
             transform.SetSiblingIndex(veilingLayerIndex);
         }
 

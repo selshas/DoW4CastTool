@@ -27,7 +27,7 @@ public partial class PopupManager
             LayerId = layerId;
 
             var layerRoot = Instance.PopupLayerContainer;
-            var gameObject = new GameObject(layerId.ToString(), typeof(RectTransform), typeof(CanvasGroup), typeof(CanvasRenderer));
+            var gameObject = new GameObject(layerId.ToString(), typeof(RectTransform), typeof(CanvasGroup));
 
             RectTransform = gameObject.GetComponent<RectTransform>();
             RectTransform.SetParent(layerRoot, false);

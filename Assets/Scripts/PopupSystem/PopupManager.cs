@@ -67,11 +67,11 @@ public partial class PopupManager : GlobalSingletonBehaviour<PopupManager>
     {
         if (!prefabCache.TryGetValue(typeof(T), out var prefab))
         {
-            var preabAttr = typeof(T).GetCustomAttribute<PrefabAttribute>();
-            if (preabAttr == null)
+            var prefabAttr = typeof(T).GetCustomAttribute<PrefabAttribute>();
+            if (prefabAttr == null)
                 throw new InvalidOperationException($"Popup '{typeof(T).Name}' requires [Prefab()] attribute.");
 
-            var prefabPath = preabAttr.PrefabPath;
+            var prefabPath = prefabAttr.PrefabPath;
             prefab = Resources.Load<GameObject>(prefabPath);
             if (prefab == null)
                 throw new MissingReferenceException($"Prefab '{prefabPath}' doesn't exist.");
