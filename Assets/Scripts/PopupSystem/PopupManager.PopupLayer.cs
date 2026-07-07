@@ -104,6 +104,7 @@ public partial class PopupManager
             {
                 Instance.raycastBlocker.gameObject.SetActive(false);
                 Instance.raycastBlocker.transform.SetAsLastSibling();
+                Instance.RestoreCanvasInteraction();
             }
 
             if (coroutine != null)
