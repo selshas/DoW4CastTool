@@ -13,6 +13,9 @@ public class OutgameAppController : AppController
     public float timeToHoldToQuit = 2.0f;
     protected float timer_quit = 0.0f;
 
+    public bool IsInteractable
+        => GetComponentInParent<Canvas>().GetComponent<CanvasGroup>().interactable;
+
     /// <summary>
     /// Registers the singleton instance, initializes overlays, and wires toggle listeners.
     /// </summary>
@@ -38,13 +41,25 @@ public class OutgameAppController : AppController
         AddInputCmd(
             DeviceType.Keyboard, (uint)KeyCode.VcF1,
             InputState.Pressed,
-            (self) => ToggleApp<MatchSetup>()
+            (self) => 
+            {
+                if (!IsInteractable)
+                    return;
+
+                ToggleApp<MatchSetup>();
+            }
         );
 
         AddInputCmd(
             DeviceType.Keyboard, (uint)KeyCode.VcF2,
             InputState.Pressed,
-            (self) => ToggleApp<KnownPlayerListManager>()
+            (self) =>
+            {
+                if (!IsInteractable)
+                    return;
+
+                ToggleApp<KnownPlayerListManager>();
+            }
         );
 
         #region Exit Command
@@ -53,6 +68,9 @@ public class OutgameAppController : AppController
             InputState.Released,
             (self) =>
             {
+                if (!IsInteractable)
+                    return;
+
                 timer_quit = 0.0f;
                 terminationOverlay.SetActive(false);
             }
@@ -62,6 +80,9 @@ public class OutgameAppController : AppController
             InputState.Hold,
             (self) =>
             {
+                if (!IsInteractable)
+                    return;
+
                 timer_quit += Time.deltaTime;
 
                 terminationOverlay.SetActive(true);
