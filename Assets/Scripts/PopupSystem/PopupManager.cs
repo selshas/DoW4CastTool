@@ -1,36 +1,69 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Reflection;
-using System.Collections;
 using System.Collections.Generic;
 
 [RequireComponent(typeof(Canvas))]
 [RequireComponent(typeof(GraphicRaycaster))]
 public partial class PopupManager : GlobalSingletonBehaviour<PopupManager>
 {
-    private Canvas canvas;
-
-    private List<Popup> reservingQueue = new List<Popup>();
+    private readonly Dictionary<int, PopupLayer> popupLayers = new Dictionary<int, PopupLayer>();
 
     private Dictionary<Type, GameObject> prefabCache = new Dictionary<Type, GameObject>();
+    private Dictionary<CanvasGroup, bool> cachedInteractableState = new Dictionary<CanvasGroup, bool>();
 
-    private Coroutine coroutine = null;
-
-    [SerializeField] private GameObject InputBlocker;
-    [SerializeField] private Transform PopupContainer;
-
-    [HideInInspector] public Popup CurrentPopup = null;
+    [SerializeField] private Transform PopupLayerContainer;
+    private Veil veil;
+    private RaycastBlocker raycastBlocker;
 
     public bool IsProcessing
-        => (coroutine != null);
+        => popupLayers.Any(x => x.Value.IsProcessing);
+
+    private readonly SortedSet<int> inputBlockingLayerIds = new SortedSet<int>();
+    private readonly SortedSet<int> veilingLayerIds = new SortedSet<int>();
+
+    public bool IsBlockingInput
+        => (inputBlockingLayerIds.Count > 0);
+
+    public Color VeilColor = new Color(0, 0, 0, 0.5f);
 
     protected override void OnInitialize()
     {
-        canvas = GetComponent<Canvas>();
+        CreateRaycastBlockerObject();
+        CreateVeilObject();
     }
 
-    private T GetPopupInstance<T>() where T : Popup
+    private RaycastBlocker CreateRaycastBlockerObject()
+    {
+        var blockerObject = new GameObject("RaycastBlocker", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement), typeof(RaycastBlocker));
+        raycastBlocker = blockerObject.GetComponent<RaycastBlocker>();
+
+        return raycastBlocker;
+    }
+
+    private Veil CreateVeilObject()
+    {
+        var veilObject = new GameObject("Veil", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement), typeof(Veil));
+        veil = veilObject.GetComponent<Veil>();
+
+        return veil;
+    }
+
+    private PopupLayer CreateLayer(int layerId)
+    {
+        if (Instance.popupLayers.ContainsKey(layerId))
+            throw new ArgumentException($"[{nameof(PopupManager)}] Layer '{layerId}' already exists.");
+
+        var popupLayer = new PopupLayer(layerId);
+        Instance.popupLayers.Add(layerId, popupLayer);
+        RearrangeLayerObjects();
+
+        return popupLayer;
+    }
+
+    private T CreatePopupInstance<T>(int layerId) where T : Popup
     {
         if (!prefabCache.TryGetValue(typeof(T), out var prefab))
         {
@@ -41,7 +74,8 @@ public partial class PopupManager : GlobalSingletonBehaviour<PopupManager>
             prefabCache.Add(typeof(T), prefab);
         }
 
-        var popupObj = Instantiate(prefab, PopupContainer);
+        var popupLayer = popupLayers[layerId];
+        var popupObj = Instantiate(prefab, popupLayer.RectTransform);
         var popup = popupObj.GetComponent<T>();
 
         return popup;
@@ -50,144 +84,102 @@ public partial class PopupManager : GlobalSingletonBehaviour<PopupManager>
     /// <summary>
     /// Push a popup on the visible stack. New popup will replace current visible popup, 
     /// </summary>
-    public void OverrideCurrentPopup<T>(PopupConfiguration config = null) where T : Popup
+    public void OverrideCurrentPopup<T>(int layerId, PopupConfiguration config = null) where T : Popup
     {
-        // Retrieve current popup back to the queue.
-        if (IsProcessing && CurrentPopup != null)
-        {
-            reservingQueue.Insert(0, CurrentPopup);
-            CurrentPopup.Close();
-        }
+        if (!popupLayers.TryGetValue(layerId, out var popupLayer))
+            popupLayer = CreateLayer(layerId);
 
-        config ??= PopupConfiguration.Default;
-        
-        var popup = GetPopupInstance<T>();
-        popup.Config = config;
-        popup.OnInitialize();
-        reservingQueue.Insert(0, popup);
-
-        if (CurrentPopup != null)
-            StopCoroutine(coroutine);
-
-        coroutine = StartCoroutine(Process());
+        popupLayer.OverrideCurrentPopup<T>(config);
     }
 
     /// <summary>
     /// Reserve a popup into the queue. Enqueued popup will showup in FIFO.
     /// </summary>
-    public void ShowPopup<T>(PopupConfiguration config = null) where T : Popup
+    public void ShowPopup<T>(int layerId, PopupConfiguration config = null) where T : Popup
     {
-        config ??= PopupConfiguration.Default;
+        if (!popupLayers.TryGetValue(layerId, out var popupLayer))
+            popupLayer = CreateLayer(layerId);
 
-        var popup = GetPopupInstance<T>();
-        popup.Config = config;
-        popup.OnInitialize();
-
-        reservingQueue.Add(popup);
-
-        if (IsProcessing)
-            return;
-
-        coroutine = StartCoroutine(Process());
+        popupLayer.ShowPopup<T>(config);
     }
 
     public void ClearAll()
     {
-        if (coroutine != null)
-        {
-            StopCoroutine(coroutine);
-            coroutine = null;
-        }
-
-        if (CurrentPopup != null)
-        {
-            Destroy(CurrentPopup.gameObject);
-            CurrentPopup = null;
-        }
-
-        ClearReservedPopups();
+        foreach (var popupLayer in popupLayers.Values)
+            popupLayer.ClearAll();
     }
 
-    public void ClearReservedPopups()
+    public void ClearReservedPopups(int layerId)
     { 
-        foreach (var popup in reservingQueue)
-            Destroy(popup.gameObject);
-            
-        reservingQueue.Clear();
+        var popupLayer = popupLayers[layerId];
+        popupLayer.ClearReservedPopups();
     }
 
-    private IEnumerator Process()
+    private void RearrangeLayerObjects()
     {
-        // Loop until the reserving queue is empty.
-        while (reservingQueue.Count > 0)
-        {
-            // Dequeue
-            CurrentPopup = reservingQueue[0];
-            reservingQueue.RemoveAt(0);
+        var sortedLayers = popupLayers.OrderBy(x => x.Key).Select(x => x.Value).ToArray();
+        for (var i = 0; i < sortedLayers.Length; i++)
+            sortedLayers[i].RectTransform.SetAsLastSibling();
 
-            // Stand by the next popup
-            CurrentPopup.Lifetime = CurrentPopup.Config.Lifetime;
-            
-            SetInputBlockingState(CurrentPopup.Config.UsingBlocker);
-
-            // Execute Opening event
-            CurrentPopup.gameObject.SetActive(true);
-            CurrentPopup.Open();
-            while (CurrentPopup.State != Popup.PopupState.Opened)
-            {
-                yield return null;
-                continue;
-            }
-
-            // Wait until the popup has been closed.
-            while (CurrentPopup != null && CurrentPopup.State != Popup.PopupState.Closed)
-            {
-                // When Lifetime is infinite
-                if (CurrentPopup.Lifetime == float.PositiveInfinity)
-                {
-                    yield return null; // Loop forever until the popup is manually closed.
-                    continue;
-                }
-
-                // When Lifetime is finite
-                else if (CurrentPopup.Lifetime > 0.0f)
-                {
-                    yield return null;
-
-                    CurrentPopup.Lifetime -= Time.deltaTime;
-                    continue;
-                }
-                
-                // Lifetime ended
-                if (CurrentPopup.State == Popup.PopupState.Opened)
-                    CurrentPopup.Close(); // The manager automatically close current popup.
-            }
-        }
-
-        SetInputBlockingState(false);
-        coroutine = null;
+        raycastBlocker.UpdateSiblingIndex();
+        veil.UpdateSiblingIndex();
     }
 
-    private void SetInputBlockingState(bool blocking)
+    private void CacheCanvasInteractableState()
     {
-        if (InputBlocker == null)
-            return;
-
-        InputBlocker?.SetActive(blocking);
-
-        var canvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+        var canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         foreach (var canvas in canvases)
         {
-            if (!canvas.isRootCanvas || !canvas.isActiveAndEnabled)
-                continue;
-
-            if (canvas == this.canvas)
+            if (!canvas.isRootCanvas)
                 continue;
 
             if (!canvas.TryGetComponent<CanvasGroup>(out var canvasGroup))
                 continue;
 
-            canvasGroup.interactable = !blocking;
+            cachedInteractableState.TryAdd(canvasGroup, canvasGroup.interactable);
+        }
+    }
+
+    private void DisableCanvasInteraction()
+    {
+        CacheCanvasInteractableState();
+
+        foreach (var cache in cachedInteractableState)
+        {
+            var canvasGroup = cache.Key;
+            canvasGroup.interactable = false;
+        }
+    }
+
+    private void RestoreCanvasInteraction()
+    {
+        foreach (var cache in cachedInteractableState)
+        {
+            var canvasGroup = cache.Key;
+            var state = cache.Value;
+
+            canvasGroup.interactable = state;
+        }
+
+        cachedInteractableState.Clear();
+    }
+
+    private void UpdateLayerInteractableState()
+    {
+        // all popup layers become interactable if no layer is blocking.
+        if (inputBlockingLayerIds.Count == 0)
+        {
+            foreach (var popupLayer in popupLayers.Values)
+                popupLayer.CanvasGroup.interactable = true;
+
+            return;
+        }
+        // Block all layers below the peak blocking popup. while the blocking layer and the above remains interactable.
+        else
+        {
+            var blockingLayerId = inputBlockingLayerIds.Max;
+            foreach (var popupLayer in popupLayers.Values)
+                popupLayer.CanvasGroup.interactable = (popupLayer.LayerId >= blockingLayerId);
         }
     }
 

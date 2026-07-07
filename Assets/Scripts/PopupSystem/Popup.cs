@@ -7,7 +7,8 @@ public abstract class Popup : MonoBehaviour
         Opening = 1,
         Opened = 2,
         Closing = 3,
-        Closed = 4,
+        Destroying = 4,
+        Closed = 5,
     }
 
     public delegate void PopupButtonEvent(Popup popup);
@@ -47,16 +48,21 @@ public abstract class Popup : MonoBehaviour
     /// </summary>
     public virtual void OnClosed()
     {
+        if (State == PopupState.Destroying)
+            Destroy(gameObject);
+
         State = PopupState.Closed;
-        Destroy(gameObject);
     }
 
     /// <summary>
     /// Set the popup state to closed
     /// </summary>
-    public virtual void Close()
+    public virtual void Close(bool destroyAfter = true)
     {
-        State = PopupState.Closing;
+        State = destroyAfter ? PopupState.Destroying : PopupState.Closing;
         OnClosed();
     }
+
+    public virtual void Close()
+        => Close(true);
 }
