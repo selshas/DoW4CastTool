@@ -6,14 +6,33 @@ using UnityEngine;
 /// </summary>
 public abstract class SingletonBehaviour<T> : MonoBehaviour where T : SingletonBehaviour<T>
 {
-    public static T Instance { get; private set; }
+    private static T instance;
+    public static T Instance
+    {
+        get
+        {
+            if (instance == null)
+            {
+                instance = FindAnyObjectByType<T>(FindObjectsInactive.Include);
+                if (instance == null)
+                    throw new MissingReferenceException($"SingletonBehaviour '{typeof(T).Name}' doesn't have a reference in the current scene.");
+
+                instance.OnInitialize();
+            }
+
+            return instance;
+        }
+    }
 
     /// <summary>
     /// Sets up the singleton instance with DontDestroyOnLoad. Duplicates are destroyed immediately.
     /// </summary>
     protected virtual void Awake()
     {
-        if (Instance != null)
+        if (instance == this)
+            return;
+
+        if (instance != null)
         {
             Debug.Log($"Singleton '{nameof(T)}' already exists. Destroy new comer");
 
@@ -21,7 +40,8 @@ public abstract class SingletonBehaviour<T> : MonoBehaviour where T : SingletonB
             return;
         }
 
-        Instance = (T)this;
+        instance = (T)this;
+
         OnInitialize();
     }
 
@@ -33,7 +53,7 @@ public abstract class SingletonBehaviour<T> : MonoBehaviour where T : SingletonB
         if (Instance != this)
             return;
 
-        Instance = null;
+        instance = null;
         OnDispose();
     }
 
