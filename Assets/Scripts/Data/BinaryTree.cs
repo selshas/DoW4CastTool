@@ -123,6 +123,9 @@ public class BinaryTree<T>
         Depth = targetDepth;
     }
 
+    /// <summary>
+    /// Get all leafNodes
+    /// </summary>
     public Node[] GetLeafNodes()
         => GetNodesByDepth(Depth);
 
@@ -134,11 +137,20 @@ public class BinaryTree<T>
         return new Span<Node>(nodes, i, j - i).ToArray();
     }
 
-    public Node GetNode(int depth, int index)
+    /// <summary>
+    /// Get a node by depth and the index along the depth
+    /// </summary>
+    public Node GetNodeByDepth(int depth, int index)
     {
         var i = GetNodeIndexStartsAtDepth(depth) + index;
         return nodes[i];
     }
+
+    /// <summary>
+    /// Get a node by its unique index.
+    /// </summary>
+    public Node GetNode(int index)
+        => nodes[index];
 
     public Node GetParent(Node parent)
         => nodes[parent.ParentIndex];
