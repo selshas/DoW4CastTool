@@ -26,12 +26,12 @@ public class BinaryTree<T>
         {
             get
             {
-                var n = Mathf.NextPowerOfTwo(Index) - 1;
+                var n = Index + 1;
                 var depth = 0;
                 while (n > 1)
                 { 
-                    depth++;
                     n >>= 1;
+                    depth++;
                 }
 
                 return depth;
