@@ -18,10 +18,12 @@ public class BinaryTree<T>
             => (Index - 1) / 2;
         
         public int LeftIndex 
-            => Index * 2 + 1;
+            => IsLeaf ? -1 : Index * 2 + 1;
         public int RightIndex
-                => Index * 2 + 2;
+            => IsLeaf ? - 1 : Index * 2 + 2;
         
+        public bool IsLeaf { get; private set; }
+
         public int Depth
         {
             get
@@ -43,10 +45,11 @@ public class BinaryTree<T>
         private Node()
         { }
 
-        public Node(int index, T defaultValue = default)
+        public Node(int index, bool isLeaf, T defaultValue = default)
         {
             Index = index;
             Value = defaultValue;
+            IsLeaf = isLeaf;
         }
     }
 
@@ -111,11 +114,12 @@ public class BinaryTree<T>
             var index_start = GetNodeIndexStartsAtDepth(depth);
             var index_start_next = GetNodeIndexStartsAtDepth(depth + 1);
 
+            var areLeaves = (depth == targetDepth);
             var childNodeCount = (index_start_next - index_start);
             for (var i = 0; i < childNodeCount; i++)
             {
                 var index = index_start + i;
-                nodes[index] = new Node(index, defaultValue);
+                nodes[index] = new Node(index, areLeaves, defaultValue);
             }
         }
 
