@@ -11,6 +11,7 @@ public class UIItemList<T> : IEnumerable<GameObject>
     private readonly BindHandler onBind;
 
     private readonly List<GameObject> instances = new List<GameObject>();
+    private readonly List<T> boundDatas = new List<T>();
 
     private ObservableList<T> observedList;
 
@@ -77,9 +78,10 @@ public class UIItemList<T> : IEnumerable<GameObject>
     /// Returns the Transform of the instantiated element at the given index.
     /// </summary>
     public Transform GetInstance(int index)
-    {
-        return instances[index].transform;
-    }
+        => instances[index].transform;
+
+    public T GetData(int index)
+        => boundDatas[index];
 
     private void OnListChanged(ObservableList<T>.ChangeType type, int index, T item)
     {
@@ -114,6 +116,7 @@ public class UIItemList<T> : IEnumerable<GameObject>
         var instanceObject = Object.Instantiate(prototype, container);
         instanceObject.SetActive(true);
         instances.Insert(index, instanceObject);
+        boundDatas.Insert(index, item);
     }
 
     private void StopObserving()
