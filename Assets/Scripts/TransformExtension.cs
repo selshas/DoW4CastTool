@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Pool;
 using UnityEngine.UI;
 
 public static class TransformExtension
@@ -49,6 +47,20 @@ public static class TransformExtension
                 ForceLayoutUpdate(childRectTransform, recursive);
             }
         }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(self);
+    }
+
+    public static void MakeFit(this RectTransform self, RectTransform target)
+    {
+        self.SetParent(target, false);
+        self.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, target.rect.width);
+        self.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, target.rect.height);
+
+        var targetSize = new Vector2(target.rect.width, target.rect.height);
+        var anchorOffest = targetSize * self.anchorMin;
+        var pivotOffest = targetSize * self.pivot;
+        self.anchoredPosition = (pivotOffest - anchorOffest);
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(self);
     }
