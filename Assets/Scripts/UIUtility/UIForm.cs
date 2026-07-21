@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-public abstract class Form<T> : MonoBehaviour where T : class
+public abstract class UIForm<T> : MonoBehaviour where T : class
 {
     public T Data { get; protected set; }
 
