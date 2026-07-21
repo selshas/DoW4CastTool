@@ -30,7 +30,8 @@ public class UIItemList<T> : IEnumerable<GameObject>
 
         DestroyInstances();
 
-        UpdateItems(items);
+        if (items != null)
+            UpdateItems(items);
     }
 
     /// <summary>
