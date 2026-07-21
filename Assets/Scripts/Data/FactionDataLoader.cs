@@ -134,6 +134,12 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
         return null;
     }
 
+    public FactionData GetRandomFaction()
+    {
+        var factionName = GetRandomFactionName();
+        return Factions[factionName];
+    }
+
     public string GetRandomFactionName()
     {
         var factionNames = Factions.Keys.ToArray();
