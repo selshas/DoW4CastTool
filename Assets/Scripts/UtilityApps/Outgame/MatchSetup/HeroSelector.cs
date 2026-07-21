@@ -25,7 +25,7 @@ public class HeroSelector : PickSelector<HeroData>
             if (!isOn)
                 return;
 
-            OnSelectionChanged(data);
+            OnSelectionChanged.Invoke(data);
         });
 
         toggle.SetIsOnWithoutNotify(data.Name == playerData.HeroName);

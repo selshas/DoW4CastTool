@@ -83,7 +83,8 @@ public abstract class PickSelector<T> : Popup
     {
         gameObject.SetActive(false);
         toggle_openner.SetIsOnWithoutNotify(false);
-        
+        OnSelectionChanged.RemoveAllListeners();
+
         base.Close();
     }
 

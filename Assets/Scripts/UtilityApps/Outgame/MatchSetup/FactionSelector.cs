@@ -24,7 +24,7 @@ public class FactionSelector : PickSelector<FactionData>
             if (!isOn)
                 return;
 
-            OnSelectionChanged(data);
+            OnSelectionChanged.Invoke(data);
         });
 
         toggle.SetIsOnWithoutNotify(data.Name == playerData.FactionName);
