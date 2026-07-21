@@ -2,6 +2,7 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using System;
 
 [RequireComponent(typeof(ToggleGroup))]
 public class FactionSelector : PickSelector<FactionData>
@@ -18,14 +19,12 @@ public class FactionSelector : PickSelector<FactionData>
         toggle.group = toggleGroup;
         ((RawImage)toggle.targetGraphic).texture = data.SymbolTexture;
 
-        var factionName = data.Name;
         toggle.onValueChanged.AddListener((isOn) =>
         {
             if (!isOn)
                 return;
 
-            MatchSetup.Instance.ChangeFaction(playerData.PlayerId, factionName);
-            Close();
+            OnSelectionChanged(data);
         });
 
         toggle.SetIsOnWithoutNotify(data.Name == playerData.FactionName);

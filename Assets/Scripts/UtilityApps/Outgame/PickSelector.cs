@@ -1,9 +1,9 @@
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-using System;
 
 [RequireComponent(typeof(ToggleGroup))]
 public abstract class PickSelector<T> : Popup
@@ -15,7 +15,7 @@ public abstract class PickSelector<T> : Popup
     protected ToggleGroup toggleGroup;
     protected UIItemList<T> itemList;
 
-    public Action<T> onSelectionChanged;
+    public UnityEvent<T> OnSelectionChanged;
 
     public override void ApplyPopupConfig()
     {
@@ -32,11 +32,11 @@ public abstract class PickSelector<T> : Popup
         itemList = new UIItemList<T>(transform, dataSet, OnOptionLoaded);
     }
 
-    public void Open(MatchPlayer playerData, Toggle opener, Action<T> onSelectionChanged)
+    public void Open(MatchPlayer playerData, Toggle opener, UnityAction<T> onSelectionChanged)
     {
         toggle_openner = opener;
         this.playerData = playerData;
-        this.onSelectionChanged = onSelectionChanged;
+        this.OnSelectionChanged.AddListener(onSelectionChanged);
 
         var dataSet = CollectData();
         LoadData(dataSet);
