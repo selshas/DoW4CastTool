@@ -3,17 +3,28 @@ using UnityEngine.UI;
 
 public class RingGauge : MaskableGraphic
 {
-    [SerializeField] private float thickness = 20f;
+    [SerializeField] private float bgThickness = 20f;
+    [SerializeField] private float gaugeThickness = 20f;
     [SerializeField, Range(0f, 1f)] private float fillAmount = 1f;
     [SerializeField] private Color backgroundColor = new Color(1, 1, 1, 0.2f);
     [SerializeField] private int segments = 64;
 
-    public float Thickness
+    public float BGThickness
     {
-        get => thickness;
+        get => bgThickness;
         set
         {
-            thickness = value;
+            bgThickness = value;
+            SetVerticesDirty();
+        }
+    }
+
+    public float GaugeThickness
+    {
+        get => gaugeThickness;
+        set
+        {
+            gaugeThickness = value;
             SetVerticesDirty();
         }
     }
@@ -35,22 +46,22 @@ public class RingGauge : MaskableGraphic
     {
         vh.Clear();
 
-        if (thickness <= 0)
-            return;
+        var rect = rectTransform.rect;
+        var outerRadius = Mathf.Min(rect.width, rect.height) * 0.5f;
 
-        AppendRing(vh, backgroundColor, 1f);
+        if (bgThickness > 0)
+            AppendRing(vh, backgroundColor, outerRadius, 1f, bgThickness);
 
-        if (fillAmount > 0)
-            AppendRing(vh, color, fillAmount);
+        if (gaugeThickness > 0 && fillAmount > 0)
+            AppendRing(vh, color, outerRadius - (bgThickness - gaugeThickness) * 0.5f, fillAmount, gaugeThickness);
     }
 
     /// <summary>
     /// Appends a ring arc to the vertex buffer.
     /// </summary>
-    private void AppendRing(VertexHelper vh, Color vertexColor, float fill)
+    private void AppendRing(VertexHelper vh, Color vertexColor, float outerRadius, float fill, float thickness)
     {
         var rect = rectTransform.rect;
-        var outerRadius = Mathf.Min(rect.width, rect.height) * 0.5f;
         var innerRadius = Mathf.Max(outerRadius - thickness, 0);
         var center = rect.center;
 

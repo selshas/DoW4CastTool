@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using System;
 
 [RequireComponent(typeof(ToggleGroup))]
-public abstract class PickSelector<T> : SingletonBehaviour<PickSelector<T>>
+public abstract class PickSelector<T> : Popup
 {
     protected Toggle toggle_openner;
     protected MatchPlayer playerData;
@@ -14,7 +15,9 @@ public abstract class PickSelector<T> : SingletonBehaviour<PickSelector<T>>
     protected ToggleGroup toggleGroup;
     protected UIItemList<T> itemList;
 
-    protected override void OnInitialize()
+    public Action<T> onSelectionChanged;
+
+    public override void ApplyPopupConfig()
     {
         rectTransform = GetComponent<RectTransform>();
         toggleGroup = GetComponent<ToggleGroup>();
@@ -29,10 +32,11 @@ public abstract class PickSelector<T> : SingletonBehaviour<PickSelector<T>>
         itemList = new UIItemList<T>(transform, dataSet, OnOptionLoaded);
     }
 
-    public void Open(MatchPlayer playerData, Toggle opener)
+    public void Open(MatchPlayer playerData, Toggle opener, Action<T> onSelectionChanged)
     {
         toggle_openner = opener;
         this.playerData = playerData;
+        this.onSelectionChanged = onSelectionChanged;
 
         var dataSet = CollectData();
         LoadData(dataSet);
@@ -75,10 +79,12 @@ public abstract class PickSelector<T> : SingletonBehaviour<PickSelector<T>>
     /// <summary>
     /// Hides the selector.
     /// </summary>
-    public void Close()
+    public override void Close()
     {
         gameObject.SetActive(false);
         toggle_openner.SetIsOnWithoutNotify(false);
+        
+        base.Close();
     }
 
     protected abstract IList<T> CollectData();
