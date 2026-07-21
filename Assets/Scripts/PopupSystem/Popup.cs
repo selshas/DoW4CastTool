@@ -23,7 +23,7 @@ public abstract class Popup : MonoBehaviour
     /// <summary>
     /// The event calls right before <see cref="OnOpened"/> is called.
     /// </summary>
-    public virtual void OnInitialize()
+    public virtual void ApplyPopupConfig()
     {
 
     }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
-using static GameObjectPool;
 
 public class GameObjectPool : MonoBehaviour
 {
@@ -89,7 +88,7 @@ public class GameObjectPool : MonoBehaviour
         if (!instance.TryGetComponent<ActiveTracker>(out var tracker))
             throw new InvalidOperationException($"GameObject '{instance.name}' does not belong to the pool '{gameObject.name}'.");
 
-        instance.transform.SetParent(transform, true);
+        instance.transform.SetParent(transform, false);
         instance.SetActive(false);
 
         if (actionOnRelease != null)
@@ -121,10 +120,11 @@ public class GameObjectPool : MonoBehaviour
         Clear();
     }
 
-    public GameObject Get()
+    public GameObject Get(Transform parent = null, bool worldPositionStays = false)
     {
         var instance = objectPool.Get();
         var poolTracker = instance.GetComponent<ActiveTracker>();
+        instance.transform.SetParent(parent, worldPositionStays);
         activeTrackers.Add(poolTracker);
 
         return instance;

@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -21,6 +22,8 @@ public partial class PopupManager
 
         public bool IsBlockingInput
             => Instance.inputBlockingLayerIds.Contains(LayerId);
+
+        private Dictionary<Type, Popup> PopupPools = new Dictionary<Type, Popup>();
 
         public PopupLayer(int layerId)
         {
@@ -53,10 +56,13 @@ public partial class PopupManager
 
             config ??= PopupConfiguration.Default;
 
-            var popup = Instance.CreatePopupInstance<T>(LayerId);
+            if (!PopupPools.TryGetValue(typeof(T), out var popup))
+                popup = Instance.CreatePopupInstance<T>(LayerId);
+            
             popup.LayerId = LayerId;
             popup.Config = config;
-            popup.OnInitialize();
+            popup.ApplyPopupConfig();
+
             reservingQueue.Insert(0, popup);
 
             if (CurrentPopup != null)
@@ -64,7 +70,7 @@ public partial class PopupManager
 
             coroutine = Instance.StartCoroutine(Process());
 
-            return popup;
+            return (T)popup;
         }
 
         /// <summary>
@@ -77,7 +83,7 @@ public partial class PopupManager
             var popup = Instance.CreatePopupInstance<T>(LayerId);
             popup.LayerId = LayerId;
             popup.Config = config;
-            popup.OnInitialize();
+            popup.ApplyPopupConfig();
 
             reservingQueue.Add(popup);
 
@@ -96,14 +102,16 @@ public partial class PopupManager
             if (Instance.veilingLayerIds.Count == 0)
             {
                 Instance.veil.gameObject.SetActive(false);
-                Instance.veil.transform.SetAsLastSibling();
+                if (Instance.veil.gameObject.activeInHierarchy)
+                    Instance.veil.transform.SetAsLastSibling();
             }
 
             Instance.inputBlockingLayerIds.Remove(LayerId);
             if (Instance.inputBlockingLayerIds.Count == 0)
             {
                 Instance.raycastBlocker.gameObject.SetActive(false);
-                Instance.raycastBlocker.transform.SetAsLastSibling();
+                if (Instance.veil.gameObject.activeInHierarchy)
+                    Instance.raycastBlocker.transform.SetAsLastSibling();
                 Instance.RestoreCanvasInteraction();
             }
 

@@ -165,6 +165,9 @@ public partial class PopupManager : GlobalSingletonBehaviour<PopupManager>
         foreach (var cache in cachedInteractableState)
         {
             var canvasGroup = cache.Key;
+            if (canvasGroup == null)
+                continue;
+
             var state = cache.Value;
 
             canvasGroup.interactable = state;
