@@ -81,6 +81,9 @@ public partial class PopupManager
             config ??= PopupConfiguration.Default;
 
             var popup = Instance.CreatePopupInstance<T>(LayerId);
+            if (popup == null)
+                throw new NullReferenceException("Failed to create popup instance.");
+
             popup.LayerId = LayerId;
             popup.Config = config;
             popup.ApplyPopupConfig();
