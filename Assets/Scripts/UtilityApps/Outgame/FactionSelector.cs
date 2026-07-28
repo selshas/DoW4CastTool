@@ -2,8 +2,8 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using System;
 
+[Prefab("Prefabs/FactionSelector")]
 [RequireComponent(typeof(ToggleGroup))]
 public class FactionSelector : PickSelector<FactionData>
 {

@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
+[Prefab("Prefabs/HeroSelector")]
 [RequireComponent(typeof(ToggleGroup))]
 public class HeroSelector : PickSelector<HeroData>
 {

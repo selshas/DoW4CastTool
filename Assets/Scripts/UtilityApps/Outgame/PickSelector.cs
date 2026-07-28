@@ -6,18 +6,21 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(ToggleGroup))]
-public abstract class PickSelector<T> : Popup
+public abstract class PickSelector<T> : MonoBehaviour
 {
-    protected Toggle toggle_openner;
+    protected RectTransform opener;
     protected MatchPlayer playerData;
 
     protected RectTransform rectTransform;
     protected ToggleGroup toggleGroup;
     protected UIItemList<T> itemList;
 
+    public UnityEvent OnOpened;
+    public UnityEvent OnClosed;
     public UnityEvent<T> OnSelectionChanged;
+    private UnityAction<T> onSelectionChanged_inline;
 
-    public override void ApplyPopupConfig()
+    public void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
         toggleGroup = GetComponent<ToggleGroup>();
@@ -31,23 +34,53 @@ public abstract class PickSelector<T> : Popup
 
         itemList = new UIItemList<T>(transform, dataSet, OnOptionLoaded);
     }
-
-    public void Open(MatchPlayer playerData, Toggle opener, UnityAction<T> onSelectionChanged)
+    
+    public void Open(MatchPlayer playerData)
     {
-        toggle_openner = opener;
+        if (gameObject.activeInHierarchy)
+            return;
+
         this.playerData = playerData;
-        this.OnSelectionChanged.AddListener(onSelectionChanged);
 
         var dataSet = CollectData();
         LoadData(dataSet);
 
-        var cornerBuffer = new Vector3[4];
+        gameObject.SetActive(true);
 
-        opener.transform.GetComponent<RectTransform>().GetWorldCorners(cornerBuffer);
+        OnOpened.Invoke();
+    }
+
+    public void Open(MatchPlayer playerData, UnityAction<T> onSelectionChanged)
+    {
+        if (gameObject.activeInHierarchy)
+            return;
+
+        Open(playerData);
+        onSelectionChanged_inline = onSelectionChanged;
+        OnSelectionChanged.AddListener(onSelectionChanged_inline);
+    }
+
+    /// <summary>
+    /// Hides the selector.
+    /// </summary>
+    public void Close()
+    {
+        gameObject.SetActive(false);
+        OnSelectionChanged.RemoveListener(onSelectionChanged_inline);
+
+        OnClosed.Invoke();
+    }
+
+    public void AttachTo(RectTransform targetTransform)
+    {
+        opener = targetTransform;
+
+        var cornerBuffer = new Vector3[4];
+        targetTransform.GetWorldCorners(cornerBuffer);
+
         var anchorPos = cornerBuffer[0];
         anchorPos.z = 0;
 
-        gameObject.SetActive(true);
         rectTransform.position = anchorPos;
     }
 
@@ -56,7 +89,10 @@ public abstract class PickSelector<T> : Popup
     /// </summary>
     private void Update()
     {
-        var scrolls = toggle_openner.GetComponentsInParent<ScrollRect>();
+        if (opener == null)
+            return;
+
+        var scrolls = opener.GetComponentsInParent<ScrollRect>();
         var isScrolling = scrolls.Any(x => x.velocity.x != 0 || x.velocity.y != 0);
         if (isScrolling)
         {
@@ -67,25 +103,13 @@ public abstract class PickSelector<T> : Popup
         if (!Mouse.current.leftButton.wasReleasedThisFrame)
             return;
 
-        if (UIRaycastTracker.Instance.IsHit(toggle_openner.transform))
+        if (UIRaycastTracker.Instance.IsHit(opener.transform))
             return;
 
         if (UIRaycastTracker.Instance.IsHit(transform))
             return;
 
         Close();
-    }
-
-    /// <summary>
-    /// Hides the selector.
-    /// </summary>
-    public override void Close()
-    {
-        gameObject.SetActive(false);
-        toggle_openner.SetIsOnWithoutNotify(false);
-        OnSelectionChanged.RemoveAllListeners();
-
-        base.Close();
     }
 
     protected abstract IList<T> CollectData();
