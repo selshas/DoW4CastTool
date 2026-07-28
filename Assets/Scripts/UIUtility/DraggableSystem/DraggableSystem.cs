@@ -49,7 +49,6 @@ public abstract class DraggableSystem : MonoBehaviour
 
     protected virtual void Start()
     {
-        DraggableSystemManager.Instance.RegisterNewDraggableSystem(this);
         rootCanvas = GetComponentsInParent<Canvas>().FirstOrDefault(x => x.isRootCanvas);
         raycaster = GetComponentInParent<GraphicRaycaster>();
     }
@@ -296,7 +295,10 @@ public abstract class DraggableSystem<Draggable, Receiver> : DraggableSystem whe
 
     public override void UnhandleItem(PointerEventData eventData)
     {
-        if (!IsItemHandling || !DropItem(eventData))
+        if (!IsItemHandling)
+            return;
+
+        if (!DropItem(eventData))
             OnItemUnhandled.Invoke(this, (Draggable)handlingItem);
 
         base.UnhandleItem(eventData);
