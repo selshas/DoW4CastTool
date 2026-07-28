@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 // Loads faction data from StreamingAssets/Factions/.
 //
@@ -33,6 +35,9 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
     /// <summary> Returns the FactionData for the given name, or null if not found. </summary>
     public FactionData GetByName(string factionName)
     {
+        if (factionName == null)
+            return null;
+
         if (!Factions.TryGetValue(factionName, out var data))
             return null;
         
@@ -49,7 +54,7 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
             return;
 
         var factionDirs = Directory.GetDirectories(root);
-        System.Array.Sort(factionDirs);
+        Array.Sort(factionDirs);
 
         foreach (var dir in factionDirs)
         {
@@ -83,7 +88,7 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
             return heroes;
 
         var heroDirs = Directory.GetDirectories(heroesDir);
-        System.Array.Sort(heroDirs);
+        Array.Sort(heroDirs);
 
         foreach (var heroDir in heroDirs)
         {
@@ -151,7 +156,7 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
     public string[] GetHeroNames(string factionName)
     {
         if (!Factions.TryGetValue(factionName, out var faction))
-            throw new System.Exception($"FactionName '{factionName}' does not exist");
+            throw new Exception($"FactionName '{factionName}' does not exist");
 
         return faction.Heroes.Keys.OrderBy(x => x).ToArray();
     }
@@ -159,7 +164,7 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
     public string GetRandomHeroName(string factionName)
     {
         if (!Factions.TryGetValue(factionName, out var faction))
-            throw new System.Exception($"FactionName '{factionName}' does not exist");
+            throw new Exception($"FactionName '{factionName}' does not exist");
 
         var heroNames = faction.Heroes.Keys.ToArray();
         var heroCount = faction.Heroes.Count;
