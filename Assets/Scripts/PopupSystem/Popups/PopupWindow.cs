@@ -12,7 +12,7 @@ public class PopupWindow : Popup
 
     public Button Button_Close;
 
-    public override void OnInitialize()
+    public override void ApplyPopupConfig()
     {
         Title.text = Config.Title;
         Message.text = Config.Message;

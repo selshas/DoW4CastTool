@@ -5,7 +5,7 @@ public class PopupMessage : Popup
 {
     public TextMeshProUGUI Text;
 
-    public override void OnInitialize()
+    public override void ApplyPopupConfig()
     {
         Text.text = Config.Message;
     }
