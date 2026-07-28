@@ -11,12 +11,15 @@ public abstract class Popup : MonoBehaviour
         Closed = 5,
     }
 
+    [HideInInspector]
     public int LayerId = -1;
+
+    [HideInInspector]
+    public PopupState State = PopupState.Closed;
 
     public delegate void PopupButtonEvent(Popup popup);
 
     public PopupConfiguration Config;
-    public PopupState State = PopupState.Closed;
 
     public float Lifetime = float.PositiveInfinity;
 
