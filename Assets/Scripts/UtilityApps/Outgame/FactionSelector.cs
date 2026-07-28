@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 [Prefab("Prefabs/FactionSelector")]
 [RequireComponent(typeof(ToggleGroup))]
-public class FactionSelector : PickSelector<FactionData>
+public class FactionSelector : LoadoutSelector<FactionData>
 {
     protected override IList<FactionData> CollectData()
     {

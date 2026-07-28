@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 [Prefab("Prefabs/HeroSelector")]
 [RequireComponent(typeof(ToggleGroup))]
-public class HeroSelector : PickSelector<HeroData>
+public class HeroSelector : LoadoutSelector<HeroData>
 {
     protected override IList<HeroData> CollectData()
     {

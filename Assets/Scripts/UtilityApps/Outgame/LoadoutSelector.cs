@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(ToggleGroup))]
-public abstract class PickSelector<T> : MonoBehaviour
+public abstract class LoadoutSelector<T> : MonoBehaviour
 {
     protected RectTransform opener;
     protected MatchPlayer playerData;
