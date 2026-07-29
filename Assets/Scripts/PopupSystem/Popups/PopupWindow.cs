@@ -17,7 +17,7 @@ public class PopupWindow : Popup
         Title.text = Config.Title;
         Message.text = Config.Message;
 
-        var uiItemList = new UIItemList<PopupConfiguration.Button>(ButtonContainer, Config.buttons, (child, data, index) => 
+        var uiItemList = new UIItemList<PopupConfiguration.Button>(ButtonContainer, Config.Buttons, (child, data, index) => 
         {
             var button = child.GetComponent<Button>();
             if (button == null || data.onClick == null)
