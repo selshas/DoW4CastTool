@@ -153,21 +153,128 @@ public class BinaryTree<T>
     /// <summary>
     /// Get a node by its unique index.
     /// </summary>
-    public Node GetNode(int index)
-        => nodes[index];
+    /// <returns>
+    /// Returns null if the given node index is out of range.
+    /// </returns>
+    public Node GetNode(int nodeIndex)
+    {
+        if (nodeIndex < 0 || nodeIndex >= nodes.Length)
+            return null;
+        
+        return nodes[nodeIndex];
+    }
 
-    public Node GetParent(Node parent)
-        => nodes[parent.ParentIndex];
-    public Node GetParent(int parentIndex)
-        => nodes[nodes[parentIndex].ParentIndex];
+    /// <summary>
+    /// Get the parent node.
+    /// </summary>
+    /// <returns>
+    /// Returns null if the given node is the root.
+    /// </returns>
+    public Node GetParent(Node node)
+    {
+        var parentNodeIndex = node.ParentIndex;
+        if (parentNodeIndex < 0) // Root node hits
+            return null;
 
-    public Node GetLeft(Node parent)
-        => nodes[parent.LeftIndex];
-    public Node GetLeft(int parentIndex)
-        => nodes[nodes[parentIndex].LeftIndex];
+        if (parentNodeIndex >= nodes.Length)
+            throw new IndexOutOfRangeException("ChildNode's index must not exceed node array.");
 
-    public Node GetRight(Node parent)
-        => nodes[parent.RightIndex];
-    public Node GetRight(int parentIndex)
-        => nodes[nodes[parentIndex].RightIndex];
+        return nodes[parentNodeIndex];
+    }
+
+    /// <summary>
+    /// Get the parent node.
+    /// </summary>
+    /// <returns>
+    /// Returns null if the given node index is out of range or the root.
+    /// </returns>
+    public Node GetParent(int nodeIndex)
+    {
+        if (nodeIndex < 0 || nodeIndex >= nodes.Length)
+            return null;
+
+        var parentNodeIndex = nodes[nodeIndex].ParentIndex;
+        if (parentNodeIndex < 0 || parentNodeIndex >= nodes.Length)
+            return null;
+
+        return nodes[parentNodeIndex];
+    }
+
+    /// <summary>
+    /// Get the parent node.
+    /// </summary>
+    /// <returns>
+    /// Returns null if the given node index is the leaf.
+    /// </returns>
+    public Node GetLeft(Node node)
+    {
+        var nodeIndex = node.LeftIndex;
+        if (nodeIndex < 0 || nodeIndex >= nodes.Length)
+            return null;
+
+        return nodes[nodeIndex];
+    }
+
+    /// <summary>
+    /// Get the parent node.
+    /// </summary>
+    /// <returns>
+    /// Returns null if the given node index is out of range or the leaf.
+    /// </returns>
+    public Node GetLeft(int nodeIndex)
+    {
+        if (nodeIndex < 0 || nodeIndex >= nodes.Length)
+            return null;
+
+        var parentNode = nodes[nodeIndex];
+        var childNodeIndex = parentNode.LeftIndex;
+        if (childNodeIndex < 0) // Leaf node hits
+            return null;
+
+        if (childNodeIndex >= nodes.Length)
+            throw new IndexOutOfRangeException("ChildNode's index must not exceed node array.");
+
+        return nodes[childNodeIndex];
+    }
+
+    /// <summary>
+    /// Get the parent node.
+    /// </summary>
+    /// <returns>
+    /// Returns null if the given node is the leaf.
+    /// </returns>
+    public Node GetRight(Node node)
+    {
+        var childNodeIndex = node.RightIndex;
+        if (childNodeIndex < 0) // Leaf node hits
+            return null;
+
+        if (childNodeIndex >= nodes.Length)
+            throw new IndexOutOfRangeException("ChildNode's index must not exceed node array.");
+
+        return nodes[childNodeIndex];
+    }
+
+    /// <summary>
+    /// Get the parent node.
+    /// </summary>
+    /// <returns>
+    /// Returns null if the given node index is out of range or the leaf.
+    /// </returns>
+    public Node GetRight(int nodeIndex)
+    {
+        if (nodeIndex < 0 || nodeIndex >= nodes.Length)
+            return null;
+
+        var parentNode = nodes[nodeIndex];
+        var childNodeIndex = parentNode.RightIndex;
+        if (childNodeIndex < 0) // Leaf node hits
+            return null;
+
+        if (childNodeIndex >= nodes.Length)
+            throw new IndexOutOfRangeException("ChildNode's index must not exceed node array.");
+
+        return nodes[childNodeIndex];
+    }
+
 }
