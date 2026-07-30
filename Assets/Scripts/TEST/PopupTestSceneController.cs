@@ -10,7 +10,7 @@ public class PopupTestSceneController : MonoBehaviour
         if (Keyboard.current.f1Key.wasPressedThisFrame)
         {
             var rnd = Random.Range(0, 100);
-            PopupManager.Instance.ShowPopup<PopupMessage>(0, new PopupConfiguration()
+            PopupManager.Instance.ShowPopup<MessagePopup>(0, new PopupConfiguration()
             {
                 Message = $"<color=\"red\">Test Popup {rnd}</color>",
                 UsingBlocker = true,
@@ -25,7 +25,7 @@ public class PopupTestSceneController : MonoBehaviour
         else if (Keyboard.current.f3Key.wasPressedThisFrame)
         {
             var rnd = Random.Range(0, 100);
-            PopupManager.Instance.ShowPopup<PopupMessage>(1, new PopupConfiguration()
+            PopupManager.Instance.ShowPopup<MessagePopup>(1, new PopupConfiguration()
             {
                 Message = $"<color=\"yellow\">Test Popup {rnd}</color>",
                 UsingBlocker = true,
