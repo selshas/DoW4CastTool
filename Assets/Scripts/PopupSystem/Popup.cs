@@ -1,5 +1,10 @@
+using System.Collections;
 using UnityEngine;
 
+/// <summary>
+/// Base class of Popup implementation. 
+/// <see cref="Closing()"/> have resposibility to control closing animation, 
+/// </summary>
 public abstract class Popup : MonoBehaviour
 {
     public enum PopupState
@@ -11,17 +16,21 @@ public abstract class Popup : MonoBehaviour
         Closed = 5,
     }
 
+
     [HideInInspector]
     public int LayerId = -1;
 
     [HideInInspector]
     public PopupState State = PopupState.Closed;
 
+
     public delegate void PopupButtonEvent(Popup popup);
 
     public PopupConfiguration Config;
 
     public float Lifetime = float.PositiveInfinity;
+
+    private Coroutine openCloseAnimation;
 
     /// <summary>
     /// The event calls right before <see cref="OnOpened"/> is called.
@@ -37,37 +46,69 @@ public abstract class Popup : MonoBehaviour
     public virtual void Open()
     {
         State = PopupState.Opening;
+
         OnOpened();
+        if (openCloseAnimation != null)
+            StopCoroutine(openCloseAnimation);
+
+        openCloseAnimation = StartCoroutine(Opening());
     }
 
     /// <summary>
-    /// The event calls when the popup just has been opened.
+    /// The event which is called immediately when Open() is called. no matter if it is manual opening or queued opening.
     /// </summary>
     public virtual void OnOpened()
     {
-        State = PopupState.Opened;
     }
 
     /// <summary>
-    /// The event calls when the popup lifetime has been expired.
+    /// The event which is called immediately when Close() is called, no matter if it is manual closing or lifetime expiry.
     /// </summary>
     public virtual void OnClosed()
+    {
+    }
+
+    /// <summary>
+    /// The Coroutine which has resposiblility to control opening sequence.
+    /// </summary>
+    protected virtual IEnumerator Opening()
+    {
+        State = PopupState.Opened;
+
+        yield break;
+    }
+
+    /// <summary>
+    /// The Coroutine which has resposiblility to control closing sequence before the next queued popup is opened.
+    /// </summary>
+    protected virtual IEnumerator Closing()
     {
         if (State == PopupState.Destroying)
             Destroy(gameObject);
 
         State = PopupState.Closed;
+
+        yield break;
     }
 
     /// <summary>
-    /// Set the popup state to closed
+    /// Reserve to close the popup
     /// </summary>
-    public virtual void Close(bool destroyAfter = true)
+    public void Close(bool destroyImmediately)
     {
-        State = destroyAfter ? PopupState.Destroying : PopupState.Closing;
+        State = destroyImmediately ? PopupState.Destroying : PopupState.Closing;
+
         OnClosed();
+
+        if (openCloseAnimation != null)
+            StopCoroutine(openCloseAnimation);
+
+        openCloseAnimation = StartCoroutine(Closing());
     }
 
+    /// <summary>
+    /// Reserve to close the popup. Override to customize default behavior.
+    /// </summary>
     public virtual void Close()
         => Close(true);
 }
