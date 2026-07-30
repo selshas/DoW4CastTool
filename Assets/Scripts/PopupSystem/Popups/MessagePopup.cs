@@ -1,7 +1,7 @@
 using TMPro;
 
 [Prefab("Prefabs/Popups/PopupMessage")]
-public class PopupMessage : Popup
+public class MessagePopup : Popup
 {
     public TextMeshProUGUI Text;
 
@@ -9,4 +9,5 @@ public class PopupMessage : Popup
     {
         Text.text = Config.Message;
     }
+
 }
