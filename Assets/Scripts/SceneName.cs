@@ -1,7 +1,7 @@
 /// <summary>
 /// Centralized scene name constants for type-safe scene loading.
 /// </summary>
-public static class SceneNames
+public static class SceneName
 {
     public const string Initializing = "Initializing";
     public const string OutgameOverlay = "OutgameOverlay";

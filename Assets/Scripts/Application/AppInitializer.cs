@@ -16,6 +16,6 @@ public class AppInitializer : MonoBehaviour
         )
             yield return null;
 
-        SceneManager.LoadScene(SceneNames.OutgameOverlay);
+        SceneManager.LoadScene(SceneName.OutgameOverlay);
     }
 }
