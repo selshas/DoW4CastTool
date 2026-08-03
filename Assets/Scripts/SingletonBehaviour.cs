@@ -34,7 +34,7 @@ public abstract class SingletonBehaviour<T> : MonoBehaviour where T : SingletonB
 
         if (instance != null)
         {
-            Debug.Log($"Singleton '{nameof(T)}' already exists. Destroy new comer");
+            Debug.LogWarning($"Singleton '{typeof(T).Name}' already exists. Destroy new comer");
 
             Destroy(gameObject);
             return;
