@@ -8,6 +8,8 @@ using DeviceType = GlobalInputSystem.DeviceType;
 
 public abstract class UtilityAppBase : MonoBehaviour
 {
+    private bool isApplicationQuitting = false;
+
     public int ExclusionGroup = -1;
 
     public List<InputCommand> inputCmds;
@@ -109,8 +111,16 @@ public abstract class UtilityAppBase : MonoBehaviour
         return;
     }
 
+    private void OnApplicationQuit()
+    {
+        isApplicationQuitting = true;
+    }
+
     protected virtual void OnDestroy()
     {
+        if (isApplicationQuitting)
+            return;
+
         RemoveAllInputCmds();
 
         return;
