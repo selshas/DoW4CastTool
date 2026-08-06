@@ -28,6 +28,8 @@ public class IngameAppController : AppController
         Instance = this;
         closingMatchOverlay.SetActive(false);
         InitializeToggles();
+
+        return;
     }
 
     /// <summary>
@@ -85,14 +87,21 @@ public class IngameAppController : AppController
             }
         );
         #endregion Exit Command
+
+        return;
     }
 
     /// <summary>
     /// Clears the singleton instance on destroy.
     /// </summary>
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
         if (Instance == this)
             Instance = null;
+
+        base.OnDestroy();
+
+        return;
     }
+
 }

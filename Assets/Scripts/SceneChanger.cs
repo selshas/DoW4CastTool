@@ -8,21 +8,40 @@ public static class SceneChanger
 {
     public static UnityEvent<Scene, Scene> onSceneChange = new UnityEvent<Scene, Scene>();
 
-    public static async void AsyncChange(string sceneName, Action<Scene, Scene> onSceneUnload = null)
+    static SceneChanger()
     {
-        var scene = SceneManager.GetSceneByName(sceneName);
+    }
 
-        await AsyncChange(scene.buildIndex, onSceneUnload);
+    public static void SceneChange(string sceneDstName, Action<Scene, Scene> onSceneUnload = null)
+    {
+        var sceneSrc = SceneManager.GetActiveScene();
+
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        SceneManager.LoadScene(sceneDstName, LoadSceneMode.Additive);
+
+        void OnSceneLoaded(Scene sceneDst, LoadSceneMode loadSceneMode)
+        {
+            onSceneChange.Invoke(sceneSrc, sceneDst);
+
+            if (onSceneUnload != null)
+                onSceneUnload(sceneSrc, sceneDst);
+
+            SceneManager.SetActiveScene(sceneDst);
+
+            SceneManager.UnloadSceneAsync(sceneSrc.buildIndex);
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
 
         return;
     }
 
-    public static async Task AsyncChange(int buildIndex, Action<Scene, Scene> onSceneUnload = null)
+    public static async Task AsyncSceneChange(string sceneDstName, Action<Scene, Scene> onSceneUnload = null)
     {
         var sceneSrc = SceneManager.GetActiveScene();
-        var sceneDst = SceneManager.GetSceneByBuildIndex(buildIndex);
         
-        await SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Additive);
+        await SceneManager.LoadSceneAsync(sceneDstName, LoadSceneMode.Additive);
+
+        var sceneDst = SceneManager.GetSceneByName(sceneDstName);
 
         onSceneChange.Invoke(sceneSrc, sceneDst);
 

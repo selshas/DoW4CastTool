@@ -52,6 +52,8 @@ public abstract class Popup : MonoBehaviour
             StopCoroutine(openCloseAnimation);
 
         openCloseAnimation = StartCoroutine(Opening());
+
+        return;
     }
 
     /// <summary>
@@ -87,7 +89,7 @@ public abstract class Popup : MonoBehaviour
             Destroy(gameObject);
 
         State = PopupState.Closed;
-
+        
         yield break;
     }
 
@@ -104,6 +106,8 @@ public abstract class Popup : MonoBehaviour
             StopCoroutine(openCloseAnimation);
 
         openCloseAnimation = StartCoroutine(Closing());
+
+        return;
     }
 
     /// <summary>

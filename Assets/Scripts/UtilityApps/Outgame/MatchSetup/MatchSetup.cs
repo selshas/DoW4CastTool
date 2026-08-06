@@ -20,6 +20,7 @@ public class MatchSetup : UtilityAppBase
         MatchMode.TwoOnTwo, 
         MatchMode.ThreeOnThree, 
         MatchMode.FourOnFour,
+        MatchMode.Free,
         MatchMode.FreeForAll,
     };
 
@@ -50,9 +51,9 @@ public class MatchSetup : UtilityAppBase
 
         Instance = this;
 
-        MapDataLoader.Load();
-
         button_StartMatch.onClick.AddListener(StartMatch);
+
+        return;
     }
 
     protected override void Start()
@@ -62,6 +63,8 @@ public class MatchSetup : UtilityAppBase
         InitializeMatchModeSelector();
 
         ApplyMatchMode(MatchDataManager.Instance.CurrentMatchMode);
+
+        return;
     }
 
     public override void InitializeInputs()
@@ -71,6 +74,8 @@ public class MatchSetup : UtilityAppBase
             InputState.Pressed,
             (self) => OutgameAppController.Instance.SetAppActive<MatchSetup>(false)
         );
+
+        return;
     }
 
 
@@ -102,6 +107,8 @@ public class MatchSetup : UtilityAppBase
         });
 
         uiItemList.GetInstance(0).GetComponentInChildren<Toggle>().SetIsOnWithoutNotify(true);
+
+        return;
     }
 
     private void RebuildTeamList()
@@ -127,6 +134,8 @@ public class MatchSetup : UtilityAppBase
             LayoutRebuilder.ForceRebuildLayoutImmediate(uiItemList.GetInstance(i) as RectTransform);
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(TeamListContainer);
+
+        return;
     }
 
     #endregion
@@ -157,7 +166,9 @@ public class MatchSetup : UtilityAppBase
 
         PlayerDataLoader.Instance.MergeNames(playerNames);
 
-        SceneManager.LoadScene(SceneNames.IngameOverlay);
+        SceneManager.LoadScene(SceneName.IngameOverlay);
+
+        return;
     }
 
     /// <summary>
@@ -170,7 +181,13 @@ public class MatchSetup : UtilityAppBase
         RebuildTeamList();
 
         var matchData = MatchDataManager.Instance;
-        mapSelector.RefreshMapDropdown(matchData.CurrentMatchMode, matchData.TotalPlayerCount);
+        mapSelector.RefreshMapDropdown(new MapDataLoader.FilterCondition() 
+        { 
+            MatchMode = matchData.CurrentMatchMode,
+            PlayerCount = matchData.TotalPlayerCount,
+        });
+
+        return;
     }
 
     /// <summary>
@@ -186,7 +203,11 @@ public class MatchSetup : UtilityAppBase
         if (!preventRefresh)
         {
             var matchData = MatchDataManager.Instance;
-            mapSelector.RefreshMapDropdown(matchData.CurrentMatchMode, matchData.TotalPlayerCount);
+            mapSelector.RefreshMapDropdown(new MapDataLoader.FilterCondition()
+            {
+                MatchMode = matchData.CurrentMatchMode,
+                PlayerCount = matchData.TotalPlayerCount,
+            });
         }
 
         return playerId;
@@ -203,8 +224,14 @@ public class MatchSetup : UtilityAppBase
         if (!preventRefresh)
         {
             var matchData = MatchDataManager.Instance;
-            mapSelector.RefreshMapDropdown(matchData.CurrentMatchMode, matchData.TotalPlayerCount);
+            mapSelector.RefreshMapDropdown(new MapDataLoader.FilterCondition()
+            {
+                MatchMode = matchData.CurrentMatchMode,
+                PlayerCount = matchData.TotalPlayerCount,
+            });
         }
+
+        return;
     }
 
     #region Player Plate
@@ -226,7 +253,11 @@ public class MatchSetup : UtilityAppBase
         playerSlot.AttachPlate(playerPlate);
 
         var matchData = MatchDataManager.Instance;
-        mapSelector.RefreshMapDropdown(matchData.CurrentMatchMode, matchData.TotalPlayerCount);
+        mapSelector.RefreshMapDropdown(new MapDataLoader.FilterCondition() 
+        { 
+            MatchMode = matchData.CurrentMatchMode, 
+            PlayerCount = matchData.TotalPlayerCount,
+        });
 
         return playerPlate;
     }
@@ -261,6 +292,8 @@ public class MatchSetup : UtilityAppBase
         playerData.HeroName = FactionDataLoader.Instance.GetRandomHeroName(factionName);
 
         playerPlate.ApplyPlayerData(playerData);
+
+        return;
     }
 
     public void ChangeHero(int playerId, string heroName)
@@ -278,14 +311,20 @@ public class MatchSetup : UtilityAppBase
         playerData.HeroName = heroName;
 
         playerPlate.ApplyPlayerData(playerData);
+
+        return;
     }
 
     #endregion
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
         if (Instance == this)
             Instance = null;
+
+        base.OnDestroy();
+
+        return;
     }
 
 }

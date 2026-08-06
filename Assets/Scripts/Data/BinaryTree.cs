@@ -61,7 +61,7 @@ public class BinaryTree<T>
     public Node RootNode
         => nodes[0];
 
-    public int Depth { get; private set; }
+    public int Depth;
     public int NodeCount 
         => nodes.Length;
 

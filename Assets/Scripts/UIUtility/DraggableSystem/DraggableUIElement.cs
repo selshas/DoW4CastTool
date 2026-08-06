@@ -24,14 +24,14 @@ public abstract class DraggableUIElement : MonoBehaviour, IPointerDownHandler, I
     public virtual void OnPointerDown(PointerEventData eventData)
     {
         IsDragApplied = false;
-        DraggableSystem.HoldItem(this, eventData);
+        DraggableSystem?.HoldItem(this, eventData);
     }
 
     public virtual void OnPointerUp(PointerEventData eventData)
-        => DraggableSystem.UnholdItem(eventData);
+        => DraggableSystem?.UnholdItem(eventData);
 
     public virtual void OnPointerExit(PointerEventData eventData)
-        => DraggableSystem.UnholdItem(eventData);
+        => DraggableSystem?.UnholdItem(eventData);
 
     protected bool IsDragApplied = false;
 

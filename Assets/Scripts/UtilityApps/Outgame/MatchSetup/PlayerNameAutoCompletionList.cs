@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+[Prefab("Prefabs/PlayerNameAutoCompletionList")]
 public class PlayerNameAutoCompletionList : MonoBehaviour
 {
     [SerializeField] private int candidateCount = 5;
@@ -13,6 +14,7 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
     private List<string> candidates = new List<string>();
     private UIItemList<string> candidateLabels;
     private TMP_InputField attachedInputField;
+    private RectTransform rectTransform;
 
     public int CandidateCount => candidateCount;
 
@@ -21,6 +23,8 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
     /// </summary>
     private void Awake()
     {
+        rectTransform = GetComponent<RectTransform>();
+
         candidateLabels = new UIItemList<string>(transform, candidates, BindCandidate);
     }
 
@@ -30,7 +34,7 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
     private void Update()
     {
         if (attachedInputField != null && !attachedInputField.isFocused)
-            Hide();
+            Close();
     }
 
     /// <summary>
@@ -38,7 +42,18 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
     /// </summary>
     public void AttachTo(TMP_InputField inputField)
     {
+        if (attachedInputField == inputField)
+            return;
+
         attachedInputField = inputField;
+
+        var inputRect = inputField.GetComponent<RectTransform>();
+
+        var cornerBuffer = new Vector3[4];
+        inputRect.GetWorldCorners(cornerBuffer);
+
+        rectTransform.position = new Vector3(cornerBuffer[0].x, cornerBuffer[0].y, 0f);
+        rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, inputRect.rect.width);
     }
 
     /// <summary>
@@ -90,14 +105,15 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
         if (attachedInputField != null)
             attachedInputField.text = name;
 
-        Hide();
+        Close();
     }
 
     /// <summary>
     /// Hides the entire list.
     /// </summary>
-    public void Hide()
+    public void Close()
     {
+        attachedInputField = null;
         gameObject.SetActive(false);
     }
 }

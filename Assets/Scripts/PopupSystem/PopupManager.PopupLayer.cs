@@ -131,6 +131,8 @@ public partial class PopupManager
             }
 
             ClearReservedPopups();
+
+            return;
         }
 
         /// <summary>
@@ -142,6 +144,8 @@ public partial class PopupManager
                 Destroy(popup.gameObject);
 
             reservingQueue.Clear();
+
+            return;
         }
 
         private IEnumerator Process()
@@ -242,6 +246,8 @@ public partial class PopupManager
             Instance.UpdateLayerInteractableState();
 
             coroutine = null;
+
+            yield break;
         }
     }
 

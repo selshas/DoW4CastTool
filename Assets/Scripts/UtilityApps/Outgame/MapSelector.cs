@@ -9,101 +9,84 @@ public class MapSelector : MonoBehaviour
     [SerializeField] private RawImage image_MapPreview;
     [SerializeField] private GameObject warningMsg;
 
+    private MapDataLoader.FilterCondition filterCondition;
     private List<MapData> filteredMaps = new List<MapData>();
-    private MapData incompatibleStoredMap;
+    public MapData SelectedMap;
 
     void Awake()
     {
         dropdown_Map.onValueChanged.AddListener(OnMapSelected);
+        ApplyMapPreview(null);
+
+        return;
     }
 
     /// <summary>
     /// Rebuilds map dropdown from filtered map list. Shows warning if stored map is incompatible.
     /// </summary>
-    public void RefreshMapDropdown(MatchMode matchMode, int playerCount)
+    public void RefreshMapDropdown(MapDataLoader.FilterCondition condition)
     {
-        var matchData = MatchDataManager.Instance;
-        filteredMaps = MapDataLoader.GetByFilter(matchMode, playerCount);
+        filterCondition = condition;
+        filteredMaps = MapDataLoader.Instance.GetByFilter(condition);
 
         dropdown_Map.onValueChanged.RemoveListener(OnMapSelected);
         dropdown_Map.ClearOptions();
 
-        var storedMap = matchData.CurrentMap;
-        var compatible = (storedMap != null) && filteredMaps.Contains(storedMap);
-        incompatibleStoredMap = (storedMap != null && !compatible)
-            ? storedMap
-            : null;
-
         var options = new List<string> { "<color=#888888><i>Choose the map</i></color>" };
+        {
+            // If the currently selected map is not compatible with the given conditons, add current map as the first item of the dropdown but red.
+            if (SelectedMap != null)
+            {
+                var compatibility = (SelectedMap != null) && filteredMaps.Contains(SelectedMap);
+                if (!compatibility)
+                {
+                    options.Add($"<color=#CC6666><s>{SelectedMap.Name}</s></color>");
+                    filteredMaps.Insert(0, SelectedMap);
+                }
+            }
 
-        if (incompatibleStoredMap != null)
-            options.Add($"<color=#CC6666><s>{incompatibleStoredMap.Name}</s></color>");
-
-        foreach (var map in filteredMaps)
-            options.Add(map.Name);
-
+            foreach (var map in filteredMaps)
+                options.Add(map.Name);
+        }
         dropdown_Map.AddOptions(options);
-        dropdown_Map.interactable = true;
-
-        if (compatible)
-        {
-            dropdown_Map.SetValueWithoutNotify(filteredMaps.IndexOf(storedMap) + 1);
-            warningMsg.SetActive(false);
-        }
-        else if (incompatibleStoredMap != null)
-        {
-            dropdown_Map.SetValueWithoutNotify(1);
-            warningMsg.SetActive(true);
-        }
-        else
-        {
-            dropdown_Map.SetValueWithoutNotify(0);
-            warningMsg.SetActive(false);
-        }
-
-        ApplyMapPreview(storedMap);
-
         dropdown_Map.onValueChanged.AddListener(OnMapSelected);
+
+        dropdown_Map.value = (filteredMaps.IndexOf(SelectedMap) + 1);
+
+        return;
     }
 
     /// <summary>
     /// Handles dropdown selection. Updates stored map and refreshes preview.
     /// </summary>
-    private void OnMapSelected(int index)
+    private void OnMapSelected(int itemIndex)
     {
-        var matchData = MatchDataManager.Instance;
-        var mapOffset = 1 + ((incompatibleStoredMap != null) ? 1 : 0);
-        var mapIndex = index - mapOffset;
+        if (itemIndex == 0)
+        {
+            SelectedMap = null;
 
-        if (index == 0)
-        {
-            matchData.CurrentMap = null;
-            warningMsg.SetActive(false);
-        }
-        else if (incompatibleStoredMap != null && index == 1)
-        {
-            matchData.CurrentMap = incompatibleStoredMap;
-            warningMsg.SetActive(true);
-        }
-        else if (mapIndex >= 0 && mapIndex < filteredMaps.Count)
-        {
-            matchData.CurrentMap = filteredMaps[mapIndex];
             warningMsg.SetActive(false);
         }
         else
         {
-            matchData.CurrentMap = null;
-            warningMsg.SetActive(false);
+            var mapIndex = (itemIndex - 1);
+            SelectedMap = filteredMaps[mapIndex];
+
+            var isIncompatible = !MapDataLoader.Instance.IsCompatible(SelectedMap, filterCondition);
+            var isOurOfRange = (mapIndex < 0 || mapIndex >= filteredMaps.Count);
+            warningMsg.SetActive(isIncompatible || isOurOfRange);
         }
 
-        ApplyMapPreview(matchData.CurrentMap);
+        ApplyMapPreview(SelectedMap);
+
+        return;
     }
 
-    private void ApplyMapPreview(MapData map)
+    private void ApplyMapPreview(MapData mapData)
     {
-        if (map != null)
+        if (mapData != null)
         {
-            image_MapPreview.texture = map.MinimapTexture;
+            image_MapPreview.texture = mapData.MinimapTexture;
             image_MapPreview.color = Color.white;
         }
         else
@@ -111,7 +94,8 @@ public class MapSelector : MonoBehaviour
             image_MapPreview.texture = MapDataLoader.NotFoundTexture;
             image_MapPreview.color = Color.white;
         }
-    }
 
+        return;
+    }
 
 }

@@ -8,12 +8,11 @@ using System.Linq;
 
 public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSystem>
 {
+    public Dictionary<DeviceType, List<uint>> RegisteredInput = new Dictionary<DeviceType, List<uint>>();
     public Dictionary<DeviceType, Dictionary<uint, InputState>> InputStates = new Dictionary<DeviceType, Dictionary<uint, InputState>>();
     public Dictionary<DeviceType, Dictionary<uint, InputState>> InputStates_prev = new Dictionary<DeviceType, Dictionary<uint, InputState>>();
 
     public delegate void InputCallback(UtilityAppBase self);
-
-    public Dictionary<DeviceType, List<uint>> RegisteredInput = new Dictionary<DeviceType, List<uint>>();
 
     private TaskPoolGlobalHook hooker;
     private HashSet<uint> physicallyHeldKeys = new HashSet<uint>();
@@ -23,8 +22,6 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
     /// </summary>
     protected override async void OnInitialize()
     {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-
         hooker = new TaskPoolGlobalHook(runAsyncOnBackgroundThread: false);
         hooker.MousePressed += Hook_MousePressed;
         hooker.MouseReleased += Hook_MouseReleased;
@@ -34,6 +31,8 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
         Debug.Log("SharpHookAgent Initialized");
 
         await hooker.RunAsync();
+
+        return;
     }
 
     /// <summary>
@@ -41,8 +40,6 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
     /// </summary>
     protected override void OnDispose()
     {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-
         hooker.MousePressed -= Hook_MousePressed;
         hooker.MouseReleased -= Hook_MouseReleased;
         hooker.KeyPressed -= Hook_KeyboardPressed;
@@ -51,16 +48,8 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
         hooker.Dispose();
 
         Debug.Log("SharpHookAgent Destroyed");
-    }
 
-    /// <summary>
-    /// Clears all input registrations and state so the new scene's UtilityApps can re-register.
-    /// </summary>
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        RegisteredInput.Clear();
-        InputStates.Clear();
-        InputStates_prev.Clear();
+        return;
     }
 
     private void Hook_KeyboardPressed(object sender, KeyboardHookEventArgs e)
@@ -72,10 +61,13 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
 
         if (!InputStates.TryGetValue(DeviceType.Keyboard, out var inputStates))
             return;
+
         if (!inputStates.ContainsKey(keyCode))
             return;
 
         inputStates[keyCode] = InputState.Pressed;
+
+        return;
     }
 
     private void Hook_KeyboardReleased(object sender, KeyboardHookEventArgs e)
@@ -90,6 +82,8 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
             return;
 
         inputStates[keyCode] = InputState.Released;
+
+        return;
     }
 
     private void Hook_MousePressed(object sender, MouseHookEventArgs e)
@@ -102,6 +96,8 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
             return;
 
         inputStates[(uint)mouseCode] = InputState.Pressed;
+
+        return;
     }
 
     private void Hook_MouseReleased(object sender, MouseHookEventArgs e)
@@ -114,6 +110,8 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
             return;
 
         inputStates[(uint)mouseCode] = InputState.Released;
+
+        return;
     }
 
     /// <summary>
@@ -126,6 +124,8 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
 
         if (InputStates_prev.TryGetValue(deviceType, out var prevStates) && prevStates.ContainsKey(code))
             prevStates[code] = InputState.Idle;
+
+        return;
     }
 
     /// <summary>
@@ -175,6 +175,8 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
                     mouseStates[code] = InputState.Released;
             }
         }
+
+        return;
     }
 
     /// <summary>
@@ -196,5 +198,8 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
         }
 
         InputStates_prev = InputStates.ToDictionary(x => x.Key, y => y.Value.ToDictionary(i => i.Key, j => j.Value));
+
+        return;
     }
+
 }

@@ -31,6 +31,8 @@ public class OutgameAppController : AppController
         terminationOverlay.SetActive(false);
         terminationGauge = terminationOverlay.GetComponentInChildren<RingGauge>(true);
         InitializeToggles();
+
+        return;
     }
 
     /// <summary>
@@ -99,14 +101,21 @@ public class OutgameAppController : AppController
             }
         );
         #endregion Exit Command
+
+        return;
     }
 
     /// <summary>
     /// Clears the singleton instance on destroy.
     /// </summary>
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
         if (Instance == this)
             Instance = null;
+
+        base.OnDestroy();
+
+        return;
     }
+
 }

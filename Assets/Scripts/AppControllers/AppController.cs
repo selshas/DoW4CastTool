@@ -18,12 +18,15 @@ public abstract class AppController : UtilityAppBase
     protected void InitializeToggles()
     {
         toggles = appToggleContainer.GetComponentsInChildren<Toggle>(true);
+
         for (var i = 0; i < Apps.Length; i++)
         {
             toggles[i].SetIsOnWithoutNotify(Apps[i].gameObject.activeSelf);
             var index = i;
             toggles[i].onValueChanged.AddListener((active) => SetAppActive(index, active));
         }
+
+        return;
     }
 
     /// <summary>
@@ -65,6 +68,8 @@ public abstract class AppController : UtilityAppBase
                 }
             }
         }
+
+        return;
     }
 
     /// <summary>
@@ -80,6 +85,8 @@ public abstract class AppController : UtilityAppBase
                 return;
             }
         }
+
+        return;
     }
 
     /// <summary>
@@ -95,6 +102,8 @@ public abstract class AppController : UtilityAppBase
                 return;
             }
         }
+
+        return;
     }
 
     /// <summary>
@@ -107,6 +116,8 @@ public abstract class AppController : UtilityAppBase
             if (Apps[i] is T result)
                 return result;
         }
+
         return null;
     }
+
 }

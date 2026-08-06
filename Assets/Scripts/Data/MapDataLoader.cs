@@ -21,8 +21,14 @@ using UnityEngine;
 //     maxplayercount.txt          →  2
 
 [DefaultExecutionOrder(-300)]
-public static class MapDataLoader
+public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 {
+    public class FilterCondition
+    {
+        public MatchMode MatchMode;
+        public int PlayerCount;
+    }
+
     public static List<MapData> Maps { get; private set; } = new List<MapData>();
     public static Texture2D NotFoundTexture { get; private set; }
 
@@ -35,7 +41,14 @@ public static class MapDataLoader
         { "ffa",        MatchMode.FreeForAll },
     };
 
-    public static void Load()
+    protected override void OnInitialize()
+    {
+        LoadAll();
+
+        return;
+    }
+
+    public void LoadAll()
     {
         Maps.Clear();
 
@@ -54,28 +67,39 @@ public static class MapDataLoader
             if (mapData != null)
                 Maps.Add(mapData);
         }
+
+        Debug.Log($"[{nameof(MapDataLoader)}] {Maps.Count} maps has been loaded.");
+
+        return;
+    }
+
+    public bool IsCompatible(MapData mapData, FilterCondition condition)
+    {
+        if ((mapData.MatchMode & condition.MatchMode) == 0)
+            return false;
+
+        if (mapData.MaxPlayerCount < condition.PlayerCount)
+            return false;
+
+        return true;
     }
 
     /// <summary>
     /// Filters maps by match mode whitelist and total player count against start points.
     /// </summary>
-    public static List<MapData> GetByFilter(MatchMode mode, int playerCount)
+    public List<MapData> GetByFilter(FilterCondition condition)
     {
         var result = new List<MapData>();
-        foreach (var map in Maps)
+        foreach (var mapData in Maps)
         {
-            if ((map.MatchMode & mode) == 0)
-                continue;
-
-            if (map.MaxPlayerCount < playerCount)
-                continue;
-
-            result.Add(map);
+            if (IsCompatible(mapData, condition))
+                result.Add(mapData);
         }
+
         return result;
     }
 
-    private static MapData LoadMap(string dirPath)
+    private MapData LoadMap(string dirPath)
     {
         var mapName = Path.GetFileName(dirPath);
 
@@ -121,12 +145,14 @@ public static class MapDataLoader
             MatchMode = matchMode,
             MaxPlayerCount = startPointCount,
         };
+
+        return;
     }
 
     /// <summary>
     /// Loads the NotFound.png fallback texture from the Maps root directory.
     /// </summary>
-    private static Texture2D LoadNotFoundTexture(string mapsRoot)
+    private Texture2D LoadNotFoundTexture(string mapsRoot)
     {
         var path = Path.Combine(mapsRoot, "NotFound.png");
         if (!File.Exists(path))
@@ -138,10 +164,11 @@ public static class MapDataLoader
             return null;
 
         tex.name = "NotFound";
+
         return tex;
     }
 
-    private static string FindImageFile(string dirPath)
+    private string FindImageFile(string dirPath)
     {
         var extensions = new[] { "minimap.png", "minimap.jpg" };
         foreach (var name in extensions)
@@ -150,6 +177,8 @@ public static class MapDataLoader
             if (File.Exists(path))
                 return path;
         }
+
         return null;
     }
+
 }

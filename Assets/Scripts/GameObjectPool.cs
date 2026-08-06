@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
+using UnityEngine.SceneManagement;
 
 public class GameObjectPool : MonoBehaviour
 {
@@ -18,7 +19,10 @@ public class GameObjectPool : MonoBehaviour
         public void Release()
         {
             pool.Release(gameObject);
+
+            return;
         }
+
     }
 
     public string PoolName 
@@ -58,6 +62,8 @@ public class GameObjectPool : MonoBehaviour
         if (isGlobal)
             DontDestroyOnLoad(gameObject);
 
+        SceneChanger.onSceneChange.AddListener(pool.OnSceneChange);
+
         return pool;
     }
 
@@ -81,6 +87,8 @@ public class GameObjectPool : MonoBehaviour
             actionOnGet(instance);
 
         instance.SetActive(true);
+
+        return;
     }
 
     private void OnInstanceRelease(GameObject instance)
@@ -93,8 +101,10 @@ public class GameObjectPool : MonoBehaviour
 
         if (actionOnRelease != null)
             actionOnRelease(instance);
-        
+
         activeTrackers.Remove(tracker);
+
+        return;
     }
 
     private void OnInstanceDestroy(GameObject instance)
@@ -103,21 +113,39 @@ public class GameObjectPool : MonoBehaviour
             actionOnDestroy(instance);
 
         DestroyImmediate(instance);
+
+        return;
     }
 
     private void OnApplicationQuit()
     {
         Clear();
+
+        return;
     }
 
     private void OnDisable()
     {
-        ReleaseAll();
+        if (isActiveAndEnabled)
+            ReleaseAll();
+
+        return;
     }
 
     private void OnDestroy()
     {
         Clear();
+
+        SceneManager.activeSceneChanged -= OnSceneChange;
+
+        return;
+    }
+
+    public virtual void OnSceneChange(Scene sceneSrc, Scene sceneDst)
+    {
+        ReleaseAll();
+
+        return;
     }
 
     public GameObject Get(Transform parent = null, bool worldPositionStays = false)
@@ -132,16 +160,23 @@ public class GameObjectPool : MonoBehaviour
 
     public void Clear()
     {
+        if (!isActiveAndEnabled)
+            return;
+
         for (var i = activeTrackers.Count - 1; i >= 0; i--)
             DestroyImmediate(activeTrackers[i].gameObject);
 
         activeTrackers.Clear();
         objectPool.Clear();
+
+        return;
     }
 
     public void Release(GameObject instance)
     {
         objectPool.Release(instance);
+
+        return;
     }
 
     public void ReleaseAll()
@@ -151,5 +186,10 @@ public class GameObjectPool : MonoBehaviour
             var tracker = activeTrackers[i];
             tracker.Release();
         }
+
+        activeTrackers.Clear();
+
+        return;
     }
+
 }

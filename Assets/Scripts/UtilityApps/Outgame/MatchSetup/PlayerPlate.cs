@@ -1,3 +1,4 @@
+using System.Reflection;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,8 +15,6 @@ public class PlayerPlate : MonoBehaviour
     [SerializeField] private RawImage image_Hero;
 
     [SerializeField] private TMP_InputField inputField_PlayerName;
-
-    private static readonly Vector3[] cornerBuffer = new Vector3[4];
 
     private Canvas rootCanvas;
     private RectTransform rectTransform;
@@ -43,27 +42,35 @@ public class PlayerPlate : MonoBehaviour
 
         toggle_factionSelection.onValueChanged.AddListener((isOn) => 
         {
-            if (isOn)
+            if (!isOn)
             {
-                var playerData = MatchDataManager.Instance.GetPlayerData(playerId);
-                FactionSelector.Instance.Open(playerData, toggle_factionSelection);
+                MatchSetup.Instance.FactionSelector.Close();
+                return;
             }
-            else
+
+            var playerData = MatchDataManager.Instance.GetPlayerData(playerId);
+            MatchSetup.Instance.FactionSelector.Open(playerData, (factionData) =>
             {
-                FactionSelector.Instance.Close();
-            }
+                MatchSetup.Instance.ChangeFaction(playerData.PlayerId, factionData.Name);
+                MatchSetup.Instance.FactionSelector.Close();
+            });
+            MatchSetup.Instance.FactionSelector.AttachTo((RectTransform)toggle_factionSelection.transform);
         });
         toggle_heroSelection.onValueChanged.AddListener((isOn) =>
         {
             if (isOn)
             {
-                var playerData = MatchDataManager.Instance.GetPlayerData(playerId);
-                HeroSelector.Instance.Open(playerData, toggle_heroSelection);
+                MatchSetup.Instance.HeroSelector.Close();
+                return;
             }
-            else
+            
+            var playerData = MatchDataManager.Instance.GetPlayerData(playerId);
+            MatchSetup.Instance.HeroSelector.Open(playerData, (heroData) =>
             {
-                HeroSelector.Instance.Close();
-            }
+                MatchSetup.Instance.ChangeHero(playerData.PlayerId, heroData.Name);
+                MatchSetup.Instance.HeroSelector.Close();
+            });
+            MatchSetup.Instance.HeroSelector.AttachTo((RectTransform)toggle_heroSelection.transform);
         });
 
         button_Remove.onClick.AddListener(() => MatchSetup.Instance.RemovePlayer(playerId, preventRefresh: false));
@@ -92,22 +99,19 @@ public class PlayerPlate : MonoBehaviour
     private void ShowAutoCompletion(string keyword)
     {
         if (autoCompletionList == null)
-            autoCompletionList = FindAnyObjectByType<PlayerNameAutoCompletionList>(FindObjectsInactive.Include);
-
-        if (autoCompletionList == null)
-            return;
-
+        { 
+            autoCompletionList = Instantiate(
+                typeof(PlayerNameAutoCompletionList)
+                    .GetCustomAttribute<PrefabAttribute>()
+                    .GetAsset<PlayerNameAutoCompletionList>(),
+                MatchSetup.Instance.transform
+            );
+        }
+        
         autoCompletionList.gameObject.SetActive(true);
-        autoCompletionList.AttachTo(inputField_PlayerName);
-
-        var listRect = autoCompletionList.GetComponent<RectTransform>();
-        var inputRect = inputField_PlayerName.GetComponent<RectTransform>();
-
-        inputRect.GetWorldCorners(cornerBuffer);
-        listRect.position = new Vector3(cornerBuffer[0].x, cornerBuffer[0].y, 0f);
-        listRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, inputRect.rect.width);
-
         autoCompletionList.Refresh(keyword);
+
+        autoCompletionList.AttachTo(inputField_PlayerName);
     }
 
     /// <summary>
@@ -118,7 +122,7 @@ public class PlayerPlate : MonoBehaviour
         if (autoCompletionList == null)
             return;
 
-        autoCompletionList.Hide();
+        autoCompletionList.Close();
     }
 
     /// <summary>

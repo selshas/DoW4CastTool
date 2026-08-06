@@ -23,7 +23,7 @@ public class KnownPlayerListManager : UtilityAppBase
     /// <summary>
     /// Rebuilds the list from PlayerDataLoader each time the panel becomes visible.
     /// </summary>
-    private void OnEnable()
+    protected override void OnEnable()
     {
         if (!PlayerDataLoader.Instance.IsLoaded)
             return;
@@ -32,6 +32,10 @@ public class KnownPlayerListManager : UtilityAppBase
         searchResetButton.onClick.AddListener(OnSearchReset);
         searchResetButton.gameObject.SetActive(!string.IsNullOrEmpty(searchInputField.text));
         RebuildList(searchInputField.text);
+
+        base.OnEnable();
+
+        return;
     }
 
     /// <summary>
@@ -41,6 +45,8 @@ public class KnownPlayerListManager : UtilityAppBase
     {
         searchInputField.onValueChanged.RemoveListener(OnSearchChanged);
         searchResetButton.onClick.RemoveListener(OnSearchReset);
+
+        return;
     }
 
     /// <summary>
@@ -50,6 +56,8 @@ public class KnownPlayerListManager : UtilityAppBase
     {
         searchResetButton.gameObject.SetActive(!string.IsNullOrEmpty(keyword));
         RebuildList(keyword);
+
+        return;
     }
 
     /// <summary>
@@ -58,6 +66,8 @@ public class KnownPlayerListManager : UtilityAppBase
     private void OnSearchReset()
     {
         searchInputField.text = string.Empty;
+
+        return;
     }
 
     /// <summary>
@@ -79,6 +89,8 @@ public class KnownPlayerListManager : UtilityAppBase
             playerItems = new UIItemList<string>(playerDataContainer, playerNames, BindItem);
         else
             playerItems.UpdateItems(playerNames);
+
+        return;
     }
 
     /// <summary>
@@ -92,6 +104,8 @@ public class KnownPlayerListManager : UtilityAppBase
         var deleteButton = child.Find("Button_Delete").GetComponent<Button>();
         deleteButton.onClick.RemoveAllListeners();
         deleteButton.onClick.AddListener(() => RemovePlayer(name));
+
+        return;
     }
 
     /// <summary>
@@ -101,5 +115,8 @@ public class KnownPlayerListManager : UtilityAppBase
     {
         PlayerDataLoader.Instance.RemoveName(name);
         RebuildList(searchInputField.text);
+
+        return;
     }
+
 }

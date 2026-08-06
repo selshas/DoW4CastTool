@@ -959,7 +959,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90551893703f28245a01893b336af91f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPlate
-  handler: {fileID: 1726465354733690599}
   button_Remove: {fileID: 4209594009525659119}
   toggle_factionSelection: {fileID: 7223635433931873419}
   toggle_heroSelection: {fileID: 2108703920297187800}
