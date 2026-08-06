@@ -149,7 +149,17 @@ public class TournamentPairedMatchStandbyForm : UIForm<int>
             }
         }
 
-        MatchDataManager.Instance.CurrentMap = mapSelector.SelectedMap;
+        if (mapSelector.SelectedMap == null)
+        {
+            PopupManager.Instance.ShowPopup<MessagePopup>(2, new PopupConfiguration()
+            {
+                Message = "<color=#ff6666>Choose different map.</color>",
+                Lifetime = 1.0f,
+            });
+            return;
+        }
+
+        MatchDataManager.Instance.ChangeMap(mapSelector.SelectedMap);
 
         base.Submit();
 

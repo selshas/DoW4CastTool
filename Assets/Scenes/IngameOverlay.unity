@@ -1109,7 +1109,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchPanelTemplate_NvN
   MatchMode: 15
-  TeamPlateContainer: {fileID: 98132216}
+  MatchTitleText: {fileID: 1056723816}
+  TeamBoardContainer: {fileID: 98132216}
+  ScoresRoot: {fileID: 0}
+  ScoreTexts:
+  - {fileID: 991583580}
+  - {fileID: 1792412234}
 --- !u!1 &293984786
 GameObject:
   m_ObjectHideFlags: 0
@@ -2773,7 +2778,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchPanelTemplate_FFA
   MatchMode: 16
-  TeamPlateContainer: {fileID: 1217144367}
+  MatchTitleText: {fileID: 0}
+  TeamBoardContainer: {fileID: 1217144367}
+  ScoresRoot: {fileID: 0}
+  ScoreTexts: []
 --- !u!1 &506122873
 GameObject:
   m_ObjectHideFlags: 0
@@ -10403,7 +10411,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchPanelTemplate_MoreTeams
   MatchMode: 32
-  TeamPlateContainer: {fileID: 293984787}
+  MatchTitleText: {fileID: 0}
+  TeamBoardContainer: {fileID: 293984787}
+  ScoresRoot: {fileID: 0}
+  ScoreTexts:
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!1 &1382691231
 GameObject:
   m_ObjectHideFlags: 0

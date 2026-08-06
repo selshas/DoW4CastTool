@@ -29,7 +29,7 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
         public int PlayerCount;
     }
 
-    public static List<MapData> Maps { get; private set; } = new List<MapData>();
+    public static Dictionary<string, MapData> Maps { get; private set; } = new Dictionary<string, MapData>();
     public static Texture2D NotFoundTexture { get; private set; }
 
     private static readonly Dictionary<string, MatchMode> MatchModeTagLookup = new Dictionary<string, MatchMode>()
@@ -65,7 +65,7 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
         {
             var mapData = LoadMap(dir);
             if (mapData != null)
-                Maps.Add(mapData);
+                Maps.Add(mapData.Name, mapData);
         }
 
         Debug.Log($"[{nameof(MapDataLoader)}] {Maps.Count} maps has been loaded.");
@@ -90,7 +90,7 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
     public List<MapData> GetByFilter(FilterCondition condition)
     {
         var result = new List<MapData>();
-        foreach (var mapData in Maps)
+        foreach (var mapData in Maps.Values)
         {
             if (IsCompatible(mapData, condition))
                 result.Add(mapData);
@@ -145,8 +145,6 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
             MatchMode = matchMode,
             MaxPlayerCount = startPointCount,
         };
-
-        return;
     }
 
     /// <summary>

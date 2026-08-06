@@ -12,7 +12,7 @@ public class MinimapCanvas : DrawableCanvas
     {
         base.Awake();
 
-        var selectedMapData = MatchDataManager.Instance.CurrentMap;
+        var selectedMapData = MatchDataManager.Instance.GetCurrentMap();
         if (selectedMapData == null)
         {
             Debug.LogWarning($"[{nameof(MinimapCanvas)}] No selected map acquired. Return to the Outgame.");

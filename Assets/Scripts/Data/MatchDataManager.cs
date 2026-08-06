@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,19 +6,13 @@ using UnityEngine;
 [DefaultExecutionOrder(-200)]
 public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
 {
-    public bool Lock = false;
-
-    public MatchMode CurrentMatchMode;
-    public MapData CurrentMap;
-
-
-    private readonly List<MatchPlayer> players = new List<MatchPlayer>();
+    public MatchData MatchData = new MatchData();
+    
     private readonly Stack<int> reservedPlayerIds = new Stack<int>();
-
-    private readonly List<MatchTeam> teams = new List<MatchTeam>();
     private readonly Stack<int> reservedTeamIds = new Stack<int>();
 
-    public int TotalPlayerCount => teams.Sum(x => x.PlayerCount);
+    public int TotalPlayerCount => MatchData.Teams.Sum(x => x.PlayerCount);
+    public MatchMode CurrentMatchMode => MatchData.MatchMode;
 
     public static readonly Dictionary<MatchMode, MatchConfig> MATCH_CONFIGS = new Dictionary<MatchMode, MatchConfig>
     {
@@ -68,7 +61,18 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
                 TeamSize = 1,
             }
         },
+        {
+            MatchMode.Free, new MatchConfig
+            {
+                Mode = MatchMode.Free,
+                Label = "Free",
+                TeamCount = 4,
+                TeamSize = 1,
+            }
+        },
     };
+
+    public bool IsTournamentMode = false;
 
     /// <summary>
     /// Sets the default match mode.
@@ -78,15 +82,20 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
         ApplyMatchMode(MatchMode.OneOnOne);
         AddPlayerToTeam(0);
         AddPlayerToTeam(1);
+
+        return;
     }
 
     public void Reset()
     {
-        CurrentMatchMode = MatchMode.OneOnOne;
-        CurrentMap = null;
+        Debug.Log($"[{nameof(MatchDataManager)}] Reset all team setup.");
 
-        teams.Clear();
-        players.Clear();
+        MatchData = new MatchData();
+
+        reservedTeamIds.Clear();
+        reservedPlayerIds.Clear();
+
+        return;
     }
 
     /// <summary>
@@ -94,46 +103,52 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
     /// </summary>
     public void ApplyMatchMode(MatchMode mode)
     {
-        CheckLockState();
-
-        CurrentMatchMode = mode;
+        MatchData.MatchMode = mode;
 
         var config = MATCH_CONFIGS[mode];
         var teamCount = config.TeamCount;
 
-        if (teams.Count > teamCount)
+        if (MatchData.Teams.Count > teamCount)
         {
-            for (var i = teams.Count - 1; i >= teamCount; i--)
+            for (var i = MatchData.Teams.Count - 1; i >= teamCount; i--)
                 RemoveTeam(i);
         }
         else
         {
-            for (var i = teams.Count; i < teamCount; i++)
+            for (var i = MatchData.Teams.Count; i < teamCount; i++)
                 AddTeam();
         }
 
         foreach (var teamData in GetTeamDatas())
             SetPlayerSlotCount(teamData.TeamId, config.TeamSize);
 
-        Debug.Log($"[{nameof(MatchDataManager)}] Apply MatchMode = '{mode}' TeamCount: {teams.Count}, TeamSize: {config.TeamSize}");
+        Debug.Log($"[{nameof(MatchDataManager)}] Apply MatchMode = '{mode}' TeamCount: {MatchData.Teams.Count}, TeamSize: {config.TeamSize}");
+
+        return;
+    }
+
+    public MapData GetCurrentMap()
+    {
+        if (!MapDataLoader.Maps.TryGetValue(MatchData.MapName, out var mapData))
+            return null;
+
+        return mapData;
     }
 
 
     #region TeamManagement
 
     public MatchTeam GetTeamData(int teamId)
-        => (teamId < 0 || teamId >= teams.Count) ? null : teams[teamId];
+        => (teamId < 0 || teamId >= MatchData.Teams.Count) ? null : MatchData.Teams[teamId];
 
     public IEnumerable<MatchTeam> GetTeamDatas()
-        => teams.Where(x => x != null);
+        => MatchData.Teams.Where(x => x != null);
 
     /// <summary>
     /// Creates a new team with one initial player.
     /// </summary>
     public int AddTeam()
     {
-        CheckLockState();
-
         var teamId = -1;
         if (reservedTeamIds.Count > 0)
         {
@@ -141,8 +156,8 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
         }
         else 
         {
-            teamId = teams.Count;
-            teams.Add(null);
+            teamId = MatchData.Teams.Count;
+            MatchData.Teams.Add(null);
         }
 
         var teamData = new MatchTeam
@@ -151,7 +166,7 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
             Name = "",
             Color = Color.white,
         };
-        teams[teamId] = teamData;
+        MatchData.Teams[teamId] = teamData;
 
         Debug.Log($"[{nameof(MatchDataManager)}] AddTeam: Team {teamId} created.");
 
@@ -164,8 +179,6 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
     /// <param name="teamId"></param>
     public void RemoveTeam(int teamId)
     {
-        CheckLockState();
-
         var teamData = GetTeamData(teamId);
         if (teamData == null)
             throw new KeyNotFoundException($"Team ID '{teamId}' does not exist.");
@@ -175,7 +188,9 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
             RemovePlayer(playerId);
 
         reservedTeamIds.Push(teamId);
-        teams[teamId] = null;
+        MatchData.Teams[teamId] = null;
+
+        return;
     }
 
     /// <summary>
@@ -183,9 +198,7 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
     /// </summary>
     public int AddPlayerSlot(int teamId)
     {
-        CheckLockState();
-
-        var teamData = teams[teamId];
+        var teamData = MatchData.Teams[teamId];
         teamData.PlayerIds.Add(-1); // add empty slot.
 
         return (teamData.PlayerIds.Count - 1);
@@ -196,7 +209,7 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
 
     public int GetEmptyPlayerSlotIndex(int teamId)
     {
-        var teamData = teams[teamId];
+        var teamData = MatchData.Teams[teamId];
         var emptySlotIndex = teamData.PlayerIds.IndexOf(-1);
 
         return emptySlotIndex;
@@ -204,9 +217,7 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
 
     public void SetPlayerSlotCount(int teamId, int count)
     {
-        CheckLockState();
-
-        var teamData = teams[teamId];
+        var teamData = MatchData.Teams[teamId];
         if (teamData.PlayerIds.Count == count)
             return;
 
@@ -222,13 +233,13 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
         }
 
         Debug.Log($"[{nameof(MatchDataManager)}] Set Team '{teamId}'s slot count to {teamData.PlayerIds.Count}");
+
+        return;
     }
 
     public void RemovePlayerSlot(int teamId, int count = 1)
     {
-        CheckLockState();
-
-        var teamData = teams[teamId];
+        var teamData = MatchData.Teams[teamId];
         var lastIndex = teamData.PlayerIds.Count - 1;
         for (var i = 0; i < count; i++)
         {
@@ -238,13 +249,13 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
 
             lastIndex--;
         }
+
+        return;
     }
 
     public void RemoveEmptyPlayerSlots(int teamId)
     {
-        CheckLockState();
-
-        var teamData = teams[teamId];
+        var teamData = MatchData.Teams[teamId];
         for (var i = teamData.PlayerIds.Count - 1; i >= 0; i--)
         {
             if (teamData.PlayerIds[i] != -1)
@@ -252,8 +263,9 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
 
             teamData.PlayerIds.RemoveAt(i);
         }
-    }
 
+        return;
+    }
 
     #endregion TeamManagement
 
@@ -264,7 +276,13 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
     /// Get a player data existing in current match setup
     /// </summary>
     public MatchPlayer GetPlayerData(int playerId)
-        => (playerId < 0 || playerId >= players.Count) ? null : players[playerId];
+        => (playerId < 0 || playerId >= MatchData.Players.Count) ? null : MatchData.Players[playerId];
+
+    /// <summary>
+    /// Replace current player data stored at given playerId
+    /// </summary>
+    public void SetPlayerData(int playerId, MatchPlayer playerData)
+        => MatchData.Players[playerId] = playerData;
 
     /// <summary>
     /// Get all player datas existing in current match setup
@@ -274,7 +292,7 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
         var teamDatas = GetTeamDatas();
         return teamDatas.SelectMany(t => t.PlayerIds) // extract all slot data into 1D enumerable.
             .Where(x => x != -1) // Slot is not empty
-            .Select(x => players[x]); // get PlayerData
+            .Select(x => MatchData.Players[x]); // get PlayerData
     }
 
     /// <summary>
@@ -282,22 +300,20 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
     /// </summary>
     public int AddPlayer(string factionName = "", string heroName = "")
     {
-        CheckLockState();
-
         var playerData = default(MatchPlayer);
         if (reservedPlayerIds.TryPop(out var playerId))
         {
-            playerData = players[playerId];
+            playerData = MatchData.Players[playerId];
         }
         else
         {
-            playerId = players.Count;
+            playerId = MatchData.Players.Count;
             playerData = new MatchPlayer()
             {
                 PlayerId = playerId,
             };
 
-            players.Add(playerData);
+            MatchData.Players.Add(playerData);
         }
 
         // Clear the data.
@@ -309,27 +325,42 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
         return playerId;
     }
 
+    public int AddPlayer(MatchPlayer playerData)
+    {
+        if (!reservedPlayerIds.TryPop(out var playerId))
+        {
+            playerId = MatchData.Players.Count;
+            MatchData.Players.Add(playerData);
+        }
+        else
+        {
+            MatchData.Players[playerId] = playerData;
+        }
+
+        return playerId;
+    }
+
     /// <summary>
     /// Remove a player from the current match
     /// </summary>
     public void RemovePlayer(int playerId)
     {
-        CheckLockState();
-
-        if (playerId < 0 || playerId >= players.Count)
+        if (playerId < 0 || playerId >= MatchData.Players.Count)
             throw new Exception($"Player index '{playerId}' is out of valid range.");
 
         if (reservedPlayerIds.Contains(playerId))
             throw new Exception($"Player index '{playerId}' is already removed.");
 
-        var playerData = players[playerId];
-        var teamData = teams[playerData.TeamId];
+        var playerData = MatchData.Players[playerId];
+        var teamData = MatchData.Teams[playerData.TeamId];
 
-        if (playerData.TeamId >= 0 && playerData.TeamId < teams.Count)
+        if (playerData.TeamId >= 0 && playerData.TeamId < MatchData.Teams.Count)
             teamData.PlayerIds.Remove(playerId);
 
         playerData.TeamId = -1;
         reservedPlayerIds.Push(playerId);
+
+        return;
     }
 
     /// <summary>
@@ -337,21 +368,31 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
     /// </summary>
     public int AddPlayerToTeam(int teamId)
     {
-        CheckLockState();
-
         var playerId = AddPlayer();
 
-        var playerData = players[playerId];
+        var playerData = MatchData.Players[playerId];
         playerData.TeamId = teamId;
 
         var slotId = GetEmptyPlayerSlotIndex(teamId);
         if (slotId == -1)
             slotId = AddPlayerSlot(teamId);
 
-        var teamData = teams[teamId];
+        var teamData = MatchData.Teams[teamId];
         teamData.PlayerIds[slotId] = playerId;
 
         return playerId;
+    }
+
+    public void AddPlayerToTeam(int teamId, int playerIndex)
+    {
+        Debug.Log($"[{nameof(MatchDataManager)}] Add player '{playerIndex}' for team '{teamId}'");
+
+        var slotId = GetEmptyPlayerSlotIndex(teamId);
+        if (slotId == -1)
+            slotId = AddPlayerSlot(teamId);
+
+        var teamData = MatchData.Teams[teamId];
+        teamData.PlayerIds[slotId] = playerIndex;
     }
 
     /// <summary>
@@ -359,14 +400,12 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
     /// </summary>
     public void MovePlayerToTeam(int playerId, int targetTeamId)
     {
-        CheckLockState();
-
-        var playerData = players[playerId];
+        var playerData = MatchData.Players[playerId];
         if (playerData.TeamId < 0)
             return;
 
-        var srcTeamData = teams[playerData.TeamId];
-        var dstTeamData = teams[targetTeamId];
+        var srcTeamData = MatchData.Teams[playerData.TeamId];
+        var dstTeamData = MatchData.Teams[targetTeamId];
 
         var srcPlayerIndex = srcTeamData.PlayerIds.IndexOf(playerId);
         var dstPlayerIndex = GetEmptyPlayerSlotIndex(targetTeamId);
@@ -379,6 +418,8 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
         dstTeamData.PlayerIds[dstPlayerIndex] = playerId;
 
         Debug.Log($"[{nameof(MatchDataManager)}] MovePlayerToTeam: Player {playerId} moved from Team {srcTeamData.TeamId} to Team {dstTeamData.TeamId}.");
+
+        return;
     }
 
     #endregion PlayerManagement
@@ -389,12 +430,12 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
     /// </summary>
     public string ValidateMatch()
     {
-        if (teams.Count < 2)
+        if (MatchData.Teams.Count < 2)
             return "At least two teams are required.";
 
-        for (var i = 0; i < teams.Count; i++)
+        for (var i = 0; i < MatchData.Teams.Count; i++)
         {
-            if (teams[i].PlayerCount == 0)
+            if (MatchData.Teams[i].PlayerCount == 0)
                 return $"Team {i + 1} has no players.";
         }
 
@@ -408,9 +449,11 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
         return null;
     }
 
-    private void CheckLockState()
+    public void ChangeMap(MapData mapData)
     {
-        if (Lock)
-            throw new OperationCanceledException($"[{nameof(MatchDataManager)}] MatchData can not be modified while it is locked.");
+        MatchData.MapName = mapData.Name;
+
+        return;
     }
+
 }

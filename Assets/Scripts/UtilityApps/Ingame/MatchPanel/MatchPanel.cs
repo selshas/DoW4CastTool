@@ -19,7 +19,7 @@ public class MatchPanel : UtilityAppBase
 
         templates.ForEach(x => x.gameObject.SetActive(x == template));
 
-        template.LoadTeamData();
+        template.SetData(MatchDataManager.Instance.MatchData);
 
         return;
     }

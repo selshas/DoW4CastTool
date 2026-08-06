@@ -2,7 +2,7 @@ using System.Linq;
 
 public class MatchPanelTemplate_NvN : MatchPanelTemplate
 {
-    public override void LoadTeamData()
+    public override void SetData(MatchData matchData)
     {
         var teamPlates = GetComponentsInChildren<IngameTeamPlate>();
         var teamDatas = MatchDataManager.Instance.GetTeamDatas().ToArray();
@@ -13,6 +13,8 @@ public class MatchPanelTemplate_NvN : MatchPanelTemplate
 
             teamPlate.LoadTeamData(teamData);
         }
+
+        base.SetData(matchData);
 
         return;
     }
