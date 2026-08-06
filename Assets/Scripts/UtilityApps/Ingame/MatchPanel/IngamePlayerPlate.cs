@@ -29,6 +29,8 @@ public class IngamePlayerPlate : MonoBehaviour, IPointerClickHandler
     {
         teamPlate = GetComponentInParent<IngameTeamPlate>();
         greyscaleEffector = GetComponent<UIEffector_Greyscale>();
+
+        return;
     }
 
     public void LoadPlayerData(MatchPlayer playerData)
@@ -49,6 +51,8 @@ public class IngamePlayerPlate : MonoBehaviour, IPointerClickHandler
 
         factionSymbol.texture = factionData.SymbolTexture;
         heroPortrait.texture = heroData.PortraitTexture;
+
+        return;
     }
 
     /// <summary>
@@ -63,5 +67,7 @@ public class IngamePlayerPlate : MonoBehaviour, IPointerClickHandler
 
         if (teamPlate != null)
             teamPlate.EvaluateDimState();
+
+        return;
     }
 }

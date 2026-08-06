@@ -10,5 +10,8 @@ public class MatchPanelTemplate_FreeTeams : MatchPanelTemplate
             var teamPlate = child.GetComponent<IngameTeamPlate>();
             teamPlate.LoadTeamData(data);
         });
+
+        return;
     }
+
 }

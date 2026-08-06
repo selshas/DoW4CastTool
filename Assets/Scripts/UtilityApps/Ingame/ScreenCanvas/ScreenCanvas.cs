@@ -3,9 +3,13 @@ using static GlobalInputSystem;
 
 public class ScreenCanvas : DrawableCanvas
 {
-    private void OnEnable()
+    protected override void OnEnable()
     {
         Clear();
+
+        base.OnEnable();
+
+        return;
     }
 
     private void OnDisable()
@@ -21,5 +25,8 @@ public class ScreenCanvas : DrawableCanvas
             InputState.Pressed, 
             (self) => IngameAppController.Instance.SetAppActive<MinimapCanvas>(true)
         );
+
+        return;
     }
+
 }

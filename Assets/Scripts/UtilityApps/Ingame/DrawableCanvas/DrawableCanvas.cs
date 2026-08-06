@@ -66,6 +66,8 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         rectTransform_targetCanvas = Transform_TargetCanvas.GetComponent<RectTransform>();
         RawImg_TargetCanvas ??= Transform_TargetCanvas.GetComponent<RawImage>();
+
+        return;
     }
 
     protected override void Start()
@@ -97,6 +99,8 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         chunkedCanvas = new ChunkedCanvas(canvasWidth, canvasHeight, rectTransform_targetCanvas);
         RawImg_TargetCanvas.enabled = false;
+
+        return;
     }
 
     protected bool IsCursorInsideCanvas()
@@ -118,16 +122,24 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         transform_emulatedCursor.position = cursorPos_curr;
 
         transform_emulatedCursor.gameObject.SetActive(IsCursorInsideCanvas());
+
+        return;
     }
 
-    protected virtual void OnDestroy()
+    protected override void OnDestroy()
     {
         chunkedCanvas?.Release();
+
+        base.OnDestroy();
+
+        return;
     }
 
     public void Clear()
     {
         chunkedCanvas?.Clear();
+
+        return;
     }
 
     public void DrawSpot(Vector2 pos)
@@ -137,6 +149,8 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         Mat_DrawSpot.SetVector("_Color", CurrentPenColor);
 
         chunkedCanvas.BlitSpot(pos, DRAW_RADIUS, Mat_DrawSpot);
+
+        return;
     }
 
     public void EraseSpot(Vector2 pos)
@@ -144,6 +158,8 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         pos -= new Vector2(xMin, yMin);
 
         chunkedCanvas.BlitSpot(pos, ERASE_RADIUS, Mat_EraseSpot);
+
+        return;
     }
 
     public override void InitializeInputs()
@@ -265,10 +281,14 @@ public abstract partial class DrawableCanvas : UtilityAppBase
                 CurrentPenColor = PenColors["yellow"];
             }
         );
+
+        return;
     }
 
     protected void ToggleHelper()
     {
         Helper.gameObject.SetActive(!Helper.gameObject.activeSelf);
+
+        return;
     }
 }

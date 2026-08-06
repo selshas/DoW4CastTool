@@ -9,9 +9,12 @@ public class MatchPanelTemplate_NvN : MatchPanelTemplate
         for (var i = 0; i < teamDatas.Length; i++)
         {
             var teamData = teamDatas[i];
-            var teamPlate = teamPlates[0];
+            var teamPlate = teamPlates[i];
 
             teamPlate.LoadTeamData(teamData);
         }
+
+        return;
     }
+
 }

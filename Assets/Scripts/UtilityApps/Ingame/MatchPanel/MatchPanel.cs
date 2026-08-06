@@ -1,9 +1,9 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class MatchPanel : UtilityAppBase
 {
-    public List<MatchPanelTemplate> templates = new List<MatchPanelTemplate>();
+    public List<MatchPanelTemplate> templates;
 
     /// <summary>
     /// No hotkey bindings for MatchPanel.
@@ -17,11 +17,11 @@ public class MatchPanel : UtilityAppBase
         if (template == null)
             template = templates.Find(x => (x.MatchMode & matchMode) == matchMode);
 
+        templates.ForEach(x => x.gameObject.SetActive(x == template));
+
         template.LoadTeamData();
+
+        return;
     }
 
-    /// <summary> Populates emblem sprites from FactionDataLoader. </summary>
-    private void LoadPortraitSprites()
-    {
-    }
 }

@@ -14,7 +14,6 @@ public class IngameTeamPlate : MonoBehaviour
     private MatchTeam teamData;
 
     [SerializeField] private Transform playerContainer;
-    [SerializeField] private TextMeshProUGUI scoreText;
 
     private UIEffector_Greyscale greyscaleEffector;
 
@@ -24,6 +23,8 @@ public class IngameTeamPlate : MonoBehaviour
     private void Awake()
     {
         greyscaleEffector = GetComponent<UIEffector_Greyscale>();
+
+        return;
     }
 
     public void LoadTeamData(MatchTeam teamData)
@@ -36,12 +37,14 @@ public class IngameTeamPlate : MonoBehaviour
             playerPlate.LoadPlayerData(data);
         });
 
-        scoreText.text = teamData.Score.ToString();
+        return;
     }
 
     private void SetState(bool dimmed)
     {
         greyscaleEffector.enabled = dimmed;
+
+        return;
     }
 
     public void EvaluateDimState()
@@ -52,6 +55,8 @@ public class IngameTeamPlate : MonoBehaviour
 
         var dimmed = (teamData.PlayerCount == dimmedPlayerCount);
         SetState(dimmed);
+
+        return;
     }
 
 }
