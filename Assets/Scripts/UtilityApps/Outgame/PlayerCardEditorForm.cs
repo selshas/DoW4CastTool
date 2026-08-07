@@ -4,9 +4,10 @@ using UnityEngine;
 
 [Prefab("Prefabs/PlayerCardEditor")]
 [AddComponentMenu("Common/PlayerCard/Form")]
-public class PlayerCardEditorForm : UIForm<int>
+public class PlayerCardEditorForm : UIForm<MatchPlayer>
 {
     [SerializeField] private PlayerCard playerCard;
+    
     
     public PlayerCardDraggable Draggable;
     public bool IsDraggable => (Draggable != null) && (Draggable.enabled);
@@ -41,34 +42,43 @@ public class PlayerCardEditorForm : UIForm<int>
     {
         if (playerCard == null)
             playerCard = GetComponent<PlayerCard>();
+
+        return;
+    }
+
+    public override void SetData(MatchPlayer data)
+    {
+        Data = data;
+
+        var matchData = MatchDataManager.Instance.MatchData;
+
+        return;
     }
 
     public void OpenFactionSelector()
     {
-        var groupData = TournamentGroupView.Instance.GetCurrentGroupData();
-        var playerData = groupData.Players[Data];
-
-        FactionSelector.Open(playerData, (factionData) =>
+        FactionSelector.Open(Data, (factionData) =>
         {
             ChangeFaction(factionData.Name);
             FactionSelector.Close();
         });
         FactionSelector.AttachTo((RectTransform)playerCard.factionSymbol.transform);
         HeroSelector.Close();
+
+        return;
     }
 
     public void OpenHeroSelector()
     {
-        var groupData = TournamentGroupView.Instance.GetCurrentGroupData();
-        var playerData = groupData.Players[Data];
-
-        HeroSelector.Open(playerData, (heroData) =>
+        HeroSelector.Open(Data, (heroData) =>
         {
             ChangeHero(heroData.Name);
             HeroSelector.Close();
         });
         HeroSelector.AttachTo((RectTransform)playerCard.factionSymbol.transform);
         FactionSelector.Close();
+
+        return;
     }
 
     public void ChangeFaction(string factionName)
@@ -85,11 +95,10 @@ public class PlayerCardEditorForm : UIForm<int>
         if (playerCard.heroPortrait != null)
             playerCard.heroPortrait.texture = heroData.PortraitTexture;
 
-        var groupData = TournamentGroupView.Instance.GetCurrentGroupData();
-        var playerData = groupData.Players[Data];
+        Data.FactionName = factionName;
+        Data.HeroName = heroName;
 
-        playerData.FactionName = factionName;
-        playerData.HeroName = heroName;
+        return;
     }
 
     public void ChangeHero(string heroName)
@@ -103,10 +112,9 @@ public class PlayerCardEditorForm : UIForm<int>
         if (playerCard.heroPortrait != null)
             playerCard.heroPortrait.texture = heroData.PortraitTexture;
 
-        var groupData = TournamentGroupView.Instance.GetCurrentGroupData();
-        var playerData = groupData.Players[Data];
+        Data.HeroName = heroName;
 
-        playerData.HeroName = heroName;
+        return;
     }
 
     public void ChangePlayerName(string playerName)
@@ -114,26 +122,16 @@ public class PlayerCardEditorForm : UIForm<int>
         if (playerNameInputField != null)
             playerNameInputField.text = playerName;
 
-        var groupData = TournamentGroupView.Instance.GetCurrentGroupData();
-        var playerData = groupData.Players[Data];
+        Data.Name = playerName;
 
-        playerData.Name = playerName;
-    }
-
-    public override void SetData(int playerIndex)
-    {
-        Data = playerIndex;
-
-        var groupData = TournamentGroupView.Instance.GetCurrentGroupData();
-        var playerData = groupData.Players[Data];
-
-        PlayerName = playerData.Name;
-        FactionName = playerData.FactionName;
-        HeroName = playerData.HeroName;
+        return;
     }
 
     public void UseLoadoutEditor(bool value)
     {
         playerCard.SetLoadoutVisibility(value);
+
+        return;
     }
+
 }
