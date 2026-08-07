@@ -127,6 +127,15 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
         return;
     }
 
+    public void SetTitle(string title)
+    {
+        Debug.Log($"[{nameof(MatchDataManager)}] Set Title: {title}");
+
+        MatchData.Title = title;
+
+        return;
+    }
+
     public MapData GetCurrentMap()
     {
         if (!MapDataLoader.Maps.TryGetValue(MatchData.MapName, out var mapData))
