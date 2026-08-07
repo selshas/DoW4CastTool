@@ -17,6 +17,11 @@ public abstract class UIForm<T> : MonoBehaviour
 
     public virtual void Reset()
     {
-
     }
+
+    public virtual bool Validate() 
+    {
+        return true;
+    }
+
 }

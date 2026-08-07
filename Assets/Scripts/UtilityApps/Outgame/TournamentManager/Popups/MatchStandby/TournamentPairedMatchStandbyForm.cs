@@ -1,5 +1,6 @@
 using UnityEngine.UI;
 using UnityEngine;
+using System.Linq;
 
 public class TournamentPairedMatchStandbyForm : UIForm<int>
 {
@@ -103,6 +104,58 @@ public class TournamentPairedMatchStandbyForm : UIForm<int>
         return;
     }
 
+    public override bool Validate()
+    {
+        var groupData = TournamentGroupView.Instance.GetCurrentGroupData();
+        var node = groupData.Matchups.GetNode(Data);
+
+        var leftNode = groupData.Matchups.GetNode(node.LeftIndex);
+        var rightNode = groupData.Matchups.GetNode(node.RightIndex);
+
+        var isPairedMatch = (leftNode.Value != default && rightNode.Value != default);
+        if (!isPairedMatch)
+        {
+            PopupManager.Instance.ShowPopup<MessagePopup>(2, new PopupConfiguration()
+            {
+                Message = "후보자가 모두 준비되어야 진행 할 수 있습니다.",
+                Lifetime = 1.5f,
+                UsingBlocker = true,
+            });
+
+            return false;
+        }
+
+        var errorPlayer = leftNode.Value.PlayerIndices
+            .Select(x => groupData.Players[x])
+            .FirstOrDefault(x => !FactionDataLoader.Instance.Factions.TryGetValue(x.FactionName, out var factionData) || !factionData.Heroes.TryGetValue(x.HeroName, out _));
+
+        var invalidLoadout = (errorPlayer != null);
+        if (invalidLoadout)
+        {
+            PopupManager.Instance.ShowPopup<MessagePopup>(2, new PopupConfiguration()
+            {
+                Message = $"<color=#ff6666>플레이어 '{errorPlayer}'의 픽에 문제가 있습니다. 다른 종족/영웅을 선택해주세요.</color>",
+                Lifetime = 1.0f,
+            });
+
+            return false;
+        }
+
+        var invalidMap = mapSelector.SelectedMap == null;
+        if (invalidMap)
+        {
+            PopupManager.Instance.ShowPopup<MessagePopup>(2, new PopupConfiguration()
+            {
+                Message = "<color=#ff6666>Choose different map.</color>",
+                Lifetime = 1.0f,
+            });
+
+            return false;
+        }
+
+        return true;
+    }
+
     public override void Submit()
     {
         if (!Validate())
@@ -158,16 +211,6 @@ public class TournamentPairedMatchStandbyForm : UIForm<int>
                 var matchPlayerIndex = MatchDataManager.Instance.AddPlayer(playerData);
                 MatchDataManager.Instance.AddPlayerToTeam(teamIndex, matchPlayerIndex);
             }
-        }
-
-        if (mapSelector.SelectedMap == null)
-        {
-            PopupManager.Instance.ShowPopup<MessagePopup>(2, new PopupConfiguration()
-            {
-                Message = "<color=#ff6666>Choose different map.</color>",
-                Lifetime = 1.0f,
-            });
-            return;
         }
 
         MatchDataManager.Instance.ChangeMap(mapSelector.SelectedMap);
