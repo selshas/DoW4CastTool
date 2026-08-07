@@ -12,6 +12,7 @@ public abstract class MatchPanelTemplate : MonoBehaviour
 
     private UIItemList<MatchTeam> teamBoardItems;
     public Transform TeamBoardContainer;
+    public IngameTeamBoard[] TeamBoards;
 
     public Transform ScoresRoot; // Placeholder for future implementation
     public TextMeshProUGUI[] ScoreTexts;
@@ -25,14 +26,26 @@ public abstract class MatchPanelTemplate : MonoBehaviour
 
     public virtual void SetTeamDatas(MatchTeam[] teamDatas)
     {
-        if (ScoresRoot == null || ScoreTexts.Length > 0)
+        var teamPlates = GetComponentsInChildren<IngameTeamBoard>();
+        if (teamBoardItems != null)
         {
             teamBoardItems = new UIItemList<MatchTeam>(TeamBoardContainer, teamDatas, (child, data, i) =>
             {
-                var teamPlate = child.GetComponent<IngameTeamPlate>();
-                teamPlate.LoadTeamData(data);
+                var teamPlate = child.GetComponent<IngameTeamBoard>();
+                teamPlate.SetData(data);
             });
+        }
+        else if (TeamBoards != null && TeamBoards.Length > 0)
+        {
+            for (var i = 0; i < teamDatas.Length; i++)
+            {
+                var teamBoard = TeamBoards[i];
+                teamBoard.SetData(teamDatas[i]);
+            }
+        }
 
+        if (ScoresRoot == null || ScoreTexts.Length > 0)
+        {
             for (var i = 0; i < teamDatas.Length; i++)
             {
                 var teamData = teamDatas[i];
@@ -41,11 +54,6 @@ public abstract class MatchPanelTemplate : MonoBehaviour
         }
         else
         {
-            teamBoardItems = new UIItemList<MatchTeam>(TeamBoardContainer, teamDatas, (child, data, i) =>
-            {
-                var teamPlate = child.GetComponent<IngameTeamPlate>();
-                teamPlate.LoadTeamData(data);
-            });
         }
 
         return;

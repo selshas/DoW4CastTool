@@ -98,7 +98,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         var canvasHeight = Mathf.RoundToInt(yMax - yMin);
 
         chunkedCanvas = new ChunkedCanvas(canvasWidth, canvasHeight, rectTransform_targetCanvas);
-        RawImg_TargetCanvas.enabled = false;
+        //RawImg_TargetCanvas.enabled = false;
 
         return;
     }

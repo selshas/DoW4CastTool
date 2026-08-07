@@ -1,13 +1,13 @@
 using System.Linq;
-using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-public class IngameTeamPlate : MonoBehaviour
+public class IngameTeamBoard : MonoBehaviour
 {
     public int TeamId
     {
         get => teamId;
-        set => LoadTeamData(MatchDataManager.Instance.GetTeamData(value));
+        set => SetData(MatchDataManager.Instance.GetTeamData(value));
     }
     private int teamId;
 
@@ -22,20 +22,22 @@ public class IngameTeamPlate : MonoBehaviour
     /// </summary>
     private void Awake()
     {
-        greyscaleEffector = GetComponent<UIEffector_Greyscale>();
+        greyscaleEffector ??= GetComponent<UIEffector_Greyscale>();
 
         return;
     }
 
-    public void LoadTeamData(MatchTeam teamData)
+    public void SetData(MatchTeam teamData)
     {
         this.teamData = teamData;
 
         new UIItemList<MatchPlayer>(playerContainer, teamData.Players, (child, data, i) => 
         {
-            var playerPlate = child.GetComponent<IngamePlayerPlate>();
-            playerPlate.LoadPlayerData(data);
+            var playerPlate = child.GetComponent<IngameTeamBoard_Player>();
+            playerPlate.SetData(data);
         });
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
 
         return;
     }
@@ -50,9 +52,6 @@ public class IngameTeamPlate : MonoBehaviour
     public void EvaluateDimState()
     {
         var dimmedPlayerCount = GetComponentsInChildren<UIEffector_Greyscale>().Where(x => x.enabled).Count();
-        if (dimmedPlayerCount == 0)
-            return;
-
         var dimmed = (teamData.PlayerCount == dimmedPlayerCount);
         SetState(dimmed);
 

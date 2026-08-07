@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 1608689544457273240}
   - component: {fileID: 6842093493680851024}
   m_Layer: 5
-  m_Name: IngamePlayerPlate
+  m_Name: MatchPanel_TeamBoard_PlayerEntry
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

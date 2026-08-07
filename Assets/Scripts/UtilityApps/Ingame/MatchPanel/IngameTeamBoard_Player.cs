@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class IngamePlayerPlate : MonoBehaviour, IPointerClickHandler
+public class IngameTeamBoard_Player : MonoBehaviour, IPointerClickHandler
 {
     public int PlayerId 
     {
         get => playerId;
-        set => LoadPlayerData(MatchDataManager.Instance.GetPlayerData(playerId));
+        set => SetData(MatchDataManager.Instance.GetPlayerData(playerId));
     }
     private int playerId;
 
@@ -18,7 +18,7 @@ public class IngamePlayerPlate : MonoBehaviour, IPointerClickHandler
     [SerializeField] private RawImage factionSymbol;
     [SerializeField] private RawImage heroPortrait;
 
-    private IngameTeamPlate teamPlate;
+    private IngameTeamBoard teamPlate;
 
     private UIEffector_Greyscale greyscaleEffector;
 
@@ -27,13 +27,13 @@ public class IngamePlayerPlate : MonoBehaviour, IPointerClickHandler
     /// </summary>
     private void Awake()
     {
-        teamPlate = GetComponentInParent<IngameTeamPlate>();
+        teamPlate = GetComponentInParent<IngameTeamBoard>();
         greyscaleEffector = GetComponent<UIEffector_Greyscale>();
 
         return;
     }
 
-    public void LoadPlayerData(MatchPlayer playerData)
+    public void SetData(MatchPlayer playerData)
     {
         this.playerData = playerData;
         playerId = playerData.PlayerId;
@@ -51,6 +51,8 @@ public class IngamePlayerPlate : MonoBehaviour, IPointerClickHandler
 
         factionSymbol.texture = factionData.SymbolTexture;
         heroPortrait.texture = heroData.PortraitTexture;
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
 
         return;
     }
