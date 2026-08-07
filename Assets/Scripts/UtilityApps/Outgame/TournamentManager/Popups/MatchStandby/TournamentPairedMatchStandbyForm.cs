@@ -1,6 +1,5 @@
 using UnityEngine.UI;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class TournamentPairedMatchStandbyForm : UIForm<int>
 {
@@ -106,21 +105,37 @@ public class TournamentPairedMatchStandbyForm : UIForm<int>
 
     public override void Submit()
     {
+        if (!Validate())
+            return;
+
         var groupData = TournamentGroupView.Instance.GetCurrentGroupData();
         var node = groupData.Matchups.GetNode(Data);
 
         var leftNode = groupData.Matchups.GetNode(node.LeftIndex);
         var rightNode = groupData.Matchups.GetNode(node.RightIndex);
 
-        var isPairedMatch = (leftNode.Value != default && rightNode.Value != default);
-        if (!isPairedMatch)
+        var entries = new Tournament.Entry[2]
         {
-            PopupManager.Instance.ShowPopup<MessagePopup>(2, new PopupConfiguration()
-            {
-                Message = "후보자가 모두 준비되어야 진행 할 수 있습니다.",
-                Lifetime = 1.5f,
-                UsingBlocker = true,
-            });
+            leftNode.Value,
+            rightNode.Value,
+        };
+
+        var title = groupData.Title;
+        if (node.Depth == 0)
+        {
+            title += " 결승전";
+        }
+        else if (node.Depth == groupData.Matchups.Depth - 1)
+        {
+            var nextEntryCount = groupData.Matchups.GetNodesByDepth(node.Depth).Length;
+            title += (!Mathf.IsPowerOfTwo(groupData.InitialEntryCount)) 
+                ? $" {nextEntryCount}강 진출전"
+                : $" {nextEntryCount}강전";
+        }
+        else
+        {
+            var nextEntryCount = groupData.Matchups.GetNodesByDepth(node.Depth).Length;
+            title += $" {nextEntryCount}강전";
         }
 
         MatchDataManager.Instance.Reset();
@@ -128,11 +143,7 @@ public class TournamentPairedMatchStandbyForm : UIForm<int>
         var matchMode = GetMatchMode();
         MatchDataManager.Instance.ApplyMatchMode(matchMode); // this creates default enpty team setup
 
-        var entries = new Tournament.Entry[2]
-        {
-            leftNode.Value,
-            rightNode.Value,
-        };
+        MatchDataManager.Instance.SetTitle(title);
 
         for (var teamIndex = 0; teamIndex < entries.Length; teamIndex++)
         {
