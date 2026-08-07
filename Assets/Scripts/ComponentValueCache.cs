@@ -23,6 +23,13 @@ public class ComponentValueCache<T, V> where T : MonoBehaviour
         this.root = root;
     }
 
+    public ComponentValueCache(GameObject root, ValueSelection onValueSelect, ValueRestoration onValueRestore)
+    {
+        this.root = root;
+        this.OnCache = onValueSelect;
+        this.OnRestore = onValueRestore;
+    }
+
     protected List<T> GetComponentList()
     {
         var components = new List<T>();
