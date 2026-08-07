@@ -9,7 +9,7 @@ public class UIEffector_Greyscale : MonoBehaviour
     private Graphic[] graphics;
     private Color[] originalColors;
     private Material[] originalMaterials;
-    private bool[] isTmpGraphic;
+    private bool[] isTMProGraphic;
 
     private static Material greyscaleMaterial;
 
@@ -21,24 +21,16 @@ public class UIEffector_Greyscale : MonoBehaviour
             greyscaleMaterial = new Material(shader);
         }
 
-        graphics = GetComponentsInChildren<Graphic>(true);
-        originalColors = new Color[graphics.Length];
-        originalMaterials = new Material[graphics.Length];
-        isTmpGraphic = new bool[graphics.Length];
-
-        for (var i = 0; i < graphics.Length; i++)
-        {
-            originalColors[i] = graphics[i].color;
-            originalMaterials[i] = graphics[i].material;
-            isTmpGraphic[i] = graphics[i] is TMP_Text;
-        }
+        return;
     }
 
     private void OnEnable()
     {
+        CacheOriginalValue();
+
         for (var i = 0; i < graphics.Length; i++)
         {
-            if (isTmpGraphic[i])
+            if (isTMProGraphic[i])
             {
                 var orig = originalColors[i];
                 var lum = 0.299f * orig.r + 0.587f * orig.g + 0.114f * orig.b;
@@ -50,17 +42,38 @@ public class UIEffector_Greyscale : MonoBehaviour
                 graphics[i].material = greyscaleMaterial;
             }
         }
+
+        return;
     }
 
     private void OnDisable()
     {
         for (var i = 0; i < graphics.Length; i++)
         {
-            if (isTmpGraphic[i])
+            if (isTMProGraphic[i])
                 graphics[i].color = originalColors[i];
             else
                 graphics[i].material = originalMaterials[i];
         }
+
+        return;
+    }
+
+    private void CacheOriginalValue()
+    {
+        graphics = GetComponentsInChildren<Graphic>(true);
+        originalColors = new Color[graphics.Length];
+        originalMaterials = new Material[graphics.Length];
+        isTMProGraphic = new bool[graphics.Length];
+
+        for (var i = 0; i < graphics.Length; i++)
+        {
+            originalColors[i] = graphics[i].color;
+            originalMaterials[i] = graphics[i].material;
+            isTMProGraphic[i] = graphics[i] is TMP_Text;
+        }
+
+        return;
     }
 
 }
