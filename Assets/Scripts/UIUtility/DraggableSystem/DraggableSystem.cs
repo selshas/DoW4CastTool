@@ -29,7 +29,7 @@ public abstract class DraggableSystem : MonoBehaviour
     [Range(0.0f, 4.0f)]
     [field: SerializeField]
     public float HoldingTimeToHandle { get; set; } = 0.0f;
-    [field: SerializeField] public float HoldingTime { get; protected set; } = 0.0f;
+    public float HoldingTime { get; protected set; } = 0.0f;
     public float HoldingTimeNormalized
     {
         get
