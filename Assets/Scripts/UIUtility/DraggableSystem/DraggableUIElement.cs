@@ -54,6 +54,8 @@ public abstract class DraggableUIElement : MonoBehaviour, IPointerDownHandler, I
             IsDragApplied = true;
 
         dragEventTrigger = true;
+
+        return;
     }
 
     public virtual void OnEndDrag(PointerEventData eventData)
@@ -64,6 +66,8 @@ public abstract class DraggableUIElement : MonoBehaviour, IPointerDownHandler, I
             return;
 
         dragEventTrigger = true;
+
+        return;
     }
 
     public void DisableRaycastTargets()
@@ -80,6 +84,8 @@ public abstract class DraggableUIElement : MonoBehaviour, IPointerDownHandler, I
             raycastTargetStateCache.TryAdd(graphic, graphic.raycastTarget);
             graphic.raycastTarget = false;
         }
+
+        return;
     }
 
     public void RestoreRaycastTargetState()
@@ -88,7 +94,10 @@ public abstract class DraggableUIElement : MonoBehaviour, IPointerDownHandler, I
             cache.Key.raycastTarget = cache.Value;
 
         raycastTargetStateCache.Clear();
+
+        return;
     }
+
 }
 
 /// <summary>
@@ -99,6 +108,8 @@ public abstract class DraggableUIElement<Draggable> : DraggableUIElement where D
     protected virtual void Start()
     {
         rectTransform = (RectTransform)transform;
+
+        return;
     }
 
     public override void OnPointerDown(PointerEventData eventData)
@@ -107,6 +118,8 @@ public abstract class DraggableUIElement<Draggable> : DraggableUIElement where D
         system.OnItemPressed.Invoke(system, (Draggable)this, eventData);
 
         base.OnPointerDown(eventData);
+
+        return;
     }
 
     public override void OnPointerUp(PointerEventData eventData)
@@ -121,6 +134,8 @@ public abstract class DraggableUIElement<Draggable> : DraggableUIElement where D
         }
 
         base.OnPointerUp(eventData);
+
+        return;
     }
 
     public override void OnDrag(PointerEventData eventData)
@@ -138,6 +153,8 @@ public abstract class DraggableUIElement<Draggable> : DraggableUIElement where D
             return;
 
         system.UpdateHandlingItemPosition(eventData);
+
+        return;
     }
 
     public override void OnEndDrag(PointerEventData eventData)
@@ -151,7 +168,10 @@ public abstract class DraggableUIElement<Draggable> : DraggableUIElement where D
             return;
 
         system.UnhandleItem(eventData);
+
+        return;
     }
+
 }
 
 /// <summary>
@@ -162,6 +182,8 @@ public abstract class DraggableUIElement<Draggable, Receiver> : DraggableUIEleme
     protected virtual void Start()
     {
         rectTransform = (RectTransform)transform;
+
+        return;
     }
 
     public override void OnPointerDown(PointerEventData eventData)
@@ -170,6 +192,8 @@ public abstract class DraggableUIElement<Draggable, Receiver> : DraggableUIEleme
         system.OnItemPressed.Invoke(system, (Draggable)this, eventData);
 
         base.OnPointerDown(eventData);
+
+        return;
     }
 
     public override void OnPointerUp(PointerEventData eventData)
@@ -180,6 +204,8 @@ public abstract class DraggableUIElement<Draggable, Receiver> : DraggableUIEleme
         system.UnhandleItem(eventData);
 
         base.OnPointerUp(eventData);
+
+        return;
     }
 
     public override void OnDrag(PointerEventData eventData)
@@ -194,6 +220,8 @@ public abstract class DraggableUIElement<Draggable, Receiver> : DraggableUIEleme
             return;
 
         system.UpdateHandlingItemPosition(eventData);
+
+        return;
     }
 
     public override void OnEndDrag(PointerEventData eventData)
@@ -207,5 +235,8 @@ public abstract class DraggableUIElement<Draggable, Receiver> : DraggableUIEleme
             return;
 
         system.UnhandleItem(eventData);
+
+        return;
     }
+
 }

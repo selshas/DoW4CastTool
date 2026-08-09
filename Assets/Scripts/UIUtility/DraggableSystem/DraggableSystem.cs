@@ -68,6 +68,8 @@ public abstract class DraggableSystem : MonoBehaviour
 
         HandleItem(holdingItem);
         UnholdItem(CachedPointerEventData);
+
+        return;
     }
 
     public Camera GetDefaultCamera()
@@ -90,6 +92,8 @@ public abstract class DraggableSystem : MonoBehaviour
         HoldingTime = 0.0f;
 
         CachedPointerEventData = eventData;
+
+        return;
     }
     public virtual void UnholdItem(PointerEventData eventData)
     {
@@ -97,6 +101,8 @@ public abstract class DraggableSystem : MonoBehaviour
         HoldingTime = 0.0f;
 
         CachedPointerEventData = null;
+
+        return;
     }
 
     public virtual void HandleItem(DraggableUIElement item)
@@ -115,11 +121,15 @@ public abstract class DraggableSystem : MonoBehaviour
 
         if (FloatingLayer != null)
             handlingItem.SlaveTransform.transform.SetParent(FloatingLayer, true);
+
+        return;
     }
     public virtual void UnhandleItem(PointerEventData eventData)
     {
         handlingItem.RestoreRaycastTargetState();
         handlingItem = null;
+
+        return;
     }
 
     public void SetHandlingItemPosition(Vector2 position)
@@ -133,6 +143,8 @@ public abstract class DraggableSystem : MonoBehaviour
 
         RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)handlingItem.transform, position, camera, out var cursorOffset);
         handlingItem.SlaveTransform.anchoredPosition += (cursorOffset + SnapOffset);
+
+        return;
     }
 
     public void UpdateHandlingItemPosition(PointerEventData ped)
@@ -147,7 +159,10 @@ public abstract class DraggableSystem : MonoBehaviour
             return;
 
         handlingItem.SlaveTransform.anchoredPosition += ped.delta;
+
+        return;
     }
+
 }
 
 /// <summary>
@@ -194,18 +209,24 @@ public abstract class DraggableSystem<Draggable> : DraggableSystem where Draggab
             return;
 
         OnItemHolding.Invoke(this, HoldingItem, CachedPointerEventData);
+
+        return;
     }
 
     public override void HoldItem(DraggableUIElement holdingItem, PointerEventData eventData)
     {
         base.HoldItem(holdingItem, eventData);
         OnItemPressed.Invoke(this, (Draggable)holdingItem, eventData);
+
+        return;
     }
 
     public override void UnholdItem(PointerEventData eventData)
     {
         base.UnholdItem(eventData);
         OnItemReleased.Invoke(this, (Draggable)holdingItem, eventData);
+
+        return;
     }
 
     public override void HandleItem(DraggableUIElement item)
@@ -215,6 +236,8 @@ public abstract class DraggableSystem<Draggable> : DraggableSystem where Draggab
         SetHandlingItemPosition(Pointer.current.position.value);
 
         OnItemHandled.Invoke(this, HandlingItem);
+
+        return;
     }
 
     public override void UnhandleItem(PointerEventData eventData)
@@ -223,7 +246,10 @@ public abstract class DraggableSystem<Draggable> : DraggableSystem where Draggab
             OnItemUnhandled.Invoke(this, HandlingItem);
 
         base.UnhandleItem(eventData);
+
+        return;
     }
+
 }
 
 /// <summary>
@@ -270,18 +296,24 @@ public abstract class DraggableSystem<Draggable, Receiver> : DraggableSystem whe
             return;
 
         OnItemHolding.Invoke(this, HoldingItem, CachedPointerEventData);
+
+        return;
     }
 
     public override void HoldItem(DraggableUIElement holdingItem, PointerEventData eventData)
     {
         base.HoldItem(holdingItem, eventData);
         OnItemPressed.Invoke(this, (Draggable)holdingItem, eventData);
+
+        return;
     }
 
     public override void UnholdItem(PointerEventData eventData)
     {
         base.UnholdItem(eventData);
         OnItemReleased.Invoke(this, (Draggable)holdingItem, eventData);
+
+        return;
     }
 
     public override void HandleItem(DraggableUIElement item)
@@ -291,6 +323,8 @@ public abstract class DraggableSystem<Draggable, Receiver> : DraggableSystem whe
         SetHandlingItemPosition(Pointer.current.position.value);
 
         OnItemHandled.Invoke(this, HandlingItem);
+
+        return;
     }
 
     public override void UnhandleItem(PointerEventData eventData)
@@ -302,6 +336,8 @@ public abstract class DraggableSystem<Draggable, Receiver> : DraggableSystem whe
             OnItemUnhandled.Invoke(this, (Draggable)handlingItem);
 
         base.UnhandleItem(eventData);
+
+        return;
     }
 
     public bool DropItem(PointerEventData eventData)
@@ -343,4 +379,5 @@ public abstract class DraggableSystem<Draggable, Receiver> : DraggableSystem whe
 
         return detectedReceiver;
     }
+
 }
