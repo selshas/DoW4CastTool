@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class UIItemList<T> : IEnumerable<GameObject>
@@ -11,9 +12,7 @@ public class UIItemList<T> : IEnumerable<GameObject>
     private readonly BindHandler onBind;
 
     private readonly List<GameObject> instances = new List<GameObject>();
-    private readonly List<T> boundDatas = new List<T>();
-
-    private ObservableList<T> observedList;
+    private List<T> boundDatas = new List<T>();
 
     public int Count => instances.Count;
 
@@ -35,20 +34,10 @@ public class UIItemList<T> : IEnumerable<GameObject>
     }
 
     /// <summary>
-    /// Creates a UIItemList that observes the given list and updates UI on changes.
-    /// </summary>
-    public UIItemList(Transform container, ObservableList<T> items, BindHandler onBind) : base()
-    {
-        observedList = items;
-        observedList.Changed += OnListChanged;
-    }
-
-    /// <summary>
     /// Clears all instantiated UI elements and stops observing.
     /// </summary>
     public void Clear()
     {
-        StopObserving();
         DestroyInstances();
     }
 
@@ -61,6 +50,7 @@ public class UIItemList<T> : IEnumerable<GameObject>
             return;
 
         var newCount = items.Count;
+        boundDatas = items.ToList();
 
         for (var i = instances.Count; i < newCount; i++)
             InstantiateItem(items[i], i);
@@ -84,49 +74,12 @@ public class UIItemList<T> : IEnumerable<GameObject>
     public T GetData(int index)
         => boundDatas[index];
 
-    private void OnListChanged(ObservableList<T>.ChangeType type, int index, T item)
-    {
-        switch (type)
-        {
-            case ObservableList<T>.ChangeType.Add:
-                InstantiateItem(item, instances.Count);
-                break;
-
-            case ObservableList<T>.ChangeType.Insert:
-                InstantiateItem(item, index);
-                instances[index].transform.SetSiblingIndex(index + 1);
-                break;
-
-            case ObservableList<T>.ChangeType.Remove:
-                Object.Destroy(instances[index]);
-                instances.RemoveAt(index);
-                break;
-
-            case ObservableList<T>.ChangeType.Replace:
-                onBind(instances[index].transform, item, index);
-                break;
-
-            case ObservableList<T>.ChangeType.Clear:
-                DestroyInstances();
-                break;
-        }
-    }
-
     private void InstantiateItem(T item, int index)
     {
         var instanceObject = Object.Instantiate(prototype, container);
         instanceObject.SetActive(true);
         instances.Insert(index, instanceObject);
         boundDatas.Insert(index, item);
-    }
-
-    private void StopObserving()
-    {
-        if (observedList != null)
-        {
-            observedList.Changed -= OnListChanged;
-            observedList = null;
-        }
     }
 
     private void DestroyInstances()
@@ -144,11 +97,11 @@ public class UIItemList<T> : IEnumerable<GameObject>
 
     public IEnumerator<GameObject> GetEnumerator()
     {
-        return instances.GetEnumerator();
+        return instances.GetRange(0, boundDatas.Count).GetEnumerator();
     }
 
     IEnumerator IEnumerable.GetEnumerator()
     {
-        return instances.GetEnumerator();
+        return instances.GetRange(0, boundDatas.Count).GetEnumerator();
     }
 }
