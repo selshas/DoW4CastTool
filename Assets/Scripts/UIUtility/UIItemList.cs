@@ -31,6 +31,8 @@ public class UIItemList<T> : IEnumerable<GameObject>
 
         if (items != null)
             UpdateItems(items);
+
+        return;
     }
 
     /// <summary>
@@ -39,6 +41,8 @@ public class UIItemList<T> : IEnumerable<GameObject>
     public void Clear()
     {
         DestroyInstances();
+
+        return;
     }
 
     /// <summary>
@@ -63,6 +67,8 @@ public class UIItemList<T> : IEnumerable<GameObject>
 
         for (var i = newCount; i < instances.Count; i++)
             instances[i].SetActive(false);
+
+        return;
     }
 
     /// <summary>
@@ -80,6 +86,8 @@ public class UIItemList<T> : IEnumerable<GameObject>
         instanceObject.SetActive(true);
         instances.Insert(index, instanceObject);
         boundDatas.Insert(index, item);
+
+        return;
     }
 
     private void DestroyInstances()
@@ -93,6 +101,8 @@ public class UIItemList<T> : IEnumerable<GameObject>
         }
 
         instances.Clear();
+
+        return;
     }
 
     public IEnumerator<GameObject> GetEnumerator()
