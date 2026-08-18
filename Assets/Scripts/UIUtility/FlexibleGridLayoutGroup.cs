@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using UnityEngine.InputSystem.HID;
+using UnityEngine.UIElements;
 
 [AddComponentMenu("Layout/Flexible Grid Layout Group")]
 public partial class FlexibleGridLayoutGroup : LayoutGroup
@@ -187,18 +189,90 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
         var availableSpace = (rectTransform.rect.size[axis] - GetPaddingTotal(axis));
         var paddingStart = GetPaddingStart(axis);
 
+        // Collapse to 0 when the rect has no available space. 
+        if (availableSpace <= 0)
+        {
+            for (var g = 0; g < groups.Count; g++)
+            {
+                var group = groups[g];
+                var itemCount = GridSize;
+
+                for (var i = group.StartIndex; i <= group.LastIndex; i++)
+                {
+                    var child = rectChildren[i];
+                    SetChildAlongAxis(child, axis, paddingStart, 0);
+                }
+            }
+
+            return;
+        }
+
+        
         for (var g = 0; g < groups.Count; g++)
         {
             var group = groups[g];
-            var itemCount = GridSize;
-
-            var totalPreferredSize = 0f;
+            var itemCount = (isControlled && isForceExpanded) 
+                ? GridSize 
+                : (group.LastIndex - group.StartIndex) + 1;
 
             var totalSpacing = spacing * (itemCount - 1);
-            var remainingSpace = (availableSpace - (totalPreferredSize + totalSpacing));
-            var shouldDistribute = (isControlled) && (remainingSpace > 0.001f) && ((isForceExpanded) || (availableSpace > 0));
+            var availableFlexibleSpace = (availableSpace - totalSpacing);
 
-            var position = (shouldDistribute)
+            var childSizes = new float[itemCount];
+            var totalFlexible = 0.0f;
+            for (var i = group.StartIndex; i <= group.LastIndex; i++)
+            {
+                var childIndex = (m_ReverseMainAxis)
+                    ? (group.StartIndex + group.LastIndex - i)
+                    : i;
+                var child = rectChildren[childIndex];
+
+                var childSize = GetChildSize(child, axis);
+                childSizes[i - group.StartIndex] = childSize;
+
+                var flexibleSize = LayoutUtility.GetFlexibleSize(child, axis);
+                if (flexibleSize == 0)
+                {
+                    availableFlexibleSpace -= childSize;
+                    continue;
+                }
+
+                totalFlexible += flexibleSize;
+            }
+
+            var totalPreferredSize = 0f;
+            for (var i = group.StartIndex; i <= group.LastIndex; i++)
+            {
+                var childIndex = (m_ReverseMainAxis)
+                    ? (group.StartIndex + group.LastIndex - i)
+                    : i;
+                var child = rectChildren[childIndex];
+                var childSize = childSizes[i - group.StartIndex];
+
+                if (isControlled)
+                {
+                    // Even distribution
+                    if (isForceExpanded)
+                    {
+                        var distributionRatio = 1f / itemCount;
+                        childSize = (availableSpace - totalSpacing) * distributionRatio;
+                    }
+                    else
+                    {
+                        var flexibleSize = LayoutUtility.GetFlexibleSize(child, axis);
+                        if (flexibleSize > 0)
+                            childSize = availableFlexibleSpace * (flexibleSize / totalFlexible);
+                    }
+                }
+
+                childSizes[i - group.StartIndex] = childSize;
+
+                totalPreferredSize += childSize;
+            }
+
+            var remainingSpace = (availableSpace - (totalPreferredSize + totalSpacing));
+
+            var position = (isControlled && isForceExpanded)
                 ? paddingStart
                 : paddingStart + Mathf.Max(0, remainingSpace) * AlignmentOnAxis(axis);
 
@@ -208,15 +282,7 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
                     ? (group.StartIndex + group.LastIndex - i)
                     : i;
                 var child = rectChildren[childIndex];
-                var childSize = GetChildSize(child, axis);
-
-                if (shouldDistribute)
-                {
-                    var flexibleSize = LayoutUtility.GetFlexibleSize(child, axis);
-                    var distributionRatio = 1f / itemCount;
-
-                    childSize = remainingSpace * distributionRatio;
-                }
+                var childSize = childSizes[i - group.StartIndex];
 
                 if (isControlled)
                     SetChildAlongAxis(child, axis, position, childSize);
@@ -226,6 +292,8 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
                 position += (childSize + spacing);
             }
         }
+
+        return;
     }
 
     /// <summary>
