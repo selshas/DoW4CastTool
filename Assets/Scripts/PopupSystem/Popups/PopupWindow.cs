@@ -20,11 +20,11 @@ public class PopupWindow : Popup
         var uiItemList = new UIItemList<PopupConfiguration.Button>(ButtonContainer, Config.Buttons, (child, data, index) => 
         {
             var button = child.GetComponent<Button>();
-            if (button == null || data.onClick == null)
+            if (button == null || data.OnClick == null)
                 return;
 
             var popup = this;
-            var onClick = data.onClick;
+            var onClick = data.OnClick;
             button.onClick.AddListener(() => onClick(popup));
         });
 

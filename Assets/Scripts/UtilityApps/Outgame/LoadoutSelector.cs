@@ -17,14 +17,13 @@ public abstract class LoadoutSelector<T> : MonoBehaviour
 
     public UnityEvent OnOpened;
     public UnityEvent OnClosed;
-    public UnityEvent<T> OnSelectionChanged;
+    public UnityEvent<T> OnSelectionChanged = new UnityEvent<T>();
     private UnityAction<T> onSelectionChanged_inline;
 
     public void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
         toggleGroup = GetComponent<ToggleGroup>();
-        gameObject.SetActive(false);
     }
 
     public void LoadData(IList<T> dataSet)
@@ -46,7 +45,7 @@ public abstract class LoadoutSelector<T> : MonoBehaviour
         LoadData(dataSet);
 
         gameObject.SetActive(true);
-
+ 
         OnOpened.Invoke();
     }
 
@@ -66,7 +65,10 @@ public abstract class LoadoutSelector<T> : MonoBehaviour
     public void Close()
     {
         gameObject.SetActive(false);
-        OnSelectionChanged.RemoveListener(onSelectionChanged_inline);
+        if (onSelectionChanged_inline != null)
+            OnSelectionChanged.RemoveListener(onSelectionChanged_inline);
+
+        onSelectionChanged_inline = null;
 
         OnClosed.Invoke();
     }

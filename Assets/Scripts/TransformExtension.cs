@@ -10,21 +10,29 @@ public static class TransformExtension
             var child = self.GetChild(i);
             Object.DestroyImmediate(child.gameObject);
         }
+
+        return;
     }
 
     public static void ResetPosition(this Transform self)
     { 
         self.localPosition = Vector3.zero;
+
+        return;
     }
 
     public static void ResetScale(this Transform self)
     {
         self.localScale = Vector3.one;
+
+        return;
     }
 
     public static void ResetRotation(this Transform self)
     {
         self.rotation = Quaternion.identity;
+
+        return;
     }
 
     public static void ResetTransform(this Transform self)
@@ -32,6 +40,8 @@ public static class TransformExtension
         self.ResetPosition();
         self.ResetScale();
         self.ResetRotation();
+
+        return;
     }
 
     public static void ForceLayoutUpdate(this RectTransform self, bool recursive = true)
@@ -49,6 +59,8 @@ public static class TransformExtension
         }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(self);
+
+        return;
     }
 
     public static void MakeFit(this RectTransform self, RectTransform target)
@@ -63,5 +75,8 @@ public static class TransformExtension
         self.anchoredPosition = (pivotOffest - anchorOffest);
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(self);
+        
+        return;
     }
+
 }

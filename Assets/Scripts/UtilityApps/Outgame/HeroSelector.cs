@@ -30,5 +30,8 @@ public class HeroSelector : LoadoutSelector<HeroData>
         });
 
         toggle.SetIsOnWithoutNotify(data.Name == playerData.HeroName);
+
+        return;
     }
+
 }

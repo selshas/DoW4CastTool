@@ -1,0 +1,127 @@
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class PlayerSlot : DraggableUIElementReceiver<PlayerViewDraggable, PlayerSlot>
+{
+    [SerializeField] private GameObject emptyStateGroup;
+    [SerializeField] private GameObject occupiedStateGroup;
+    [SerializeField] private GameObject swapGuide;
+    
+    public GameObject LoadoutSpace;
+
+    public Button AddPlayerButton;
+
+    public bool IsLocked = false;
+    public PlayerView AttachedPlayerView { get; private set; }
+
+    public bool IsEmpty
+        => (AttachedPlayerView == null);
+
+    private void Start()
+    {
+        OnItemDropped = (draggable, receiver) =>
+        {
+            if (IsLocked)
+                return false;
+
+            if (draggable.PlayerView.AttachedSlot == receiver)
+                return false;
+            
+            if (receiver.AttachedPlayerView != null)
+                draggable.PlayerView.AttachedSlot.SwapPlayerView(receiver);
+            else
+                AttachPlayerView(draggable.PlayerView);
+            
+            return true;
+        };
+
+        OnItemHover.AddListener((draggable, receiver) =>
+        {
+            receiver.swapGuide.SetActive(true);
+        });
+
+        OnItemLeave.AddListener((draggable, receiver) =>
+        {
+            receiver.swapGuide.SetActive(false);
+        });
+
+        return;
+    }
+
+    public PlayerView CreatePlayerCard(MatchPlayer playerData)
+    {
+        var prefabPath = typeof(PlayerView).GetCustomAttribute<PrefabAttribute>().PrefabPath;
+        var playerCardObj = Resources.Load<GameObject>(prefabPath);
+        var playerCard = playerCardObj.GetComponent<PlayerView>();
+        playerCard.SetData(playerData);
+
+        return playerCard;
+    }
+
+    public void AttachPlayerView(PlayerView playerView)
+    {
+        if (playerView.AttachedSlot != null)
+            playerView.AttachedSlot.RemovePlayerView();
+        
+        AttachedPlayerView = playerView;
+
+        occupiedStateGroup.SetActive(playerView != null);
+        emptyStateGroup.SetActive(playerView == null);
+
+        if (playerView == null)
+            return;
+
+        playerView.AttachedSlot = this;
+
+        var playerCardTransform = (RectTransform)playerView.transform;
+        playerCardTransform.MakeFit((RectTransform)occupiedStateGroup.transform);
+
+        return;
+    }
+
+    public void RemovePlayerView()
+    {
+        if (AttachedPlayerView == null)
+            throw new MissingReferenceException($"There's no attached {nameof(PlayerView)} at the {nameof(PlayerSlot)}.");
+
+        AttachedPlayerView.AttachedSlot = null;
+        AttachedPlayerView = null;
+
+        occupiedStateGroup.SetActive(false);
+        emptyStateGroup.SetActive(true);
+
+        Destroy(AttachedPlayerView);
+
+        return;
+    }
+
+    public PlayerView DetachPlayerView()
+    {
+        var playerCard = AttachedPlayerView;
+        playerCard.AttachedSlot = null;
+
+        AttachedPlayerView = null;
+
+        occupiedStateGroup.SetActive(false);
+        emptyStateGroup.SetActive(true);
+
+        return playerCard;
+    }
+
+    public void SwapPlayerView(PlayerSlot dstSlot)
+    {
+        var srcSlot = this;
+        if (srcSlot == dstSlot)
+            return;
+
+        var srcCard = srcSlot.DetachPlayerView();
+        var dstCard = dstSlot.DetachPlayerView();
+
+        srcSlot.AttachPlayerView(dstCard);
+        dstSlot.AttachPlayerView(srcCard);
+
+        return;
+    }
+
+}

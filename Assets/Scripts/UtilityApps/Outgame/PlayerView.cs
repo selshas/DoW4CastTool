@@ -4,10 +4,10 @@ using TMPro;
 
 [Prefab("Prefabs/PlayerCard")]
 [AddComponentMenu("Common/PlayerCard/PlayerCard")]
-public partial class PlayerCard : MonoBehaviour
+public partial class PlayerView : MonoBehaviour
 {
     public MatchPlayer playerData { get; private set; }
-    public PlayerSlot_new AttachedSlot;
+    public PlayerSlot AttachedSlot;
 
     public RectTransform Loadout;
     public RawImage factionSymbol;
@@ -30,6 +30,8 @@ public partial class PlayerCard : MonoBehaviour
         {
             component.enabled = value;
         };
+
+        return;
     }
 
     public virtual void SetData(MatchPlayer playerData)
@@ -39,7 +41,7 @@ public partial class PlayerCard : MonoBehaviour
 
         this.playerData = playerData;
 
-        var factionData = FactionDataLoader.Instance.GetByName(playerData.FactionName);
+        var factionData = FactionDataLoader.Instance.GetFactionByName(playerData.FactionName);
         var heroData = factionData.Heroes[playerData.HeroName];
 
         playerNameLabel.text = playerData.FactionName;
@@ -52,11 +54,16 @@ public partial class PlayerCard : MonoBehaviour
 
         if (playerNameLabel != null)
             playerNameLabel.text = playerData.Name;
+
+        return;
     }
 
     public void SetLoadoutVisibility(bool value)
     { 
         Loadout.gameObject.SetActive(value);
         loadoutActiveStateCache.SetState(value); // Not just its visibility, prevent modification also by deactivating components.
+
+        return;
     }
+
 }

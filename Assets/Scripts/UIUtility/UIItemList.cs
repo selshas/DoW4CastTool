@@ -85,7 +85,6 @@ public class UIItemList<T> : IEnumerable<GameObject>
         var instanceObject = Object.Instantiate(prototype, container);
         instanceObject.SetActive(true);
         instances.Insert(index, instanceObject);
-        boundDatas.Insert(index, item);
 
         return;
     }

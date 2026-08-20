@@ -30,6 +30,9 @@ public static class SceneDropdownToolbar
         var activeScene = EditorSceneManager.GetActiveScene();
         foreach (var buildSettingScene in buildSettingScenes)
         {
+            /*
+                Path could be used for better pathing for complex asset hierarchy.
+             */
             var sceneName = System.IO.Path.GetFileNameWithoutExtension(buildSettingScene.path);
             menu.AddItem(new GUIContent(sceneName), (buildSettingScene.path == activeScene.path), () =>
             {

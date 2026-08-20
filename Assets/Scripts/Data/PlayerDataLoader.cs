@@ -120,5 +120,8 @@ public class PlayerDataLoader : GlobalSingletonBehaviour<PlayerDataLoader>
             Directory.CreateDirectory(directory);
 
         File.WriteAllLines(FilePath, knownNames);
+
+        return;
     }
+
 }

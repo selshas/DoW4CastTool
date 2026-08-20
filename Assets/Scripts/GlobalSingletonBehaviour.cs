@@ -12,4 +12,5 @@ public abstract class GlobalSingletonBehaviour<T> : SingletonBehaviour<T> where 
         base.Awake();
         DontDestroyOnLoad(gameObject);
     }
+
 }

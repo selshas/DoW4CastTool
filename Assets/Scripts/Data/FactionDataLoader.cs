@@ -30,18 +30,30 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
         Load();
 
         IsLoaded = true;
+
+        return;
     }
 
-    /// <summary> Returns the FactionData for the given name, or null if not found. </summary>
-    public FactionData GetByName(string factionName)
+    /// <summary> Returns the FactionData for the given name. </summary>
+    public FactionData GetFactionByName(string factionName)
     {
         if (factionName == null)
-            return null;
+            throw new NullReferenceException($"[{nameof(FactionDataLoader)}] Faction name must not be null.");
 
-        if (!Factions.TryGetValue(factionName, out var data))
-            return null;
-        
-        return data;
+        if (!Factions.TryGetValue(factionName, out var factionData))
+            throw new NullReferenceException($"[{nameof(FactionDataLoader)}] Faction '{factionName}' does not exist.");
+
+        return factionData;
+    }
+
+    /// <summary> Returns the HeroData for the given name. </summary>
+    public HeroData GetHeroByName(string factionName, string heroName)
+    {
+        var factionData = GetFactionByName(factionName);
+        if (!factionData.Heroes.TryGetValue(heroName, out var heroData))
+            throw new NullReferenceException($"[{nameof(FactionDataLoader)}] Faction does not have hero '{heroName}'.");
+
+        return heroData;
     }
 
     /// <summary> Loads all faction data from StreamingAssets/Factions/. </summary>
@@ -62,24 +74,28 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
             var factionData = LoadFaction(dir, factionName);
             Factions[factionName] = factionData;
         }
+
+        return;
     }
 
     /// <summary> Loads a single faction's emblem and hero list from its directory. </summary>
     private static FactionData LoadFaction(string factionDirPath, string factionName)
     {
-        var texture = LoadImage(factionDirPath, "Symbol", factionName);
-        var heroes = LoadHeroes(factionDirPath, factionName);
+        var texture = LoadFactionSymbol(factionDirPath, "Symbol", factionName);
+        var heroes = LoadHeroDatas(factionDirPath, factionName);
 
-        return new FactionData
+        var factionData = new FactionData
         {
             Name = factionName,
             SymbolTexture = texture,
             Heroes = heroes,
         };
+
+        return factionData;
     }
 
     /// <summary> Loads all hero data from a faction's Heroes subdirectory. </summary>
-    private static Dictionary<string, HeroData> LoadHeroes(string factionDirPath, string factionName)
+    private static Dictionary<string, HeroData> LoadHeroDatas(string factionDirPath, string factionName)
     {
         var heroes = new Dictionary<string, HeroData>();
 
@@ -93,7 +109,7 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
         foreach (var heroDir in heroDirs)
         {
             var heroName = Path.GetFileName(heroDir);
-            var portrait = LoadImage(heroDir, "Portrait", $"{factionName}_{heroName}");
+            var portrait = LoadFactionSymbol(heroDir, "Portrait", $"{factionName}_{heroName}");
             if (portrait == null)
                 continue;
 
@@ -109,7 +125,7 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
     }
 
     /// <summary> Loads an image file as a Sprite from the given directory and base name. </summary>
-    private static Texture2D LoadImage(string dirPath, string filename, string textureName)
+    private static Texture2D LoadFactionSymbol(string dirPath, string filename, string textureName)
     {
         var imagePath = FindImageFile(dirPath, filename);
         if (imagePath == null)
@@ -142,6 +158,7 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
     public FactionData GetRandomFaction()
     {
         var factionName = GetRandomFactionName();
+
         return Factions[factionName];
     }
 
@@ -171,4 +188,5 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
 
         return heroNames[Random.Range(0, heroCount)];
     }
+
 }

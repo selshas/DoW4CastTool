@@ -1,15 +1,14 @@
 [System.Flags]
 public enum MatchMode : int
 {
-    None            = 0,
+    None = 0,
+    OneOnOne     = 0b00001,  // 1v1
+    TwoOnTwo     = 0b00010,  // 2v2
+    ThreeOnThree = 0b00100,  // 3v3
+    FourOnFour   = 0b01000,  // 3v3
+    NvN          = 0b01111,  // NvN
+    
+    FreeForAll   = 0b10000,  // FFA
 
-    OneOnOne     = 1 << 0,  // 1v1
-    TwoOnTwo     = 1 << 1,  // 2v2
-    ThreeOnThree = 1 << 2,  // 3v3
-    FourOnFour   = 1 << 3,  // 3v3
-    NvN          = 0b1111,  // NvN
-
-    FreeForAll   = 1 << 4,  // FFA
-
-    Free         = 1 << 5,  // Free Team Composition
+    Free         = 0b11111,  // Free Team Composition
 }

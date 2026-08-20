@@ -58,7 +58,7 @@ public abstract class SingletonBehaviour<T> : MonoBehaviour where T : SingletonB
     }
 
     /// <summary>
-    /// Called once after the singleton is established. Override for subclass-specific initialization.
+    /// Called at Awake() once after the singleton is established. Override for subclass-specific initialization.
     /// </summary>
     protected virtual void OnInitialize() { }
 

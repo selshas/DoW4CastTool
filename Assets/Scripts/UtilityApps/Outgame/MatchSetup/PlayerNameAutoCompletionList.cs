@@ -26,6 +26,8 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
         rectTransform = GetComponent<RectTransform>();
 
         candidateLabels = new UIItemList<string>(transform, candidates, BindCandidate);
+
+        return;
     }
 
     /// <summary>
@@ -35,6 +37,8 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
     {
         if (attachedInputField != null && !attachedInputField.isFocused)
             Close();
+
+        return;
     }
 
     /// <summary>
@@ -54,6 +58,8 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
 
         rectTransform.position = new Vector3(cornerBuffer[0].x, cornerBuffer[0].y, 0f);
         rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, inputRect.rect.width);
+
+        return;
     }
 
     /// <summary>
@@ -63,6 +69,8 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
     {
         PlayerDataLoader.Instance.FindCandidates(keyword, candidateCount, ref candidates);
         candidateLabels.UpdateItems(candidates);
+
+        return;
     }
 
     /// <summary>
@@ -95,6 +103,8 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
         var clickEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
         clickEntry.callback.AddListener((_) => SelectCandidate(label.text));
         trigger.triggers.Add(clickEntry);
+
+        return;
     }
 
     /// <summary>
@@ -106,6 +116,8 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
             attachedInputField.text = name;
 
         Close();
+
+        return;
     }
 
     /// <summary>
@@ -115,5 +127,8 @@ public class PlayerNameAutoCompletionList : MonoBehaviour
     {
         attachedInputField = null;
         gameObject.SetActive(false);
+
+        return;
     }
+
 }

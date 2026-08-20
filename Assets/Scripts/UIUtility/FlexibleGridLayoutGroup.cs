@@ -84,6 +84,8 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
             CalcCrossAxisInput(0, out min, out preferred);
 
         SetLayoutInputForAxis(min + padding.horizontal, preferred + padding.horizontal, -1, 0);
+
+        return;
     }
 
     /// <summary>
@@ -100,6 +102,8 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
             CalcMainAxisInput(1, out min, out preferred);
 
         SetLayoutInputForAxis(min + padding.vertical, preferred + padding.vertical, -1, 1);
+
+        return;
     }
 
     /// <summary>
@@ -128,6 +132,8 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
             if (groupPreferred > preferred)
                 preferred = groupPreferred;
         }
+
+        return;
     }
 
     /// <summary>
@@ -149,6 +155,8 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
 
             preferred += crossAxialSize;
         }
+
+        return;
     }
 
     #endregion
@@ -164,6 +172,8 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
             SetAlongMainAxis(0);
         else
             SetAlongCrossAxis(0);
+
+        return;
     }
 
     /// <summary>
@@ -175,6 +185,8 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
             SetAlongCrossAxis(1);
         else
             SetAlongMainAxis(1);
+
+        return;
     }
 
     /// <summary>

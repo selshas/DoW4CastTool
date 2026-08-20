@@ -11,7 +11,7 @@ public class PopupConfiguration
         public Color Color = Color.white;
         public Sprite Sprite = null;
 
-        public Popup.PopupButtonEvent onClick;
+        public Popup.PopupButtonEvent OnClick;
     }
 
     public static PopupConfiguration Default 

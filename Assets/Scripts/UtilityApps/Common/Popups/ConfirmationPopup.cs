@@ -30,7 +30,7 @@ public class ConfirmationPopup : Popup
                 label.text = buttonCfg.Label;
 
                 button.onClick.RemoveAllListeners();
-                button.onClick.AddListener(() => buttonCfg.onClick(this));
+                button.onClick.AddListener(() => buttonCfg.OnClick(this));
             });
         }
         else

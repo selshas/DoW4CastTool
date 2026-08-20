@@ -3,29 +3,26 @@ using UnityEngine;
 
 public class MatchTeam
 {
-    public int TeamId = -1;
     public string Name;
     public Color Color;
     public int Score;
 
-    public readonly List<int> PlayerIds = new List<int>();
+    public List<int> PlayerIndices = new List<int>();
 
-    public int PlayerCount => PlayerIds.Count;
-
-    public MatchPlayer[] Players 
+    public MatchTeam Clone()
     {
-        get
+        var clone = new MatchTeam() 
         {
-            var result = new MatchPlayer[PlayerIds.Count];
-            for (var i = 0; i < PlayerIds.Count; i++)
-            {
-                var playerId = PlayerIds[i];
-                var playerData = MatchDataManager.Instance.GetPlayerData(playerId);
+            Name = this.Name,
+            Color = this.Color,
+            Score = this.Score,
+            PlayerIndices = new List<int>(this.PlayerIndices.Count),
+        };
 
-                result[i] = playerData;
-            }
+        for (int i = 0; i < this.PlayerIndices.Count; i++)
+            clone.PlayerIndices.Add(PlayerIndices[i]);
 
-            return result;
-        }
+        return clone;
     }
+
 }

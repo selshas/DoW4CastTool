@@ -28,5 +28,8 @@ public class FactionSelector : LoadoutSelector<FactionData>
         });
 
         toggle.SetIsOnWithoutNotify(data.Name == playerData.FactionName);
+
+        return;
     }
+
 }

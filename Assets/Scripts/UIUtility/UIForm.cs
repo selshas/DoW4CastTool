@@ -1,7 +1,8 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
-public abstract class UIForm<T> : MonoBehaviour
+public abstract class UIForm<T, ResultCode> : MonoBehaviour where ResultCode : Enum
 {
     public T Data { get; protected set; }
 
@@ -19,9 +20,6 @@ public abstract class UIForm<T> : MonoBehaviour
     {
     }
 
-    public virtual bool Validate() 
-    {
-        return true;
-    }
+    public abstract ResultCode Validate();
 
 }

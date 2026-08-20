@@ -707,7 +707,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4142510397733500964, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_Name
-      value: PlayerCardEditor
+      value: PlayerViewEditor
       objectReference: {fileID: 0}
     - target: {fileID: 4176755115544899418, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: IsEditorForm
@@ -793,6 +793,14 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7452158447964587937, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8556471228369294030, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 6437750174102543638, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
@@ -836,11 +844,24 @@ MonoBehaviour:
   OnSubmit:
     m_PersistentCalls:
       m_Calls: []
-  playerCard: {fileID: 0}
-  Draggable: {fileID: 2186323406686907896}
+  MatchSetupForm: {fileID: 0}
+  playerView: {fileID: 645684042996034788}
+  Draggable: {fileID: 5169445921523405168}
   FactionSelector: {fileID: 0}
   HeroSelector: {fileID: 0}
   playerNameInputField: {fileID: 2828597909316626088}
+  playerNameAutoCompletionList: {fileID: 0}
+--- !u!114 &645684042996034788 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4176755115544899418, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
+  m_PrefabInstance: {fileID: 3531735332732257214}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611954982718520218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4942aab7f80a8d74f9f60e31bc81430f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCard
 --- !u!114 &2164489741211869778 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3389787068947948012, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
@@ -852,17 +873,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
---- !u!114 &2186323406686907896 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3410455394903010886, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
-  m_PrefabInstance: {fileID: 3531735332732257214}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6d3a148a707450240abe32758268f0aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerCardDraggable
 --- !u!1 &3609170773478655802 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 222197145956582532, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
@@ -913,8 +923,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2705029035215407983}
-        m_TargetAssemblyTypeName: PlayerCardEditorForm, Assembly-CSharp
-        m_MethodName: OpenFactionSelector
+        m_TargetAssemblyTypeName: PlayerViewEditorForm, Assembly-CSharp
+        m_MethodName: ToggleFactionSelector
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -924,6 +934,17 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &5169445921523405168 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8556471228369294030, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
+  m_PrefabInstance: {fileID: 3531735332732257214}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3a148a707450240abe32758268f0aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCardDraggable
 --- !u!114 &6642054393205289842 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7867348560518394060, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
@@ -985,8 +1006,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2705029035215407983}
-        m_TargetAssemblyTypeName: PlayerCardEditorForm, Assembly-CSharp
-        m_MethodName: OpenHeroSelector
+        m_TargetAssemblyTypeName: PlayerViewEditorForm, Assembly-CSharp
+        m_MethodName: ToggleHeroSelector
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

@@ -1,11 +1,13 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class MapSelector : MonoBehaviour
 {
-    [SerializeField] private TMP_Dropdown dropdown_Map;
+    [SerializeField] private TMP_Dropdown dropdown_map;
     [SerializeField] private RawImage image_MapPreview;
     [SerializeField] private GameObject warningMsg;
 
@@ -13,9 +15,11 @@ public class MapSelector : MonoBehaviour
     private List<MapData> filteredMaps = new List<MapData>();
     public MapData SelectedMap;
 
+    public UnityEvent<string> OnValueChanged = new UnityEvent<string>();
+
     void Awake()
     {
-        dropdown_Map.onValueChanged.AddListener(OnMapSelected);
+        dropdown_map.onValueChanged.AddListener(OnMapSelected);
         ApplyMapPreview(null);
 
         return;
@@ -29,8 +33,11 @@ public class MapSelector : MonoBehaviour
         filterCondition = condition;
         filteredMaps = MapDataLoader.Instance.GetByFilter(condition);
 
-        dropdown_Map.onValueChanged.RemoveListener(OnMapSelected);
-        dropdown_Map.ClearOptions();
+        Debug.Log($"[{nameof(MapSelector)}] Get filtered map list - MatchMode: {condition.MatchMode}, PlayerCount: {condition.PlayerCount}");
+        Debug.Log($"[{nameof(MapSelector)}] {filteredMaps.Count} map has been filtered.\n{string.Join("\n", filteredMaps.Select(x => x.Name))}");
+
+        dropdown_map.onValueChanged.RemoveListener(OnMapSelected);
+        dropdown_map.ClearOptions();
 
         var options = new List<string> { "<color=#888888><i>Choose the map</i></color>" };
         {
@@ -43,17 +50,41 @@ public class MapSelector : MonoBehaviour
                     options.Add($"<color=#CC6666><s>{SelectedMap.Name}</s></color>");
                     filteredMaps.Insert(0, SelectedMap);
                 }
+
+                for (var i = (!compatibility) ? 1 : 0; i < filteredMaps.Count; i++)
+                {
+                    var mapData = filteredMaps[i];
+                    options.Add(mapData.Name);
+                }
             }
-
-            foreach (var map in filteredMaps)
-                options.Add(map.Name);
+            else
+            {
+                for (var i = 0; i < filteredMaps.Count; i++)
+                {
+                    var mapData = filteredMaps[i];
+                    options.Add(mapData.Name);
+                }
+            }
         }
-        dropdown_Map.AddOptions(options);
-        dropdown_Map.onValueChanged.AddListener(OnMapSelected);
+        dropdown_map.AddOptions(options);
+        dropdown_map.onValueChanged.AddListener(OnMapSelected);
 
-        dropdown_Map.value = (filteredMaps.IndexOf(SelectedMap) + 1);
+        dropdown_map.value = (filteredMaps.IndexOf(SelectedMap) + 1);
 
         return;
+    }
+
+    public void SelectMap(string mapName)
+    {
+        SelectedMap = filteredMaps.FirstOrDefault(x => x.Name == mapName);
+        if (SelectedMap == null)
+        {
+            ApplyMapPreview(SelectedMap);
+            return;
+        }
+
+        var index = filteredMaps.IndexOf(SelectedMap);
+        dropdown_map.value = (index + 1); // the first item is the label.
     }
 
     /// <summary>
@@ -78,6 +109,9 @@ public class MapSelector : MonoBehaviour
         }
 
         ApplyMapPreview(SelectedMap);
+
+        if (SelectedMap != null)
+            OnValueChanged.Invoke(SelectedMap.Name);
 
         return;
     }

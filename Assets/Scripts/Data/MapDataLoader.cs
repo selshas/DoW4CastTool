@@ -99,6 +99,13 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
         return result;
     }
 
+    public MapData GetRandomMap(FilterCondition condition)
+    {
+        var candidates = GetByFilter(condition);
+        var i = Random.Range(0, candidates.Count - 1);
+        return candidates[i];
+    }
+
     private MapData LoadMap(string dirPath)
     {
         var mapName = Path.GetFileName(dirPath);
