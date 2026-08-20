@@ -1158,7 +1158,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5721019952148321720, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_Name
-      value: IngameTeamPlate_reverse
+      value: MatchPanel_TeamBoard_Reversed
       objectReference: {fileID: 0}
     - target: {fileID: 5804230135217752436, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1244,6 +1244,22 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7402494100210407343, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7402494100210407343, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7402494100210407343, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7402494100210407343, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8025136208049240239, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1258,6 +1274,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8025136208049240239, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8034637165181220593, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_ReverseCrossAxis
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8299134521694355910, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
@@ -1278,7 +1298,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8299134521694355910, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 404
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 8299134521694355910, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchoredPosition.y

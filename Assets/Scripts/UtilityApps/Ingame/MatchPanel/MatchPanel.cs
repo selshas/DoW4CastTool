@@ -13,6 +13,9 @@ public class MatchPanel : UtilityAppBase
     private void Awake()
     {
         var matchMode = MatchDataManager.Instance.CurrentMatchMode;
+
+        Debug.Log($"[{nameof(MatchPanel)}] Select Template by match mode '{matchMode}'");
+
         var template = templates.Find(x => x.MatchMode == matchMode);
         if (template == null)
             template = templates.Find(x => (x.MatchMode & matchMode) == matchMode);

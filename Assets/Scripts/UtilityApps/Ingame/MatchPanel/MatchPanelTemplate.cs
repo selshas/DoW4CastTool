@@ -1,6 +1,6 @@
 using UnityEngine;
 using TMPro;
-using System.Linq;
+using UnityEngine.UI;
 
 public abstract class MatchPanelTemplate : MonoBehaviour
 {
@@ -11,11 +11,8 @@ public abstract class MatchPanelTemplate : MonoBehaviour
     public TextMeshProUGUI MatchTitleText;
 
     private UIItemList<MatchTeam> teamBoardItems;
-    public Transform TeamBoardContainer;
+    public RectTransform TeamBoardsRoot;
     public IngameTeamBoard[] TeamBoards;
-
-    public Transform ScoresRoot; // Placeholder for future implementation
-    public TextMeshProUGUI[] ScoreTexts;
 
     public virtual void SetTitle(string title)
     {
@@ -27,13 +24,15 @@ public abstract class MatchPanelTemplate : MonoBehaviour
     public virtual void SetTeamDatas(MatchTeam[] teamDatas)
     {
         var teamPlates = GetComponentsInChildren<IngameTeamBoard>();
-        if (teamBoardItems != null)
+        if (TeamBoardsRoot != null)
         {
-            teamBoardItems = new UIItemList<MatchTeam>(TeamBoardContainer, teamDatas, (child, data, i) =>
+            teamBoardItems = new UIItemList<MatchTeam>(TeamBoardsRoot, teamDatas, (child, data, i) =>
             {
                 var teamPlate = child.GetComponent<IngameTeamBoard>();
                 teamPlate.SetData(data);
             });
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(TeamBoardsRoot);
         }
         else if (TeamBoards != null && TeamBoards.Length > 0)
         {
@@ -44,24 +43,12 @@ public abstract class MatchPanelTemplate : MonoBehaviour
             }
         }
 
-        if (ScoresRoot == null || ScoreTexts.Length > 0)
-        {
-            for (var i = 0; i < teamDatas.Length; i++)
-            {
-                var teamData = teamDatas[i];
-                ScoreTexts[i].text = teamData.Score.ToString();
-            }
-        }
-        else
-        {
-        }
-
         return;
     }
 
     public virtual void SetData(MatchData matchData)
     {
-        var teamDatas = MatchDataManager.Instance.GetTeamDatas().ToArray();
+        var teamDatas = MatchDataManager.Instance.MatchData.Teams.ToArray();
 
         SetTitle(matchData.Title);
         SetTeamDatas(teamDatas);

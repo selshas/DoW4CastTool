@@ -25,6 +25,12 @@ public class UIEffector_Greyscale : MonoBehaviour
     }
 
     private void OnEnable()
+        => Enable();
+
+    private void OnDisable()
+        => Disable();
+
+    private void Enable()
     {
         CacheOriginalValue();
 
@@ -46,7 +52,7 @@ public class UIEffector_Greyscale : MonoBehaviour
         return;
     }
 
-    private void OnDisable()
+    private void Disable()
     {
         for (var i = 0; i < graphics.Length; i++)
         {
@@ -68,9 +74,12 @@ public class UIEffector_Greyscale : MonoBehaviour
 
         for (var i = 0; i < graphics.Length; i++)
         {
+            if (graphics[i].TryGetComponent<UIEffector_Greyscale>(out var uifx_greyScale) && uifx_greyScale.enabled)
+                continue;
+
             originalColors[i] = graphics[i].color;
             originalMaterials[i] = graphics[i].material;
-            isTMProGraphic[i] = graphics[i] is TMP_Text;
+            isTMProGraphic[i] = graphics[i] is TextMeshProUGUI;
         }
 
         return;

@@ -5,12 +5,12 @@ using UnityEngine.UI;
 
 public class IngameTeamBoard_Player : MonoBehaviour, IPointerClickHandler
 {
-    public int PlayerId 
+    public int PlayerIndex 
     {
-        get => playerId;
-        set => SetData(MatchDataManager.Instance.GetPlayerData(playerId));
+        get => playerIndex;
+        set => SetData(MatchDataManager.Instance.MatchData.Players[value]);
     }
-    private int playerId;
+    private int playerIndex;
 
     private MatchPlayer playerData;
 
@@ -36,11 +36,11 @@ public class IngameTeamBoard_Player : MonoBehaviour, IPointerClickHandler
     public void SetData(MatchPlayer playerData)
     {
         this.playerData = playerData;
-        playerId = playerData.PlayerId;
+        playerIndex = playerData.PlayerIndex;
 
         nameText.text = playerData.Name;
 
-        var factionData = FactionDataLoader.Instance.GetByName(playerData.FactionName);
+        var factionData = FactionDataLoader.Instance.GetFactionByName(playerData.FactionName);
         if (factionData == null || !factionData.Heroes.TryGetValue(playerData.HeroName, out var heroData))
         {
             factionSymbol.texture = FactionDataLoader.Instance.FactionSymbolPlaceholderTexture;
