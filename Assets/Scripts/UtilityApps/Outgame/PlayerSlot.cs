@@ -74,8 +74,8 @@ public class PlayerSlot : DraggableUIElementReceiver<PlayerViewDraggable, Player
 
         playerView.AttachedSlot = this;
 
-        var playerCardTransform = (RectTransform)playerView.transform;
-        playerCardTransform.MakeFit((RectTransform)occupiedStateGroup.transform);
+        var playerViewTransform = (RectTransform)playerView.transform;
+        playerViewTransform.MakeFit((RectTransform)occupiedStateGroup.transform);
 
         return;
     }

@@ -120,17 +120,6 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
 
         playerSlotUIItemList.UpdateItems(teamData.PlayerIndices.ToArray());
 
-        /*
-        foreach (var playerSlot in PlayerSlots.Where(x => x.AttachedPlayerView != null))
-        {
-            var target = (RectTransform)playerSlot.transform;
-            LayoutRebuilder.ForceRebuildLayoutImmediate(target);
-            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)target.parent);
-
-            ((RectTransform)playerSlot.AttachedPlayerView.transform).MakeFit(target);
-        }
-        */
-
         LayoutRebuilder.ForceRebuildLayoutImmediate(playerSlotsRoot);
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
 

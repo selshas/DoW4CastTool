@@ -65,6 +65,7 @@ public static class TransformExtension
 
     public static void MakeFit(this RectTransform self, RectTransform target)
     {
+        // Guarantees that right content size at arbitrary moment.
         LayoutRebuilder.ForceRebuildLayoutImmediate(target);
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)target.parent);
 

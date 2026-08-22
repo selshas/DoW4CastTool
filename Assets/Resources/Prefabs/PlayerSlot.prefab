@@ -42,7 +42,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 512, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6843935735089420248
 CanvasRenderer:
@@ -144,6 +144,7 @@ MonoBehaviour:
   emptyStateGroup: {fileID: 6948895025550902104}
   occupiedStateGroup: {fileID: 3593208683147719741}
   swapGuide: {fileID: 5197872100252698542}
+  layoutDesignator: {fileID: 8761404980844385462}
   LoadoutSpace: {fileID: 3029833088970537777}
   AddPlayerButton: {fileID: 7425131595738742215}
   IsLocked: 0
@@ -811,7 +812,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 830579132235141084, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 368
+      value: 512
       objectReference: {fileID: 0}
     - target: {fileID: 830579132235141084, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_SizeDelta.y
@@ -831,11 +832,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 830579132235141084, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 184
+      value: 256
       objectReference: {fileID: 0}
     - target: {fileID: 830579132235141084, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -38.215
+      value: -48
       objectReference: {fileID: 0}
     - target: {fileID: 830579132235141084, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -899,7 +900,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4075649331528676874, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 68.43
+      value: 88
       objectReference: {fileID: 0}
     - target: {fileID: 4075649331528676874, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_SizeDelta.y
@@ -931,7 +932,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4961490951053257085, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 68.43
+      value: 88
       objectReference: {fileID: 0}
     - target: {fileID: 4961490951053257085, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_SizeDelta.y
