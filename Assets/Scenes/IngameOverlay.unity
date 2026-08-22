@@ -7603,7 +7603,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2866057270174968999, guid: 7c8432a2a8f3bae439921be2529bce44, type: 3}
       propertyPath: m_Name
-      value: IngameTeamPlate_reverse
+      value: IngameTeamBoard_reverse
       objectReference: {fileID: 0}
     - target: {fileID: 2961244297884165256, guid: 7c8432a2a8f3bae439921be2529bce44, type: 3}
       propertyPath: m_AnchorMax.y
@@ -11188,7 +11188,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5721019952148321720, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_Name
-      value: IngameTeamPlate
+      value: IngameTeamBoard
       objectReference: {fileID: 0}
     - target: {fileID: 5804230135217752436, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchorMax.y

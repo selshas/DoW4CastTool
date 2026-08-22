@@ -18,7 +18,7 @@ public class IngameTeamBoard_Player : MonoBehaviour, IPointerClickHandler
     [SerializeField] private RawImage factionSymbol;
     [SerializeField] private RawImage heroPortrait;
 
-    private IngameTeamBoard teamPlate;
+    private IngameTeamBoard teamBoard;
 
     private UIEffector_Greyscale greyscaleEffector;
 
@@ -27,7 +27,7 @@ public class IngameTeamBoard_Player : MonoBehaviour, IPointerClickHandler
     /// </summary>
     private void Awake()
     {
-        teamPlate = GetComponentInParent<IngameTeamBoard>();
+        teamBoard = GetComponentInParent<IngameTeamBoard>();
         greyscaleEffector = GetComponent<UIEffector_Greyscale>();
 
         return;
@@ -67,8 +67,8 @@ public class IngameTeamBoard_Player : MonoBehaviour, IPointerClickHandler
 
         greyscaleEffector.enabled = !greyscaleEffector.enabled;
 
-        if (teamPlate != null)
-            teamPlate.EvaluateDimState();
+        if (teamBoard != null)
+            teamBoard.EvaluateDimState();
 
         return;
     }
