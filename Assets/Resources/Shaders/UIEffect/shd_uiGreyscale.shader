@@ -1,4 +1,4 @@
-Shader "CFLTool/shd_uiGreyscale"
+Shader "UIEffect/shd_uiGreyscale"
 {
     Properties
     {

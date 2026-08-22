@@ -1,14 +1,17 @@
-Shader "CFLTool/shd_eraser"
+Shader "Canvas/shd_drawSpot"
 {
     Properties
     {
         _MainTex ("Texture", 2D) = "white" {}
+        _Color("Color", Color) = (1,1,1,1)
         _CursorPos("Cursor Pos", Vector) = (0, 0, 0)
     }
     SubShader
     {
         Tags { "RenderType"="Transparent" } 
         LOD 100
+
+        BLEND SrcAlpha OneMinusSrcAlpha
 
         Pass
         {
@@ -32,6 +35,7 @@ Shader "CFLTool/shd_eraser"
             float4 _MainTex_ST;
 
             float3 _CursorPos;
+            float4 _Color;
 
             v2f vert (appdata v)
             {
@@ -43,9 +47,9 @@ Shader "CFLTool/shd_eraser"
             fixed4 frag(v2f i) : SV_Target
             {
                 float2 fragPos = i.vertex;
-                if (abs(length(fragPos - _CursorPos.xy)) > 32.0f)
+                if (abs(length(fragPos - _CursorPos.xy)) < 4.0f)
                 {
-                    discard;
+                    return _Color;
                 }
                 return float4(0, 0, 0, 0);
             }
