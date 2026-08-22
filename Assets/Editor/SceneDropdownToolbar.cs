@@ -2,8 +2,6 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.Toolbars;
 using UnityEditor.SceneManagement;
-using UnityEngine.SceneManagement;
-using UnityEditor.Build.Content;
 
 
 [InitializeOnLoad]
