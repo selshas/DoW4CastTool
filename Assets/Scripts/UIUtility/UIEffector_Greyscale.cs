@@ -2,6 +2,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using UnityEngine.UIElements;
+using UnityEngine.InputSystem.HID;
+using System.Linq;
 
 public class UIEffector_Greyscale : MonoBehaviour
 {
@@ -11,8 +14,9 @@ public class UIEffector_Greyscale : MonoBehaviour
 
     private List<UIEffector_Greyscale> childEffectors = new List<UIEffector_Greyscale>();
 
-    private Dictionary<Graphic, GraphicsStateCache> graphicsCache = new Dictionary<Graphic, GraphicsStateCache>();
+    private Dictionary<Graphic, GraphicsStateCache> graphicCache = new Dictionary<Graphic, GraphicsStateCache>();
 
+    private bool isDimmed = false;
 
     private class GraphicsStateCache
     {
@@ -39,6 +43,8 @@ public class UIEffector_Greyscale : MonoBehaviour
             greyscaleMaterial = new Material(greyscaleShader);
             greyscaleMaterial.name = "UIEffect_Greyscale";
         }
+
+        isDimmed = enabled;
 
         return;
     }
@@ -71,7 +77,7 @@ public class UIEffector_Greyscale : MonoBehaviour
     private void CollectGraphics()
     {
         childEffectors.Clear();
-        graphicsCache.Clear();
+        graphicCache.Clear();
 
         var bfs = new Queue<Transform>();
         bfs.Enqueue(transform);
@@ -86,37 +92,42 @@ public class UIEffector_Greyscale : MonoBehaviour
                 // UIEffector_Greyscale has its own boundry for its subtree.
                 if (child.TryGetComponent<UIEffector_Greyscale>(out var childEffector))
                 {
-                    childEffector.CollectGraphics();
                     childEffector.parentEffector = this;
-
                     childEffectors.Add(childEffector);
 
                     continue;
                 }
-
                 bfs.Enqueue(child);
             }
 
             if (!current.TryGetComponent<Graphic>(out var graphic))
                 continue;
 
-            graphicsCache.Add(graphic, new GraphicsStateCache());
+            graphicCache.TryAdd(graphic, null);
         }
 
         return;
     }
 
-    private void CacheOriginalValue(bool collectingGraphics = true)
+    private void CacheOriginalValue()
     {
-        if (collectingGraphics)
-            CollectGraphics();
+        CollectGraphics();
 
-        foreach (var cache in graphicsCache)
+        var graphics = graphicCache.Keys.ToArray();
+        for (var i = 0; i < graphics.Length; i++)
         {
-            var graphics = cache.Key;
-            cache.Value.Color = graphics.color;
-            cache.Value.Material = graphics.material;
-            cache.Value.IsTMProGraphic = graphics is TextMeshProUGUI;
+            var graphic = graphics[i];
+            var cachedValue = graphicCache[graphic];
+
+            if (cachedValue == null)
+            {
+                cachedValue = new GraphicsStateCache();
+                graphicCache[graphic] = cachedValue;
+            }
+
+            cachedValue.Color = graphic.color;
+            cachedValue.Material = graphic.material;
+            cachedValue.IsTMProGraphic = graphic is TextMeshProUGUI;
         }
 
         return;
@@ -150,9 +161,11 @@ public class UIEffector_Greyscale : MonoBehaviour
         if (dimming == 1.0f)
             return;
 
+        isDimmed = true;
+
         CacheOriginalValue();
 
-        foreach (var cache in graphicsCache)
+        foreach (var cache in graphicCache)
         {
             var graphic = cache.Key;
             var value = cache.Value;
@@ -183,15 +196,19 @@ public class UIEffector_Greyscale : MonoBehaviour
 
     private void Undim()
     {
-        foreach (var cache in graphicsCache)
+        isDimmed = false;
+
+        foreach (var cache in graphicCache)
         {
             var graphic = cache.Key;
-            var value = cache.Value;
+            var cachedValue = cache.Value;
+            if (cachedValue == null)
+                continue;
 
-            if (value.IsTMProGraphic)
-                graphic.color = value.Color;
+            if (cachedValue.IsTMProGraphic)
+                graphic.color = cachedValue.Color;
             else
-                graphic.material = value.Material;
+                graphic.material = cachedValue.Material;
         }
 
 
