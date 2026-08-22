@@ -11,7 +11,7 @@ public class MapSelector : MonoBehaviour
     [SerializeField] private RawImage image_MapPreview;
     [SerializeField] private GameObject warningMsg;
 
-    private MapDataLoader.FilterCondition filterCondition;
+    public MapDataLoader.FilterCondition FilterCondition;
     private List<MapData> filteredMaps = new List<MapData>();
     public MapData SelectedMap;
 
@@ -30,7 +30,7 @@ public class MapSelector : MonoBehaviour
     /// </summary>
     public void RefreshMapDropdown(MapDataLoader.FilterCondition condition)
     {
-        filterCondition = condition;
+        FilterCondition = condition;
         filteredMaps = MapDataLoader.Instance.GetByFilter(condition);
 
         Debug.Log($"[{nameof(MapSelector)}] Get filtered map list - MatchMode: {condition.MatchMode}, PlayerCount: {condition.PlayerCount}");
@@ -103,7 +103,7 @@ public class MapSelector : MonoBehaviour
             var mapIndex = (itemIndex - 1);
             SelectedMap = filteredMaps[mapIndex];
 
-            var isIncompatible = !MapDataLoader.Instance.IsCompatible(SelectedMap, filterCondition);
+            var isIncompatible = !MapDataLoader.Instance.IsCompatible(SelectedMap, FilterCondition);
             var isOurOfRange = (mapIndex < 0 || mapIndex >= filteredMaps.Count);
             warningMsg.SetActive(isIncompatible || isOurOfRange);
         }

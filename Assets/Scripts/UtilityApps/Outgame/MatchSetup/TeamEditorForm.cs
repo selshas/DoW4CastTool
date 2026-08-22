@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using TMPro;
 using MatchSetupResult = MatchSetupForm.MatchSetupResult;
 using System.Linq;
+using static UnityEngine.GraphicsBuffer;
 
 public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchSetupResult>
 {
@@ -47,14 +48,14 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
 
             playerSlot.DraggableSystem = MatchSetupForm.GetComponent<MatchSetupForm_PlayerViewDraggableSystem>();
 
+            playerSlot.RebuildLayout();
+
             if (playerIndex != -1)
             {
-                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
                 var playerView = CreatePlayerViewEditor(i, playerIndex);
-                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)playerView.transform);
             }
 
-            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)child);
+            return;
         });
 
         return;
@@ -119,9 +120,33 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
 
         playerSlotUIItemList.UpdateItems(teamData.PlayerIndices.ToArray());
 
+        /*
+        foreach (var playerSlot in PlayerSlots.Where(x => x.AttachedPlayerView != null))
+        {
+            var target = (RectTransform)playerSlot.transform;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(target);
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)target.parent);
+
+            ((RectTransform)playerSlot.AttachedPlayerView.transform).MakeFit(target);
+        }
+        */
+
         LayoutRebuilder.ForceRebuildLayoutImmediate(playerSlotsRoot);
-        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)playerSlotsRoot.parent);
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
+
+        return;
+    }
+
+    public void MakeFitPlayerViews()
+    {
+        foreach (var playerSlot in PlayerSlots)
+        {
+            if (playerSlot.AttachedPlayerView == null)
+                continue;
+
+            var playerView = playerSlot.DetachPlayerView();
+            playerSlot.AttachPlayerView(playerView);
+        }
 
         return;
     }
@@ -151,8 +176,6 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
         playerViewEditorForm.FactionSelector = MatchSetupForm.FactionSelector;
         playerViewEditorForm.HeroSelector = MatchSetupForm.HeroSelector;
 
-        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)playerViewObject.transform);
-
         return playerView;
     }
 
@@ -176,9 +199,19 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
             return;
 
         matchData.RemoveTeam(Data.TeamIndex);
+
         MatchSetupForm.IsDirty = true;
 
         MatchSetupForm.ReconstructTeamEditors();
+
+        var playerSlotCount = matchData.Teams.Sum(x => x.PlayerIndices.Count);
+        MatchSetupForm.MapSelector.RefreshMapDropdown(new MapDataLoader.FilterCondition()
+        {
+            MatchMode = matchMode,
+            PlayerCount = playerSlotCount
+        });
+
+        return;
     }
 
     public void IncreasePlayerSlot()
@@ -201,10 +234,11 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
 
         LayoutRebuild();
 
+        var playerSlotCount = matchData.Teams.Sum(x => x.PlayerIndices.Count);
         MatchSetupForm.MapSelector.RefreshMapDropdown(new MapDataLoader.FilterCondition()
         {
             MatchMode = matchMode,
-            PlayerCount = matchData.Players.Count
+            PlayerCount = playerSlotCount
         });
 
         return;
@@ -230,10 +264,11 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
 
         LayoutRebuild();
 
+        var playerSlotCount = matchData.Teams.Sum(x => x.PlayerIndices.Count);
         MatchSetupForm.MapSelector.RefreshMapDropdown(new MapDataLoader.FilterCondition()
         {
             MatchMode = matchMode,
-            PlayerCount = matchData.Players.Count
+            PlayerCount = playerSlotCount
         });
 
         return;

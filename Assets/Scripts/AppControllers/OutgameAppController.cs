@@ -10,6 +10,7 @@ public class OutgameAppController : AppController
     [SerializeField] private GameObject terminationOverlay;
     private RingGauge terminationGauge;
 
+    public float timeToTriggerQuitting = 0.5f;
     public float timeToHoldToQuit = 2.0f;
     protected float timer_quit = 0.0f;
 
@@ -40,6 +41,8 @@ public class OutgameAppController : AppController
     /// </summary>
     public override void InitializeInputs()
     {
+        #region App Switching
+
         AddInputCmd(
             DeviceType.Keyboard, (uint)KeyCode.VcF1,
             InputState.Pressed,
@@ -64,9 +67,24 @@ public class OutgameAppController : AppController
             }
         );
 
-        #region Exit Command
+        #endregion App Switching
+
+
         AddInputCmd(
-            DeviceType.Keyboard, (uint)KeyCode.VcBackspace,
+            DeviceType.Keyboard, (uint)KeyCode.VcTab,
+            InputState.Pressed,
+            (self) =>
+            {
+                appTogglesRoot.gameObject.SetActive(!appTogglesRoot.gameObject.activeSelf);
+                appsRoot.gameObject.SetActive(appTogglesRoot.gameObject.activeSelf);
+            }
+        );
+
+
+        #region Exit Command
+
+        AddInputCmd(
+            DeviceType.Keyboard, (uint)KeyCode.VcPause,
             InputState.Released,
             (self) =>
             {
@@ -78,7 +96,7 @@ public class OutgameAppController : AppController
             }
         );
         AddInputCmd(
-            DeviceType.Keyboard, (uint)KeyCode.VcBackspace,
+            DeviceType.Keyboard, (uint)KeyCode.VcPause,
             InputState.Hold,
             (self) =>
             {
@@ -87,10 +105,14 @@ public class OutgameAppController : AppController
 
                 timer_quit += Time.deltaTime;
 
-                terminationOverlay.SetActive(true);
-                terminationGauge.FillAmount = timer_quit / timeToHoldToQuit;
+                if (timer_quit < timeToTriggerQuitting)
+                    return;
 
-                if (timer_quit >= timeToHoldToQuit)
+                var t = (timer_quit - timeToTriggerQuitting);
+                terminationOverlay.SetActive(true);
+                terminationGauge.FillAmount = t / timeToHoldToQuit;
+
+                if (t >= timeToHoldToQuit)
                 {
 #if UNITY_EDITOR
                     UnityEditor.EditorApplication.isPlaying = false;
@@ -98,8 +120,11 @@ public class OutgameAppController : AppController
                     Application.Quit();
 #endif
                 }
+
+                return;
             }
         );
+
         #endregion Exit Command
 
         return;

@@ -6,9 +6,11 @@ using UnityEngine.UI;
 /// </summary>
 public abstract class AppController : UtilityAppBase
 {
-    public UtilityAppBase[] Apps;
+    [SerializeField] protected RectTransform appsRoot;
+    [SerializeField] protected UtilityAppBase[] apps;
+    [SerializeField] protected RectTransform appTogglesRoot;
+
     public bool AllowAllOff = true;
-    [SerializeField] private Transform appToggleContainer;
 
     private Toggle[] toggles;
 
@@ -17,11 +19,11 @@ public abstract class AppController : UtilityAppBase
     /// </summary>
     protected void InitializeToggles()
     {
-        toggles = appToggleContainer.GetComponentsInChildren<Toggle>(true);
+        toggles = appTogglesRoot.GetComponentsInChildren<Toggle>(true);
 
-        for (var i = 0; i < Apps.Length; i++)
+        for (var i = 0; i < apps.Length; i++)
         {
-            toggles[i].SetIsOnWithoutNotify(Apps[i].gameObject.activeSelf);
+            toggles[i].SetIsOnWithoutNotify(apps[i].gameObject.activeSelf);
             var index = i;
             toggles[i].onValueChanged.AddListener((active) => SetAppActive(index, active));
         }
@@ -37,9 +39,9 @@ public abstract class AppController : UtilityAppBase
         if (!active && !AllowAllOff)
         {
             var hasOtherActive = false;
-            for (var i = 0; i < Apps.Length; i++)
+            for (var i = 0; i < apps.Length; i++)
             {
-                if (i != index && Apps[i].gameObject.activeSelf)
+                if (i != index && apps[i].gameObject.activeSelf)
                 {
                     hasOtherActive = true;
                     break;
@@ -53,17 +55,17 @@ public abstract class AppController : UtilityAppBase
             }
         }
 
-        Apps[index].gameObject.SetActive(active);
+        apps[index].gameObject.SetActive(active);
         toggles[index].SetIsOnWithoutNotify(active);
 
-        if (active && Apps[index].ExclusionGroup >= 0)
+        if (active && apps[index].ExclusionGroup >= 0)
         {
-            var group = Apps[index].ExclusionGroup;
-            for (var i = 0; i < Apps.Length; i++)
+            var group = apps[index].ExclusionGroup;
+            for (var i = 0; i < apps.Length; i++)
             {
-                if ((i != index) && (Apps[i].ExclusionGroup == group))
+                if ((i != index) && (apps[i].ExclusionGroup == group))
                 {
-                    Apps[i].gameObject.SetActive(false);
+                    apps[i].gameObject.SetActive(false);
                     toggles[i].SetIsOnWithoutNotify(false);
                 }
             }
@@ -77,9 +79,9 @@ public abstract class AppController : UtilityAppBase
     /// </summary>
     public void SetAppActive<T>(bool active) where T : UtilityAppBase
     {
-        for (var i = 0; i < Apps.Length; i++)
+        for (var i = 0; i < apps.Length; i++)
         {
-            if (Apps[i] is T)
+            if (apps[i] is T)
             {
                 SetAppActive(i, active);
                 return;
@@ -94,11 +96,11 @@ public abstract class AppController : UtilityAppBase
     /// </summary>
     public void ToggleApp<T>() where T : UtilityAppBase
     {
-        for (var i = 0; i < Apps.Length; i++)
+        for (var i = 0; i < apps.Length; i++)
         {
-            if (Apps[i] is T)
+            if (apps[i] is T)
             {
-                SetAppActive(i, !Apps[i].gameObject.activeSelf);
+                SetAppActive(i, !apps[i].gameObject.activeSelf);
                 return;
             }
         }
@@ -111,9 +113,9 @@ public abstract class AppController : UtilityAppBase
     /// </summary>
     public T GetApp<T>() where T : UtilityAppBase
     {
-        for (var i = 0; i < Apps.Length; i++)
+        for (var i = 0; i < apps.Length; i++)
         {
-            if (Apps[i] is T result)
+            if (apps[i] is T result)
                 return result;
         }
 

@@ -6,7 +6,7 @@ public enum MatchMode : int
     TwoOnTwo     = 0b00010,  // 2v2
     ThreeOnThree = 0b00100,  // 3v3
     FourOnFour   = 0b01000,  // 3v3
-    NvN          = 0b01111,  // NvN
+    NvM          = 0b01111,  // NvN
     
     FreeForAll   = 0b10000,  // FFA
 

@@ -5,7 +5,8 @@ using UnityEngine;
 [DefaultExecutionOrder(-200)]
 public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
 {
-    public MatchData MatchData;
+    public int SelectedPresetIndex = 0;
+    public MatchData MatchData => MatchDataPresetLoader.Instance.Presets[SelectedPresetIndex];
     
     public int TotalPlayerCount => MatchData.Teams.Sum(x => x.PlayerIndices.Count);
     public MatchMode CurrentMatchMode => MatchData.MatchMode;
@@ -71,15 +72,12 @@ public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
 
     protected override void OnInitialize()
     {
-        MatchData = MatchDataPresetLoader.Instance.Presets[0];
         return;
     }
 
     public void Reset()
     {
         Debug.Log($"[{nameof(MatchDataManager)}] Reset all team setup.");
-
-        MatchData = new MatchData();
 
         return;
     }

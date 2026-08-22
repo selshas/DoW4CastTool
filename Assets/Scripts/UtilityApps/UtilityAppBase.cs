@@ -37,12 +37,11 @@ public abstract class UtilityAppBase : MonoBehaviour
         return;
     }
 
+    /// <summary>
+    /// Remove Input Commands from this App, that are assigned to the given device and the code.
+    /// </summary>
     public void RemoveInputCmd(DeviceType deviceType, uint inputCode)
     {
-        var inputSys = GlobalInputSystem.Instance;
-        if (!inputSys.RegisteredInput.TryGetValue(deviceType, out var inputs))
-            throw new KeyNotFoundException($"[{name}] Device '{deviceType}' doesn't have registered input command.");
-
         var inputCmds = this.inputCmds.Where(x => x.DeviceType == deviceType && x.InputCode == inputCode).ToArray();
         foreach (var inputCmd in inputCmds)
             this.inputCmds.Remove(inputCmd);

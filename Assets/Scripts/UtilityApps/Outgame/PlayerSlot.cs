@@ -1,4 +1,5 @@
 using System.Reflection;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,6 +8,8 @@ public class PlayerSlot : DraggableUIElementReceiver<PlayerViewDraggable, Player
     [SerializeField] private GameObject emptyStateGroup;
     [SerializeField] private GameObject occupiedStateGroup;
     [SerializeField] private GameObject swapGuide;
+
+    [SerializeField] private RectTransform layoutDesignator;
     
     public GameObject LoadoutSpace;
 
@@ -49,14 +52,11 @@ public class PlayerSlot : DraggableUIElementReceiver<PlayerViewDraggable, Player
         return;
     }
 
-    public PlayerView CreatePlayerCard(MatchPlayer playerData)
+    private void OnEnable()
     {
-        var prefabPath = typeof(PlayerView).GetCustomAttribute<PrefabAttribute>().PrefabPath;
-        var playerCardObj = Resources.Load<GameObject>(prefabPath);
-        var playerCard = playerCardObj.GetComponent<PlayerView>();
-        playerCard.SetData(playerData);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(layoutDesignator);
 
-        return playerCard;
+        return;
     }
 
     public void AttachPlayerView(PlayerView playerView)
@@ -107,6 +107,22 @@ public class PlayerSlot : DraggableUIElementReceiver<PlayerViewDraggable, Player
         emptyStateGroup.SetActive(true);
 
         return playerCard;
+    }
+
+    public void RebuildLayout()
+    {
+        var layoutGroups = GetComponentsInChildren<ILayoutGroup>();
+        for (var i = layoutGroups.Length - 1; i >= 0; i--)
+        {
+            var target = (RectTransform)((Component)layoutGroups[i]).transform;
+            Debug.Log($"{target.name}: {new Vector2(target.rect.width, target.rect.height)}");
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)((Component)layoutGroups[i]).transform);
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(((RectTransform)occupiedStateGroup.transform));
+        LayoutRebuilder.ForceRebuildLayoutImmediate(((RectTransform)occupiedStateGroup.transform.parent));
+
+        return;
     }
 
     public void SwapPlayerView(PlayerSlot dstSlot)

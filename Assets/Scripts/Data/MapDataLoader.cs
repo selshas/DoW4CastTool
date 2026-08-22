@@ -25,21 +25,12 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 {
     public class FilterCondition
     {
-        public MatchMode MatchMode;
+        public MatchMode MatchMode; // Currently unused, but placeholder.
         public int PlayerCount;
     }
 
     public static Dictionary<string, MapData> Maps { get; private set; } = new Dictionary<string, MapData>();
     public static Texture2D NotFoundTexture { get; private set; }
-
-    private static readonly Dictionary<string, MatchMode> MatchModeTagLookup = new Dictionary<string, MatchMode>()
-    {
-        { "1v1",        MatchMode.OneOnOne },
-        { "2v2",        MatchMode.TwoOnTwo },
-        { "3v3",        MatchMode.ThreeOnThree },
-        { "freeforall", MatchMode.FreeForAll },
-        { "ffa",        MatchMode.FreeForAll },
-    };
 
     protected override void OnInitialize()
     {
@@ -75,9 +66,6 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 
     public bool IsCompatible(MapData mapData, FilterCondition condition)
     {
-        if ((mapData.MatchMode & condition.MatchMode) == 0)
-            return false;
-
         if (mapData.MaxPlayerCount < condition.PlayerCount)
             return false;
 
@@ -121,22 +109,6 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 
         tex.name = mapName;
 
-        var matchMode = MatchMode.None;
-        var whitelistPath = Path.Combine(dirPath, "matchmode_whitelist.txt");
-        if (File.Exists(whitelistPath))
-        {
-            var lines = File.ReadAllLines(whitelistPath);
-            foreach (var line in lines)
-            {
-                var tag = line.Trim().ToLowerInvariant();
-                if (tag.Length == 0)
-                    continue;
-
-                if (MatchModeTagLookup.TryGetValue(tag, out var mode))
-                    matchMode |= mode;
-            }
-        }
-
         var startPointCount = 0;
         var startPointsPath = Path.Combine(dirPath, "maxplayercount.txt");
         if (File.Exists(startPointsPath))
@@ -149,7 +121,6 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
         {
             Name = mapName,
             MinimapTexture = tex,
-            MatchMode = matchMode,
             MaxPlayerCount = startPointCount,
         };
     }

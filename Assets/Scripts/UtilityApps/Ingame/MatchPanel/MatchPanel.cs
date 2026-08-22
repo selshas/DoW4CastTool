@@ -14,6 +14,10 @@ public class MatchPanel : UtilityAppBase
     {
         var matchMode = MatchDataManager.Instance.CurrentMatchMode;
 
+        // Override matchMode when TeamCount is 2.
+        if ((matchMode == MatchMode.FreeForAll || matchMode == MatchMode.Free) && MatchDataManager.Instance.MatchData.Teams.Count == 2)
+            matchMode = MatchMode.NvM;
+
         Debug.Log($"[{nameof(MatchPanel)}] Select Template by match mode '{matchMode}'");
 
         var template = templates.Find(x => x.MatchMode == matchMode);

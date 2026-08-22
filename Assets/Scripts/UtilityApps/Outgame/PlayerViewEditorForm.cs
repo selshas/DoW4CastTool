@@ -183,7 +183,7 @@ public class PlayerViewEditorForm : UIForm<MatchPlayer, MatchSetupResult>
             return MatchSetupResult.NoHeroSelected;
 
         if (string.IsNullOrEmpty(Data.Name) || string.IsNullOrWhiteSpace(Data.Name))
-            return MatchSetupResult.EmptyName;
+            return MatchSetupResult.EmptyPlayerName;
 
         if (Data.PlayerIndex == -1 || Data.TeamIndex == -1)
             return MatchSetupResult.Failed;

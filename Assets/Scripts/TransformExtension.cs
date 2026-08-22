@@ -65,6 +65,9 @@ public static class TransformExtension
 
     public static void MakeFit(this RectTransform self, RectTransform target)
     {
+        LayoutRebuilder.ForceRebuildLayoutImmediate(target);
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)target.parent);
+
         self.SetParent(target, false);
         self.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, target.rect.width);
         self.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, target.rect.height);

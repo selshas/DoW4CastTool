@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,13 +8,15 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
 {
     public enum MatchSetupResult
     {
-        NoFactionSelected = -21,
-        NoHeroSelected = -21,
-        EmptyName = -20,
+        NoFactionSelected = -22,
+        NoHeroSelected = -22,
+        DuplicatedPlayerName = -21,
+        EmptyPlayerName = -20,
         
         EmptyTeam = -11,
         InsufficientTeamCount = -10,
-        
+
+        IncompatibleMap = -2,
         InvalidMap = -1,
         Failed = 0,
         
@@ -38,6 +41,7 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
     [Header("Team Editor")]
     [SerializeField] private RectTransform teamEditorRoot;
     private UIItemList<MatchTeam> teamEditorUIItems;
+    private List<TeamEditorForm> teamEditorForms = new List<TeamEditorForm>();
 
     public GameObject Prefab_PlayerViewEditor;
 
@@ -79,13 +83,12 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
         teamEditorUIItems = new UIItemList<MatchTeam>(teamEditorRoot, null, (child, data, index) =>
         {
             var teamEditor = child.GetComponent<TeamEditorForm>();
+            teamEditorForms.Add(teamEditor);
 
             if (teamEditor.MatchSetupForm == null)
                 teamEditor.MatchSetupForm = this;
 
             teamEditor.SetData((index, data));
-
-            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)child);
 
             return;
         });
@@ -123,6 +126,13 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
 
         var matchCfg = MatchDataManager.MATCH_CONFIGS[Data.MatchData.MatchMode];
         addTeamButton.gameObject.SetActive(matchCfg.TeamCount == -1 && Data.MatchData.Teams.Count < 8);
+
+        var playerSlotCount = matchData.Teams.Sum(x => x.PlayerIndices.Count);
+        MapSelector.RefreshMapDropdown(new MapDataLoader.FilterCondition()
+        {
+            MatchMode = matchData.MatchMode,
+            PlayerCount = playerSlotCount
+        });
 
         return;
     }
@@ -172,21 +182,35 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
             if (result == MatchSetupResult.Success)
                 continue;
 
-            return result;
+            return result;  
         }
 
+        // Validate PlayerNameDuplication
+        var teamDatas = Data.MatchData.Teams;
+        var playerNames = teamDatas
+            .SelectMany(x => x.PlayerIndices.Where(y => y != -1))
+            .GroupBy(x => Data.MatchData.Players[x].Name);
+        if (playerNames.Any(x => x.Count() > 1))
+            return MatchSetupResult.DuplicatedPlayerName;
+
+        // Validate TeamCount
         var matchData = Data.MatchData;
         if (matchData.Teams.Count < 2)
             return MatchSetupResult.InsufficientTeamCount;
 
+        // Validate MapCompatibility
         if (MapSelector.SelectedMap == null)
             return MatchSetupResult.InvalidMap;
+        if (!MapDataLoader.Instance.IsCompatible(MapSelector.SelectedMap, MapSelector.FilterCondition))
+            return MatchSetupResult.IncompatibleMap;
 
         return MatchSetupResult.Success;
     }
 
     public override void SetData((int Index, MatchData MatchData) data)
     {
+        Debug.Log($"[{nameof(MatchSetupForm)}] Set form data by preset '{data.Index}'.");
+
         base.SetData(data);
 
         var matchData = Data.MatchData;
@@ -206,9 +230,12 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
 
         Data.MatchData.ApplyMatchMode(matchData.MatchMode);
 
-        SetScoreBoardUsage(matchData.UsingScoreBoard);
-
         ReconstructByMatchMode(matchData.MatchMode);
+
+        SetScoreBoardUsage(matchData.UsingScoreBoard, true);
+
+        foreach (var teamEditorForm in teamEditorForms)
+            teamEditorForm.MakeFitPlayerViews();
 
         MapSelector.SelectMap(matchData.MapName);
 
@@ -219,12 +246,8 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
 
     public void ReconstructTeamEditors()
     {
+        teamEditorForms.Clear();
         teamEditorUIItems.UpdateItems(Data.MatchData.Teams);
-
-        LayoutRebuilder.ForceRebuildLayoutImmediate(teamEditorRoot);
-
-        for (var i = 0; i < teamEditorUIItems.Count; i++)
-            LayoutRebuilder.ForceRebuildLayoutImmediate(teamEditorUIItems.GetInstance(i) as RectTransform);
 
         return;
     }
@@ -232,7 +255,21 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
     public void ReconstructByMatchMode(MatchMode matchMode)
     {
         ReconstructTeamEditors();
+        RefreshMapSelector();
 
+        var matchCfg = MatchDataManager.MATCH_CONFIGS[Data.MatchData.MatchMode];
+        addTeamButton.gameObject.SetActive(matchCfg.TeamCount == -1 && Data.MatchData.Teams.Count < 8);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(teamEditorRoot);
+
+        MakeFitPlayerViews();
+
+        IsDirty = true;
+
+        return;
+    }
+
+    public void RefreshMapSelector()
+    {
         var matchCfg = MatchDataManager.MATCH_CONFIGS[Data.MatchData.MatchMode];
         MapSelector.RefreshMapDropdown(new MapDataLoader.FilterCondition()
         {
@@ -240,9 +277,6 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
             PlayerCount = matchCfg.TeamCount * matchCfg.TeamSize,
         });
 
-        addTeamButton.gameObject.SetActive(matchCfg.TeamCount == -1 && Data.MatchData.Teams.Count < 8);
-
-        IsDirty = true;
         return;
     }
 
@@ -265,17 +299,35 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
     }
 
     public void SetScoreBoardUsage(bool isSet)
+        => SetScoreBoardUsage(isSet, false);
+
+    public void SetScoreBoardUsage(bool isSet, bool ignoreEqual = false)
     {
+        if (!ignoreEqual && Data.MatchData.UsingScoreBoard == isSet)
+            return;
+
         usingScoreBoardToggle.SetIsOnWithoutNotify(isSet);
         Data.MatchData.UsingScoreBoard = isSet;
 
-        foreach (var teamEditorUIItem in teamEditorUIItems)
+        foreach (var teamEditorForm in teamEditorForms)
         {
-            var teamEditorForm = teamEditorUIItem.GetComponent<TeamEditorForm>();
             teamEditorForm.ToggleScore(Data.MatchData.UsingScoreBoard);
             teamEditorForm.LayoutRebuild();
         }
+        LayoutRebuilder.ForceRebuildLayoutImmediate(teamEditorRoot);
 
+        MakeFitPlayerViews();
+
+        IsDirty = true;
+
+        return;
+    }
+
+    public void MakeFitPlayerViews()
+    {
+        foreach (var teamEditorForm in teamEditorForms)
+            teamEditorForm.MakeFitPlayerViews();
+        
         return;
     }
 
@@ -309,6 +361,15 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
     {
         // Remove all empty slots from all teams.
         var teamDatas = Data.MatchData.Teams;
+
+        Debug.Log($"TotalPlayers: {string.Join(", ", Data.MatchData.Players.Where(x => x != null).Select(x => x.PlayerIndex))}");
+        
+        for (var i = 0; i < teamDatas.Count; i++)
+        {
+            var t = teamDatas[i];
+            Debug.Log($"{i} - PlayerCount: {t.PlayerIndices.Count}");
+            Debug.Log($"{i} - PlayerIndices: {string.Join(", ", t.PlayerIndices)}");
+        }
         var playerNames = teamDatas
             .SelectMany(x => x.PlayerIndices.Where(y => y != -1))
             .Select(x => Data.MatchData.Players[x].Name);

@@ -25,6 +25,7 @@ public partial class GlobalInputSystem
         { (uint)SharpKey.VcF8, Key.F8 },
 
         { (uint)SharpKey.VcBackspace, Key.Backspace },
+        { (uint)SharpKey.VcPause, Key.Pause },
         { (uint)SharpKey.VcTab, Key.Tab },
         { (uint)SharpKey.VcInsert, Key.Insert },
         { (uint)SharpKey.VcHome, Key.Home },

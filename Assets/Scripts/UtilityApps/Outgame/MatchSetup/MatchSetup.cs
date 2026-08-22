@@ -74,25 +74,27 @@ public class MatchSetup : UtilityAppBase
 
                 PopupManager.Instance.ShowPopup<ConfirmationPopup>(1, new PopupConfiguration()
                 {
-                    Message = "ÀúÀåµÇÁö ¾ÊÀº µ¥ÀÌÅÍ°¡ ÀÖ½À´Ï´Ù. ÀúÀå ÇÏ½Ã°Ú½À´Ï±î?",
+                    Message = "ì €ì¥ë˜ì§€ ì•Šì€ ë°ì´í„°ê°€ ìˆìŠµë‹ˆë‹¤. ì €ì¥ í•˜ì‹œê² ìŠµë‹ˆê¹Œ?",
                     Buttons =
                     {
                         new PopupConfiguration.Button()
                         {
                             Color = Color.white,
-                            Label = "¿¹",
+                            Label = "ì˜ˆ",
                             OnClick = (popup) =>
                             {
                                 var result = form.Validate();
                                 if (result != MatchSetupResult.Success)
                                 {
                                     ShowErrorPopup(result);
+
                                     popup.Close();
                                     return;
                                 }
 
                                 form.Submit();
                                 SelectPreset(index);
+
                                 popup.Close();
 
                                 return;
@@ -101,7 +103,7 @@ public class MatchSetup : UtilityAppBase
                         new PopupConfiguration.Button()
                         {
                             Color = Color.white,
-                            Label = "¾Æ´Ï¿À",
+                            Label = "ì•„ë‹ˆì˜¤",
                             OnClick = (popup) =>
                             {
                                 popup.Close();
@@ -115,12 +117,10 @@ public class MatchSetup : UtilityAppBase
                 return;
             });
 
-            LayoutRebuilder.ForceRebuildLayoutImmediate(text.rectTransform);
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)child);
         });
-        LayoutRebuilder.ForceRebuildLayoutImmediate(tabItemRoot);
 
-        SelectPreset(0);
+        SelectPreset(MatchDataManager.Instance.SelectedPresetIndex);
 
         return;
     }
@@ -136,12 +136,6 @@ public class MatchSetup : UtilityAppBase
 
     public override void InitializeInputs()
     {
-        AddInputCmd(
-            DeviceType.Keyboard, (uint)KeyCode.VcEscape,
-            InputState.Pressed,
-            (self) => OutgameAppController.Instance.SetAppActive<MatchSetup>(false)
-        );
-
         return;
     }
 
@@ -150,7 +144,7 @@ public class MatchSetup : UtilityAppBase
         var presets = MatchDataPresetLoader.Instance.Presets;
         tabItemList.UpdateItems(presets);
 
-        LayoutRebuilder.ForceRebuildLayoutImmediate(tabItemRoot);
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)tabItemRoot.parent);
 
         UpdatePresetTabState();
 
@@ -175,6 +169,8 @@ public class MatchSetup : UtilityAppBase
 
     public void SelectPreset(int index)
     {
+        Debug.Log($"[{nameof(MatchSetup)}] Select preset '{index}'.");
+
         var item = tabItemList.GetInstance(index);
         var toggle = item.GetComponent<Toggle>();
         toggle.SetIsOnWithoutNotify(true);
@@ -183,7 +179,8 @@ public class MatchSetup : UtilityAppBase
         selectedPresetToggle = tabItemToggleGrp.GetFirstActiveToggle();
 
         var matchData = MatchDataPresetLoader.Instance.Presets[index];
-        form.SetData((index, matchData.Clone()));
+        var data = (index, matchData.Clone());
+        form.SetData(data);
 
         UpdatePresetTabState();
 
@@ -198,18 +195,36 @@ public class MatchSetup : UtilityAppBase
             case MatchSetupResult.InvalidMap:
                 PopupManager.Instance.ShowPopup<MessagePopup>(2, new PopupConfiguration()
                 {
-                    Message = $"<color=#ff6666>À¯È¿ÇÑ ¸ÊÀ» ¼±ÅÃÇØÁÖ¼¼¿ä.</color>",
+                    Message = $"<color=#ff6666>ë§µì´ ì„ íƒë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤</color>",
                     UsingBlocker = true,
                     Lifetime = 1.0f
                 });
                 return;
 
-            case MatchSetupResult.EmptyName:
+            case MatchSetupResult.IncompatibleMap:
+                PopupManager.Instance.ShowPopup<MessagePopup>(2, new PopupConfiguration()
+                {
+                    Message = $"<color=#ff6666>ì„ íƒí•œ ë§µì€ í˜„ì¬ ê²Œì„ ëª¨ë“œ/ì„¤ì •ê³¼ í˜¸í™˜ë˜ì§€ ì•ŠìŠµë‹ˆë‹¤.\në‹¤ë¥¸ ë§µì„ ì„ íƒí•´ì£¼ì„¸ìš”.</color>",
+                    UsingBlocker = true,
+                    Lifetime = 1.0f
+                });
+                return;
+
+            case MatchSetupResult.DuplicatedPlayerName:
+                PopupManager.Instance.ShowPopup<MessagePopup>(1, new PopupConfiguration()
+                {
+                    Message = $"<color=#ff6666>í”Œë ˆì´ì–´ì˜ ì´ë¦„ì€ ì¤‘ë³µë  ìˆ˜ ì—†ìŠµë‹ˆë‹¤.</color>",
+                    UsingBlocker = true,
+                    Lifetime = 1.0f
+                });
+                return;
+
+            case MatchSetupResult.EmptyPlayerName:
                 var emptyNamePlayerData = matchData.Players.Find(x => string.IsNullOrWhiteSpace(x.Name));
                 var emptyNamePlayerIndex = matchData.Players.IndexOf(emptyNamePlayerData);
                 PopupManager.Instance.ShowPopup<MessagePopup>(1, new PopupConfiguration()
                 {
-                    Message = $"<color=#ff6666>'ÇÃ·¹ÀÌ¾î{emptyNamePlayerIndex}'ÀÇ ÀÌ¸§ÀÌ ¼³Á¤µÇÁö ¾Ê¾Ò½À´Ï´Ù.</color>",
+                    Message = $"<color=#ff6666>'í”Œë ˆì´ì–´{emptyNamePlayerIndex}'ì˜ ì´ë¦„ì´ ì„¤ì •ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤.</color>",
                     UsingBlocker = true,
                     Lifetime = 1.0f
                 });
@@ -218,7 +233,7 @@ public class MatchSetup : UtilityAppBase
             case MatchSetupResult.InsufficientTeamCount:
                 PopupManager.Instance.ShowPopup<MessagePopup>(1, new PopupConfiguration()
                 {
-                    Message = "<color=#ff6666>ÃÖ¼ÒÇÑ µÑ ÀÌ»óÀÇ ÆÀÀÌ ÇÊ¿äÇÕ´Ï´Ù.</color>",
+                    Message = "<color=#ff6666>ìµœì†Œí•œ ë‘˜ ì´ìƒì˜ íŒ€ì´ í•„ìš”í•©ë‹ˆë‹¤.</color>",
                     UsingBlocker = true,
                     Lifetime = 1.0f
                 });
@@ -229,7 +244,7 @@ public class MatchSetup : UtilityAppBase
                 var emptyTeamIndex = matchData.Teams.IndexOf(emptyTeamData);
                 PopupManager.Instance.ShowPopup<MessagePopup>(1, new PopupConfiguration()
                 {
-                    Message = $"<color=#ff6666>'ÆÀ{emptyTeamIndex}'¿¡ ÇÃ·¹ÀÌ¾î°¡ Á¸ÀçÇÏÁö ¾Ê½À´Ï´Ù.</color>",
+                    Message = $"<color=#ff6666>'íŒ€{emptyTeamIndex}'ì— í”Œë ˆì´ì–´ê°€ ì¡´ì¬í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.</color>",
                     UsingBlocker = true,
                     Lifetime = 1.0f
                 });
@@ -238,7 +253,7 @@ public class MatchSetup : UtilityAppBase
             case MatchSetupResult.Failed:
                 PopupManager.Instance.ShowPopup<MessagePopup>(1, new PopupConfiguration()
                 {
-                    Message = $"<color=#ff6666>¾Ë ¼ö ¾ø´Â ¿¡·¯.</color>",
+                    Message = $"<color=#ff6666>ì•Œ ìˆ˜ ì—†ëŠ” ì—ëŸ¬.</color>",
                     UsingBlocker = true,
                     Lifetime = 1.0f
                 });
@@ -267,7 +282,7 @@ public class MatchSetup : UtilityAppBase
         form.RemoveEmptyPlayerSlots();
         form.Submit();
 
-        MatchDataManager.Instance.MatchData = form.Data.MatchData;
+        MatchDataManager.Instance.SelectedPresetIndex = form.Data.Index;
         SceneManager.LoadScene(SceneName.IngameOverlay);
 
         return;

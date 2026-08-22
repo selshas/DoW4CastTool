@@ -115,9 +115,9 @@ public class MatchData
         var lastIndex = (teamData.PlayerIndices.Count - 1);
         for (var i = 0; i < count; i++)
         {
-            var playerId = teamData.PlayerIndices[lastIndex];
-            if (playerId != -1)
-                RemovePlayer(playerId);
+            var playerIndex = teamData.PlayerIndices[lastIndex];
+            if (playerIndex != -1)
+                RemovePlayer(playerIndex);
 
             teamData.PlayerIndices.RemoveAt(lastIndex);
             lastIndex--;
@@ -255,18 +255,15 @@ public class MatchData
         var playerData = Players[playerIndex];
         var teamData = Teams[playerData.TeamIndex];
 
-        if (playerData.TeamIndex >= 0 && playerData.TeamIndex < Teams.Count)
-        {
-            var playerSlotIndex = teamData.PlayerIndices.IndexOf(playerIndex);
-            teamData.PlayerIndices[playerSlotIndex] = -1;
-        }
+        var playerSlotIndex = teamData.PlayerIndices.IndexOf(playerIndex);
+        teamData.PlayerIndices[playerSlotIndex] = -1;
 
         playerData.TeamIndex = -1;
 
         Players[playerIndex] = null;
 
         // Trim
-        for (var i = Players.Count - 1; Players[i] != null; i--)
+        for (var i = Players.Count - 1; Players[i] == null; i--)
             Players.RemoveAt(i);
 
         return;
