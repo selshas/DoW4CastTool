@@ -59,12 +59,14 @@ public class UIItemList<T> : IEnumerable<GameObject>
         for (var i = instances.Count; i < newCount; i++)
             InstantiateItem(items[i], i);
 
+        // Apply data for each item instance.
         for (var i = 0; i < newCount; i++)
         {
             instances[i].SetActive(true);
             onBind(instances[i].transform, items[i], i);
         }
 
+        // Disable unused instances for future use.
         for (var i = newCount; i < instances.Count; i++)
             instances[i].SetActive(false);
 
