@@ -306,10 +306,16 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
         var matchData = Data.MatchData;
 
         var srcTeamData = matchData.Teams[srcTeamIndex];
-        var srcPlayerIndex = srcTeamData.PlayerIndices[srcSlotIndex];
-
         var dstTeamData = matchData.Teams[dstTeamIndex];
+
+        var srcPlayerIndex = srcTeamData.PlayerIndices[srcSlotIndex];
         var dstPlayerIndex = dstTeamData.PlayerIndices[dstSlotIndex];
+
+        var srcPlayerData = matchData.Players[srcPlayerIndex];
+        var dstPlayerData = matchData.Players[dstPlayerIndex];
+        
+        srcPlayerData.TeamIndex = dstTeamIndex;
+        dstPlayerData.TeamIndex = srcTeamIndex;
 
         srcTeamData.PlayerIndices[srcSlotIndex] = dstPlayerIndex;
         dstTeamData.PlayerIndices[dstSlotIndex] = srcPlayerIndex;
