@@ -1,41 +1,43 @@
-using System.Reflection;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static UnityEngine.GraphicsBuffer;
 
 public class PlayerSlot : DraggableUIElementReceiver<PlayerViewDraggable, PlayerSlot>
 {
+    [Header("Sub Elements")]
     [SerializeField] private GameObject emptyStateGroup;
     [SerializeField] private GameObject occupiedStateGroup;
     [SerializeField] private GameObject swapGuide;
 
     [SerializeField] private RectTransform layoutDesignator;
-    
+
+    public int TeamIndex = -1;
+    public int SlotIndex = -1;
+
     public GameObject LoadoutSpace;
 
     public Button AddPlayerButton;
-
-    public bool IsLocked = false;
     public PlayerView AttachedPlayerView { get; private set; }
-
-    public bool IsEmpty
-        => (AttachedPlayerView == null);
+    
+    [Header("Parent Form")]
+    public MatchSetupForm MatchSetupForm;
 
     private void Start()
     {
         OnItemDropped = (draggable, receiver) =>
         {
-            if (IsLocked)
-                return false;
-
             if (draggable.PlayerView.AttachedSlot == receiver)
                 return false;
-            
+
+            var srcSlot = draggable.PlayerView.AttachedSlot;
+            var dstSlot = receiver;
+            MatchSetupForm.SwapPlayerSlots(srcSlot.TeamIndex, srcSlot.SlotIndex, receiver.TeamIndex, receiver.SlotIndex);
+
             if (receiver.AttachedPlayerView != null)
                 draggable.PlayerView.AttachedSlot.SwapPlayerView(receiver);
             else
                 AttachPlayerView(draggable.PlayerView);
-            
+
             return true;
         };
 
@@ -115,12 +117,11 @@ public class PlayerSlot : DraggableUIElementReceiver<PlayerViewDraggable, Player
         for (var i = layoutGroups.Length - 1; i >= 0; i--)
         {
             var target = (RectTransform)((Component)layoutGroups[i]).transform;
-            Debug.Log($"{target.name}: {new Vector2(target.rect.width, target.rect.height)}");
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)((Component)layoutGroups[i]).transform);
         }
 
-        LayoutRebuilder.ForceRebuildLayoutImmediate(((RectTransform)occupiedStateGroup.transform));
-        LayoutRebuilder.ForceRebuildLayoutImmediate(((RectTransform)occupiedStateGroup.transform.parent));
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)occupiedStateGroup.transform);
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)occupiedStateGroup.transform.parent);
 
         return;
     }

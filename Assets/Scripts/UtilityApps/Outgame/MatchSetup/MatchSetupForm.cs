@@ -259,6 +259,7 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
 
         var matchCfg = MatchDataManager.MATCH_CONFIGS[Data.MatchData.MatchMode];
         addTeamButton.gameObject.SetActive(matchCfg.TeamCount == -1 && Data.MatchData.Teams.Count < 8);
+
         LayoutRebuilder.ForceRebuildLayoutImmediate(teamEditorRoot);
 
         MakeFitPlayerViews();
@@ -296,6 +297,24 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
         IsDirty = true;
 
         return;
+    }
+
+    public void SwapPlayerSlots(int srcTeamIndex, int srcSlotIndex, int dstTeamIndex, int dstSlotIndex)
+    {
+        Debug.Log($"[{nameof(MatchSetupForm)}] Swap PlayerSlot {srcTeamIndex}-{srcSlotIndex} <-> {dstTeamIndex}-{dstSlotIndex}");
+
+        var matchData = Data.MatchData;
+
+        var srcTeamData = matchData.Teams[srcTeamIndex];
+        var srcPlayerIndex = srcTeamData.PlayerIndices[srcSlotIndex];
+
+        var dstTeamData = matchData.Teams[dstTeamIndex];
+        var dstPlayerIndex = dstTeamData.PlayerIndices[dstSlotIndex];
+
+        srcTeamData.PlayerIndices[srcSlotIndex] = dstPlayerIndex;
+        dstTeamData.PlayerIndices[dstSlotIndex] = srcPlayerIndex;
+
+        IsDirty = true;
     }
 
     public void SetScoreBoardUsage(bool isSet)

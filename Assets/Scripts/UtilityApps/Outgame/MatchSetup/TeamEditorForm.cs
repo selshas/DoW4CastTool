@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using TMPro;
 using MatchSetupResult = MatchSetupForm.MatchSetupResult;
 using System.Linq;
-using static UnityEngine.GraphicsBuffer;
 
 public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchSetupResult>
 {
@@ -40,6 +39,10 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
                 throw new MissingComponentException($"Component '{nameof(PlayerSlot)}' does not present on the prototype item object.");
 
             PlayerSlots.Add(playerSlot);
+
+            playerSlot.MatchSetupForm = MatchSetupForm;
+            playerSlot.TeamIndex = Data.TeamIndex;
+            playerSlot.SlotIndex = i;
             playerSlot.AddPlayerButton.onClick.AddListener(() =>
             {
                 var playerIndex = AddPlayer(i);
@@ -120,6 +123,7 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
 
         playerSlotUIItemList.UpdateItems(teamData.PlayerIndices.ToArray());
 
+        // These two layout rebuild command must be here to prevent deferred update, causing broken layouts for TeamEditors.
         LayoutRebuilder.ForceRebuildLayoutImmediate(playerSlotsRoot);
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
 
