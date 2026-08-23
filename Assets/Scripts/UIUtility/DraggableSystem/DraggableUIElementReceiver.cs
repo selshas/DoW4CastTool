@@ -29,6 +29,8 @@ public abstract class DraggableUIElementReceiver<Draggable, Receiver> : MonoBeha
     private void Start()
     {
         rectTransform = (RectTransform)transform;
+
+        return;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -37,6 +39,8 @@ public abstract class DraggableUIElementReceiver<Draggable, Receiver> : MonoBeha
             return;
 
         OnItemHover.Invoke(DraggableSystem.HandlingItem, (Receiver)this);
+
+        return;
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -45,5 +49,8 @@ public abstract class DraggableUIElementReceiver<Draggable, Receiver> : MonoBeha
             return;
 
         OnItemLeave.Invoke(DraggableSystem.HandlingItem, (Receiver)this);
+
+        return;
     }
+
 }

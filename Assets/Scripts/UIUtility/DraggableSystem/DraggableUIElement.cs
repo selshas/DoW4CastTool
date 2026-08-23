@@ -188,9 +188,6 @@ public abstract class DraggableUIElement<Draggable, Receiver> : DraggableUIEleme
 
     public override void OnPointerDown(PointerEventData eventData)
     {
-        var system = ((DraggableSystem<Draggable, Receiver>)DraggableSystem);
-        system.OnItemPressed.Invoke(system, (Draggable)this, eventData);
-
         base.OnPointerDown(eventData);
 
         return;
@@ -199,8 +196,6 @@ public abstract class DraggableUIElement<Draggable, Receiver> : DraggableUIEleme
     public override void OnPointerUp(PointerEventData eventData)
     {
         var system = ((DraggableSystem<Draggable, Receiver>)DraggableSystem);
-        system.OnItemReleased.Invoke(system, (Draggable)this, eventData);
-
         system.UnhandleItem(eventData);
 
         base.OnPointerUp(eventData);
