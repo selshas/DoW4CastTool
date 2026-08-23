@@ -155,6 +155,16 @@ public class MatchData
 
         if (diff < 0)
         {
+            for (var i = teamData.PlayerIndices.Count; i > count; i--)
+            {
+                var playerIndex = teamData.PlayerIndices[i - 1];
+                if (playerIndex == -1)
+                    continue;
+
+                Players[playerIndex] = null;
+            }
+            TrimPlayerList();
+
             teamData.PlayerIndices.RemoveRange(teamData.PlayerIndices.Count + diff, -diff);
         }
         else
@@ -200,6 +210,14 @@ public class MatchData
 
             teamData.PlayerIndices.RemoveAt(i);
         }
+
+        return;
+    }
+
+    private void TrimPlayerList()
+    {
+        for (var i = Players.Count - 1; Players[i] == null; i--)
+            Players.RemoveAt(i);
 
         return;
     }
@@ -262,9 +280,7 @@ public class MatchData
 
         Players[playerIndex] = null;
 
-        // Trim
-        for (var i = Players.Count - 1; Players[i] == null; i--)
-            Players.RemoveAt(i);
+        TrimPlayerList();
 
         return;
     }
