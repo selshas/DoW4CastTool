@@ -6,27 +6,27 @@ using TMPro;
 [AddComponentMenu("Common/PlayerCard/PlayerCard")]
 public partial class PlayerView : MonoBehaviour
 {
-    public MatchPlayer playerData { get; private set; }
+    public MatchPlayer PlayerData { get; private set; }
     public PlayerSlot AttachedSlot;
 
     public RectTransform Loadout;
-    public RawImage factionSymbol;
-    public RawImage heroPortrait;
+    public RawImage FactionSymbol;
+    public RawImage HeroPortrait;
     
-    public TextMeshProUGUI playerNameLabel;
+    public TextMeshProUGUI PlayerNameLabel;
 
-    public ComponentValueCache<Selectable, bool> loadoutActiveStateCache;
+    public ComponentValueCache<Selectable, bool> LoadoutActiveStateCache;
 
     private void Awake()
     {
-        loadoutActiveStateCache = new ComponentValueCache<Selectable, bool>(Loadout.gameObject);
-        loadoutActiveStateCache.OnCache = (component) =>
+        LoadoutActiveStateCache = new ComponentValueCache<Selectable, bool>(Loadout.gameObject);
+        LoadoutActiveStateCache.OnCache = (component) =>
         {
             var value = component.enabled;
             component.enabled = false;
             return value;
         };
-        loadoutActiveStateCache.OnRestore = (component, value) =>
+        LoadoutActiveStateCache.OnRestore = (component, value) =>
         {
             component.enabled = value;
         };
@@ -39,21 +39,19 @@ public partial class PlayerView : MonoBehaviour
         if (playerData == null)
             return;
 
-        this.playerData = playerData;
+        this.PlayerData = playerData;
 
         var factionData = FactionDataLoader.Instance.GetFactionByName(playerData.FactionName);
         var heroData = factionData.Heroes[playerData.HeroName];
 
-        playerNameLabel.text = playerData.FactionName;
+        if (FactionSymbol != null)
+            FactionSymbol.texture = factionData.SymbolTexture;
 
-        if (factionSymbol != null)
-            factionSymbol.texture = factionData.SymbolTexture;
+        if (HeroPortrait != null)
+            HeroPortrait.texture = heroData.PortraitTexture;
 
-        if (heroPortrait != null)
-            heroPortrait.texture = heroData.PortraitTexture;
-
-        if (playerNameLabel != null)
-            playerNameLabel.text = playerData.Name;
+        if (PlayerNameLabel != null)
+            PlayerNameLabel.text = playerData.Name;
 
         return;
     }
@@ -61,7 +59,7 @@ public partial class PlayerView : MonoBehaviour
     public void SetLoadoutVisibility(bool value)
     { 
         Loadout.gameObject.SetActive(value);
-        loadoutActiveStateCache.SetState(value); // Not just its visibility, prevent modification also by deactivating components.
+        LoadoutActiveStateCache.SetState(value); // Not just its visibility, prevent modification also by deactivating components.
 
         return;
     }

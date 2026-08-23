@@ -82,7 +82,7 @@ public class PlayerViewEditorForm : UIForm<MatchPlayer, MatchSetupResult>
             ChangeFaction(factionData.Name);
             FactionSelector.Close();
         });
-        FactionSelector.AttachTo((RectTransform)playerView.factionSymbol.transform);
+        FactionSelector.AttachTo((RectTransform)playerView.FactionSymbol.transform);
         HeroSelector.Close();
 
         return;
@@ -101,7 +101,7 @@ public class PlayerViewEditorForm : UIForm<MatchPlayer, MatchSetupResult>
             ChangeHero(heroData.Name);
             HeroSelector.Close();
         });
-        HeroSelector.AttachTo((RectTransform)playerView.factionSymbol.transform);
+        HeroSelector.AttachTo((RectTransform)playerView.FactionSymbol.transform);
         FactionSelector.Close();
 
         return;
@@ -113,8 +113,8 @@ public class PlayerViewEditorForm : UIForm<MatchPlayer, MatchSetupResult>
 
         Data.FactionName = factionData.Name;
 
-        if (playerView.factionSymbol != null)
-            playerView.factionSymbol.texture = factionData.SymbolTexture;
+        if (playerView.FactionSymbol != null)
+            playerView.FactionSymbol.texture = factionData.SymbolTexture;
         
         MatchSetupForm.IsDirty = true;
 
@@ -131,8 +131,8 @@ public class PlayerViewEditorForm : UIForm<MatchPlayer, MatchSetupResult>
 
         Data.HeroName = heroData.Name;
 
-        if (playerView.heroPortrait != null)
-            playerView.heroPortrait.texture = heroData.PortraitTexture;
+        if (playerView.HeroPortrait != null)
+            playerView.HeroPortrait.texture = heroData.PortraitTexture;
 
         MatchSetupForm.IsDirty = true;
 

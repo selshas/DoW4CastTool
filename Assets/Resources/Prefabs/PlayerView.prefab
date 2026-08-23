@@ -335,9 +335,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCard
   AttachedSlot: {fileID: 0}
   Loadout: {fileID: 1455289341154021811}
-  factionSymbol: {fileID: 7867348560518394060}
-  heroPortrait: {fileID: 3389787068947948012}
-  playerNameLabel: {fileID: 723261726247682133}
+  FactionSymbol: {fileID: 7867348560518394060}
+  HeroPortrait: {fileID: 3389787068947948012}
+  PlayerNameLabel: {fileID: 723261726247682133}
 --- !u!1 &4373224703107437385
 GameObject:
   m_ObjectHideFlags: 0
@@ -904,7 +904,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:

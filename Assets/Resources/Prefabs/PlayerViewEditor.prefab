@@ -710,13 +710,9 @@ PrefabInstance:
       value: PlayerViewEditor
       objectReference: {fileID: 0}
     - target: {fileID: 4176755115544899418, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
-      propertyPath: IsEditorForm
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4176755115544899418, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
-      propertyPath: playerNameLabel
+      propertyPath: PlayerNameLabel
       value: 
-      objectReference: {fileID: 3186092979364228704}
+      objectReference: {fileID: 0}
     - target: {fileID: 4961490951053257085, guid: 78dd30966b3d08240be43738d426c99b, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
