@@ -1,8 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
-using UnityEngine.InputSystem.HID;
-using UnityEngine.UIElements;
+
 
 [AddComponentMenu("Layout/Flexible Grid Layout Group")]
 public partial class FlexibleGridLayoutGroup : LayoutGroup
@@ -223,9 +222,7 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
         for (var g = 0; g < groups.Count; g++)
         {
             var group = groups[g];
-            var itemCount = (isControlled && isForceExpanded) 
-                ? GridSize 
-                : (group.LastIndex - group.StartIndex) + 1;
+            var itemCount = (group.LastIndex - group.StartIndex) + 1;
 
             var totalSpacing = spacing * (itemCount - 1);
             var availableFlexibleSpace = (availableSpace - totalSpacing);
@@ -266,8 +263,8 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
                     // Even distribution
                     if (isForceExpanded)
                     {
-                        var distributionRatio = 1f / itemCount;
-                        childSize = (availableSpace - totalSpacing) * distributionRatio;
+                        var distributionRatio = 1f / GridSize;
+                        childSize = (availableSpace - spacing * (GridSize - 1)) * distributionRatio;
                     }
                     else
                     {
@@ -283,10 +280,7 @@ public partial class FlexibleGridLayoutGroup : LayoutGroup
             }
 
             var remainingSpace = (availableSpace - (totalPreferredSize + totalSpacing));
-
-            var position = (isControlled && isForceExpanded)
-                ? paddingStart
-                : paddingStart + Mathf.Max(0, remainingSpace) * AlignmentOnAxis(axis);
+            var position = paddingStart + Mathf.Max(0, remainingSpace) * AlignmentOnAxis(axis);
 
             for (var i = group.StartIndex; i <= group.LastIndex; i++)
             {
