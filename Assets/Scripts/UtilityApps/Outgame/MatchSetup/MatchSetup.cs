@@ -119,6 +119,8 @@ public class MatchSetup : UtilityAppBase
 
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)child);
         });
+        LayoutRebuilder.ForceRebuildLayoutImmediate(tabItemRoot);
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)tabItemRoot.parent);
 
         SelectPreset(MatchDataManager.Instance.SelectedPresetIndex);
 

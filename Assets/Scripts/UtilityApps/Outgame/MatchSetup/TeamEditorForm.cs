@@ -137,8 +137,7 @@ public class TeamEditorForm : UIForm<(int TeamIndex, MatchTeam TeamData), MatchS
             if (playerSlot.AttachedPlayerView == null)
                 continue;
 
-            var playerView = playerSlot.DetachPlayerView();
-            playerSlot.AttachPlayerView(playerView);
+            playerSlot.AttachPlayerView(playerSlot.AttachedPlayerView);
         }
 
         return;

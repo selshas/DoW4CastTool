@@ -260,8 +260,6 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
         var matchCfg = MatchDataManager.MATCH_CONFIGS[Data.MatchData.MatchMode];
         addTeamButton.gameObject.SetActive(matchCfg.TeamCount == -1 && Data.MatchData.Teams.Count < 8);
 
-        LayoutRebuilder.ForceRebuildLayoutImmediate(teamEditorRoot);
-
         MakeFitPlayerViews();
 
         IsDirty = true;
@@ -339,7 +337,6 @@ public class MatchSetupForm : UIForm<(int Index, MatchData MatchData), MatchSetu
             teamEditorForm.ToggleScore(Data.MatchData.UsingScoreBoard);
             teamEditorForm.LayoutRebuild();
         }
-        LayoutRebuilder.ForceRebuildLayoutImmediate(teamEditorRoot);
 
         MakeFitPlayerViews();
 
