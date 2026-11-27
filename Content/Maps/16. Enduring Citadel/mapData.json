@@ -1,8 +1,20 @@
 {
-    "names": [
-        "Enduring Citadel",
-        "인고의 성채"
-    ],
-    "gameMode": "Annihilation",
-    "maxPlayerCount": 2
+ "names":["Enduring Citadel","인고의 성채"],
+ "rotation":45,
+ "startPoints":[
+  {"x":551.3,"y":927.2,"u":0.53843,"v":0.90543},
+  {"x":519.6,"y":233.0,"u":0.50738,"v":0.22758}
+ ],
+ "strategicPoints":[
+  {"type":"power","x":725.9,"y":173.8,"u":0.70889,"v":0.16973},
+  {"type":"requisition","x":282.1,"y":175.4,"u":0.27549,"v":0.17129},
+  {"type":"requisition","x":519.0,"y":440.3,"u":0.50684,"v":0.42998},
+  {"type":"power","x":733.6,"y":482.4,"u":0.71641,"v":0.47109},
+  {"type":"requisition","x":956.7,"y":507.3,"u":0.93428,"v":0.49541},
+  {"type":"requisition","x":41.3,"y":553.5,"u":0.04033,"v":0.54053},
+  {"type":"power","x":258.2,"y":651.4,"u":0.25215,"v":0.63613},
+  {"type":"requisition","x":517.8,"y":686.9,"u":0.50566,"v":0.6708},
+  {"type":"power","x":750.3,"y":917.5,"u":0.73271,"v":0.896},
+  {"type":"requisition","x":270.0,"y":919.3,"u":0.26367,"v":0.89775}
+ ]
 }
