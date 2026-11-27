@@ -2,6 +2,7 @@
  "names":["Shallow Crossing","얕은 건널목"],
  "gameMode":"Annihilation",
  "maxPlayerCount":6,
+ "defaultMatchMode":"3v3",
  "rotation":-45,
  "startPoints":[
   {"x":342.4,"y":928.1,"u":0.33435,"v":0.90631},
@@ -18,7 +19,7 @@
   {"type":"requisition","x":544.2,"y":298.5,"u":0.53145,"v":0.2915},
   {"type":"requisition","x":723.9,"y":330.3,"u":0.70693,"v":0.32256},
   {"type":"power","x":544.7,"y":461.4,"u":0.53193,"v":0.45059},
-  {"type":"requisition","x":697.0,"y":608.9,"u":0.68066,"v":0.59463},
+  {"type":"requisition","x":697,"y":608.9,"u":0.68066,"v":0.59463},
   {"type":"requisition","x":380.5,"y":626.8,"u":0.37158,"v":0.61211},
   {"type":"power","x":804.2,"y":702.9,"u":0.78535,"v":0.68643},
   {"type":"requisition","x":547.6,"y":705.7,"u":0.53477,"v":0.68916},

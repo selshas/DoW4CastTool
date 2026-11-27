@@ -2,6 +2,7 @@
  "names":["Hivehold","하이브 홀드"],
  "gameMode":"Domination",
  "maxPlayerCount":4,
+ "defaultMatchMode":"2v2",
  "rotation":45,
  "startPoints":[
   {"x":898.6,"y":904.7,"u":0.8775,"v":0.88349},
@@ -18,7 +19,7 @@
   {"type":"victoryPoint","x":647.4,"y":360.8,"u":0.63223,"v":0.35234},
   {"type":"requisition","x":845.8,"y":389.6,"u":0.82598,"v":0.38047},
   {"type":"requisition","x":85.7,"y":445.8,"u":0.08369,"v":0.43535},
-  {"type":"power","x":481.0,"y":455.1,"u":0.46973,"v":0.44443},
+  {"type":"power","x":481,"y":455.1,"u":0.46973,"v":0.44443},
   {"type":"requisition","x":724.1,"y":525.1,"u":0.70713,"v":0.51279},
   {"type":"power","x":556.6,"y":534.2,"u":0.54355,"v":0.52168},
   {"type":"victoryPoint","x":416.7,"y":593.5,"u":0.40693,"v":0.57959},

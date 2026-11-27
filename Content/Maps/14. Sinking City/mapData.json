@@ -2,10 +2,11 @@
  "names":["Sinking City","가라앉는 도시"],
  "gameMode":"Domination",
  "maxPlayerCount":2,
+ "defaultMatchMode":"1v1",
  "rotation":-45,
  "startPoints":[
   {"x":194.9,"y":650.3,"u":0.19033,"v":0.63502},
-  {"x":937.0,"y":455.3,"u":0.91501,"v":0.4446}
+  {"x":937,"y":455.3,"u":0.91501,"v":0.4446}
  ],
  "strategicPoints":[
   {"type":"power","x":450.9,"y":250.4,"u":0.44033,"v":0.24453},
@@ -16,7 +17,7 @@
   {"type":"requisition","x":530.8,"y":648.1,"u":0.51836,"v":0.63291},
   {"type":"victoryPoint","x":559.3,"y":699.7,"u":0.54619,"v":0.6833},
   {"type":"requisition","x":683.4,"y":711.1,"u":0.66738,"v":0.69443},
-  {"type":"requisition","x":930.1,"y":752.0,"u":0.9083,"v":0.73438},
+  {"type":"requisition","x":930.1,"y":752,"u":0.9083,"v":0.73438},
   {"type":"victoryPoint","x":588.3,"y":911.1,"u":0.57451,"v":0.88975},
   {"type":"power","x":346.5,"y":949.4,"u":0.33838,"v":0.92715}
  ]

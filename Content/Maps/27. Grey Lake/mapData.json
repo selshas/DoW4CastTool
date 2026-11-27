@@ -2,6 +2,7 @@
  "names":["Grey Lake","회색 호수"],
  "gameMode":"Annihilation",
  "maxPlayerCount":2,
+ "defaultMatchMode":"1v1",
  "rotation":-45,
  "startPoints":[
   {"x":123.3,"y":769.3,"u":0.12045,"v":0.75123},
@@ -18,6 +19,6 @@
   {"type":"requisition","x":340.4,"y":718.2,"u":0.33242,"v":0.70137},
   {"type":"power","x":846.2,"y":720.8,"u":0.82637,"v":0.70391},
   {"type":"requisition","x":524.5,"y":747.1,"u":0.51221,"v":0.72959},
-  {"type":"power","x":450.9,"y":899.0,"u":0.44033,"v":0.87793}
+  {"type":"power","x":450.9,"y":899,"u":0.44033,"v":0.87793}
  ]
 }

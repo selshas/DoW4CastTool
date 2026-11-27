@@ -2,6 +2,7 @@
  "names":["Blighted Mire","오염된 수렁"],
  "gameMode":"Annihilation",
  "maxPlayerCount":2,
+ "defaultMatchMode":"1v1",
  "rotation":-45,
  "startPoints":[
   {"x":201.4,"y":653.1,"u":0.19665,"v":0.63784},
@@ -9,12 +10,12 @@
  ],
  "strategicPoints":[
   {"type":"power","x":461.4,"y":235.3,"u":0.45059,"v":0.22979},
-  {"type":"requisition","x":347.0,"y":405.5,"u":0.33887,"v":0.396},
-  {"type":"power","x":790.7,"y":408.0,"u":0.77217,"v":0.39844},
+  {"type":"requisition","x":347,"y":405.5,"u":0.33887,"v":0.396},
+  {"type":"power","x":790.7,"y":408,"u":0.77217,"v":0.39844},
   {"type":"requisition","x":122.6,"y":495.2,"u":0.11973,"v":0.48359},
   {"type":"requisition","x":539.6,"y":652.2,"u":0.52695,"v":0.63691},
-  {"type":"requisition","x":685.8,"y":713.0,"u":0.66973,"v":0.69629},
-  {"type":"requisition","x":939.0,"y":745.1,"u":0.91699,"v":0.72764},
+  {"type":"requisition","x":685.8,"y":713,"u":0.66973,"v":0.69629},
+  {"type":"requisition","x":939,"y":745.1,"u":0.91699,"v":0.72764},
   {"type":"power","x":350.9,"y":921.5,"u":0.34268,"v":0.8999}
  ]
 }
