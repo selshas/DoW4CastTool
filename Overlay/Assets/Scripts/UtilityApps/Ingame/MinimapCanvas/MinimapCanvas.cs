@@ -15,9 +15,9 @@ public class MinimapCanvas : DrawableCanvas
         var selectedMapData = MatchDataManager.Instance.GetMapData();
         if (selectedMapData == null)
         {
-            Debug.LogWarning($"[{nameof(MinimapCanvas)}] No selected map acquired. Return to the Outgame.");
+            Debug.LogWarning($"[{nameof(MinimapCanvas)}] No selected map acquired. Return to the standby.");
 
-            SceneChanger.SceneChange(SceneName.OutgameOverlay);
+            SceneChanger.SceneChange(SceneName.Standby);
             return;
         }
 

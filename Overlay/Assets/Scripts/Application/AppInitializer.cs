@@ -5,17 +5,16 @@ using UnityEngine.SceneManagement;
 public class AppInitializer : MonoBehaviour
 {
     /// <summary>
-    /// Waits for subsystems to load, then transitions to the outgame scene.
+    /// Waits for subsystems to load, then transitions to the standby scene.
     /// </summary>
     IEnumerator Start()
     {
         while (
             !ApplicationSetup.Instance!.IsLoaded
             || !FactionDataLoader.Instance!.IsLoaded
-            || !PlayerDataLoader.Instance!.IsLoaded
         )
             yield return null;
 
-        SceneManager.LoadScene(SceneName.OutgameOverlay);
+        SceneManager.LoadScene(SceneName.Standby);
     }
 }

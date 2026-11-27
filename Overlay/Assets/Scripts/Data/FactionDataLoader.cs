@@ -1,18 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
-// Loads faction data from StreamingAssets/Factions/.
+// Loads faction data from {Content}/Factions/. The content folder is shared with the web app (see ExternalFolder).
 //
-//   StreamingAssets/Factions/
+//   {Content}/Factions/
 //     {FactionName}/
 //       Symbol.png (or .jpg/.jpeg)
+//       factionData.json          — display names per language (used by the web app)
 //       Heroes/
 //         {HeroName}/
 //           Portrait.png (or .jpg/.jpeg)
+//           heroData.json
+// Folder names are arbitrary (e.g. `Ork` or `0. Captain`) and identify the faction or hero.
 [DefaultExecutionOrder(-300)]
 public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
 {
@@ -23,7 +24,7 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
     public Dictionary<string, FactionData> Factions { get; private set; } = new Dictionary<string, FactionData>();
 
     /// <summary>
-    /// Loads all faction data from StreamingAssets on initialization.
+    /// Loads all faction data from the content folder on initialization.
     /// </summary>
     protected override void OnInitialize()
     {
@@ -56,12 +57,12 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
         return heroData;
     }
 
-    /// <summary> Loads all faction data from StreamingAssets/Factions/. </summary>
+    /// <summary> Loads all faction data from {Content}/Factions/. </summary>
     private void Load()
     {
         Factions.Clear();
 
-        var root = Path.Combine(Application.streamingAssetsPath, "Factions");
+        var root = Path.Combine(ExternalFolder.Content, "Factions");
         if (!Directory.Exists(root))
             return;
 
@@ -153,40 +154,6 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
         }
 
         return null;
-    }
-
-    public FactionData GetRandomFaction()
-    {
-        var factionName = GetRandomFactionName();
-
-        return Factions[factionName];
-    }
-
-    public string GetRandomFactionName()
-    {
-        var factionNames = Factions.Keys.ToArray();
-        var factionCount = Factions.Count;
-
-        return factionNames[Random.Range(0, factionCount)];
-    }
-
-    public string[] GetHeroNames(string factionName)
-    {
-        if (!Factions.TryGetValue(factionName, out var faction))
-            throw new Exception($"FactionName '{factionName}' does not exist");
-
-        return faction.Heroes.Keys.OrderBy(x => x).ToArray();
-    }
-
-    public string GetRandomHeroName(string factionName)
-    {
-        if (!Factions.TryGetValue(factionName, out var faction))
-            throw new Exception($"FactionName '{factionName}' does not exist");
-
-        var heroNames = faction.Heroes.Keys.ToArray();
-        var heroCount = faction.Heroes.Count;
-
-        return heroNames[Random.Range(0, heroCount)];
     }
 
 }

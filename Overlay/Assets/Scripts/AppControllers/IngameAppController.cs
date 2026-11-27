@@ -82,7 +82,7 @@ public class IngameAppController : AppController
                 if (timer_quit >= timeToHoldToQuit)
                 {
                     GlobalInputSystem.Instance.ForceIdle(DeviceType.Keyboard, (uint)KeyCode.VcBackspace);
-                    SceneManager.LoadScene(SceneName.OutgameOverlay);
+                    SceneManager.LoadScene(SceneName.Standby);
                 }
             }
         );

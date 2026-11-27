@@ -2,33 +2,18 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// Loads map data from StreamingAssets/Maps/.
-// Each map is a subfolder whose name becomes the map name:
+// Loads map data from {Content}/Maps/. The content folder is shared with the web app (see ExternalFolder).
+// Each map is a subfolder. Its folder name (arbitrary, e.g. `Cinder's Pit` or `0. Cinder's Pit`) identifies the map:
 //
-//   StreamingAssets/Maps/
+//   {Shared}/Images/NotFound.png — fallback image when a map is missing
+//   {Content}/Maps/
 //     {Map Name}/
-//       minimap.png                — minimap image (png or jpg)
-//       matchmode_whitelist.txt    — supported match modes, one tag per line
-//       maxplayercount.txt           — number of start points (single integer)
-//
-// matchmode_whitelist.txt tags (case-insensitive):
-//   1v1, 2v2, 3v3, FreeForAll, FFA
-//
-// Example:
-//   StreamingAssets/Maps/Gorka Valley/
-//     minimap.png
-//     matchmode_whitelist.txt  →  1v1
-//     maxplayercount.txt          →  2
+//       minimap.png              — minimap image (png or jpg)
+//       mapData.json              — display names, game mode and player count (used by the web app)
 
 [DefaultExecutionOrder(-300)]
 public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 {
-    public class FilterCondition
-    {
-        public MatchMode MatchMode; // Currently unused, but placeholder.
-        public int PlayerCount;
-    }
-
     public static Dictionary<string, MapData> Maps { get; private set; } = new Dictionary<string, MapData>();
     public static Texture2D NotFoundTexture { get; private set; }
 
@@ -42,12 +27,11 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
     public void LoadAll()
     {
         Maps.Clear();
+        NotFoundTexture = LoadNotFoundTexture();
 
-        var root = Path.Combine(Application.streamingAssetsPath, "Maps");
+        var root = Path.Combine(ExternalFolder.Content, "Maps");
         if (!Directory.Exists(root))
             return;
-
-        NotFoundTexture = LoadNotFoundTexture(root);
 
         var mapDirs = Directory.GetDirectories(root);
         System.Array.Sort(mapDirs);
@@ -62,36 +46,6 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
         Debug.Log($"[{nameof(MapDataLoader)}] {Maps.Count} maps has been loaded.");
 
         return;
-    }
-
-    public bool IsCompatible(MapData mapData, FilterCondition condition)
-    {
-        if (mapData.MaxPlayerCount < condition.PlayerCount)
-            return false;
-
-        return true;
-    }
-
-    /// <summary>
-    /// Filters maps by match mode whitelist and total player count against start points.
-    /// </summary>
-    public List<MapData> GetByFilter(FilterCondition condition)
-    {
-        var result = new List<MapData>();
-        foreach (var mapData in Maps.Values)
-        {
-            if (IsCompatible(mapData, condition))
-                result.Add(mapData);
-        }
-
-        return result;
-    }
-
-    public MapData GetRandomMap(FilterCondition condition)
-    {
-        var candidates = GetByFilter(condition);
-        var i = Random.Range(0, candidates.Count - 1);
-        return candidates[i];
     }
 
     private MapData LoadMap(string dirPath)
@@ -109,28 +63,19 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 
         tex.name = mapName;
 
-        var startPointCount = 0;
-        var startPointsPath = Path.Combine(dirPath, "maxplayercount.txt");
-        if (File.Exists(startPointsPath))
-        {
-            var text = File.ReadAllText(startPointsPath).Trim();
-            int.TryParse(text, out startPointCount);
-        }
-
         return new MapData
         {
             Name = mapName,
             MinimapTexture = tex,
-            MaxPlayerCount = startPointCount,
         };
     }
 
     /// <summary>
-    /// Loads the NotFound.png fallback texture from the Maps root directory.
+    /// Loads the NotFound.png fallback texture from the shared images.
     /// </summary>
-    private Texture2D LoadNotFoundTexture(string mapsRoot)
+    private Texture2D LoadNotFoundTexture()
     {
-        var path = Path.Combine(mapsRoot, "NotFound.png");
+        var path = Path.Combine(ExternalFolder.Shared, "Images", "NotFound.png");
         if (!File.Exists(path))
             return null;
 
