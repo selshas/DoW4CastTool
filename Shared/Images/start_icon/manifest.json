@@ -1,7 +1,7 @@
 {
- "size": 128,
- "outerRadius": 62.0,
- "discRadius": 49.5,
+ "size": 66,
+ "outerRadius": 31.97,
+ "discRadius": 25.52,
  "renderSizeAt1024": 66,
  "layers": [
   {
@@ -26,8 +26,8 @@
   "weight": 600,
   "file": "font/saira-latin-600-normal.woff",
   "license": "OFL-1.1",
-  "capHeight": 70,
-  "stroke": 4,
+  "capHeight": 36.09,
+  "stroke": 2.06,
   "fill": "#ffffff",
   "outline": "#18181a"
  }

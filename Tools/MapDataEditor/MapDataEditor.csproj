@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DoW4CastTool.MapDataEditor</RootNamespace>
+    <AssemblyName>DoW4CastTool.MapDataEditor</AssemblyName>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- Native AOT: a native .exe, no .NET runtime bundled or required. -->
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+
+  <!-- Icons shared with the other projects, embedded into the executable: avares://DoW4CastTool.MapDataEditor/Assets/... -->
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\Shared\Images\start_icon\*.png" Link="Assets\start_icon\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\..\Shared\Images\point_*.png" Link="Assets\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+  </ItemGroup>
+
+</Project>

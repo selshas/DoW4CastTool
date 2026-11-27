@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DoW4CastTool.MapDataEditor.MainWindow"
+        Title="Map Data Editor"
+        Width="1280" Height="900"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <!-- Toolbar: open a map folder, and the opened folder's path. -->
+        <Border DockPanel.Dock="Top" Padding="10" Background="#20242A">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button Content="Open Folder..." Click="OpenFolderButton_Click" />
+                <TextBlock x:Name="FolderPathText" VerticalAlignment="Center" Opacity="0.7"
+                           Text="Select a map folder containing mapData.json and minimap.png." />
+            </StackPanel>
+        </Border>
+
+        <!-- Editor panel. -->
+        <Border x:Name="EditorPanel" DockPanel.Dock="Right" Width="300" Padding="16" Background="#20242A">
+            <DockPanel>
+                <!-- Save, at the bottom: enabled while the map differs from its saved state. -->
+                <Button x:Name="SaveButton" DockPanel.Dock="Bottom" Content="Save" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" IsEnabled="False" Click="SaveButton_Click" />
+
+                <StackPanel Spacing="12">
+                    <!-- History. The arrows are glyphs of the Windows icon font (Segoe Fluent Icons on Windows 11, MDL2 on Windows 10). -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="UndoButton" Click="UndoButton_Click" ToolTip.Tip="Undo (Ctrl+Z)" IsEnabled="False">
+                            <TextBlock Text="&#xE7A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" />
+                        </Button>
+                        <Button x:Name="RedoButton" Click="RedoButton_Click" ToolTip.Tip="Redo (Ctrl+Y)" IsEnabled="False">
+                            <TextBlock Text="&#xE7A6;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" />
+                        </Button>
+                    </StackPanel>
+
+                    <!-- The map's name in each language, in the order of "names": English, Korean. Applied on Enter or leaving the input. -->
+                    <!-- Then the game mode the map is played in, its number of players (2 ~ one per start point label),
+                         its default match mode (only the modes its players can play), and its rotation in degrees (cycling at ±360). -->
+                    <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto" ColumnSpacing="8" RowSpacing="6">
+                        <TextBlock Text="English" VerticalAlignment="Center" />
+                        <TextBox x:Name="EnglishNameInput" Grid.Column="1" IsEnabled="False"
+                                 KeyDown="NameInput_KeyDown" LostFocus="NameInput_LostFocus" />
+                        <TextBlock Grid.Row="1" Text="Korean" VerticalAlignment="Center" />
+                        <TextBox x:Name="KoreanNameInput" Grid.Row="1" Grid.Column="1" IsEnabled="False"
+                                 KeyDown="NameInput_KeyDown" LostFocus="NameInput_LostFocus" />
+                        <TextBlock Grid.Row="2" Text="Game Mode" VerticalAlignment="Center" />
+                        <ComboBox x:Name="GameModeInput" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="False"
+                                  SelectionChanged="GameModeInput_SelectionChanged" />
+                        <TextBlock Grid.Row="3" Text="Max Players" VerticalAlignment="Center" />
+                        <NumericUpDown x:Name="MaxPlayerCountInput" Grid.Row="3" Grid.Column="1" IsEnabled="False"
+                                       Increment="1" FormatString="0" ParsingNumberStyle="Integer"
+                                       ValueChanged="MaxPlayerCountInput_ValueChanged" LostFocus="MaxPlayerCountInput_LostFocus" />
+                        <TextBlock Grid.Row="4" Text="Match Mode" VerticalAlignment="Top" Margin="0,6,0,0" />
+                        <UniformGrid x:Name="MatchModeGrid" Grid.Row="4" Grid.Column="1" Columns="2" />
+                        <TextBlock Grid.Row="5" Text="Rotation" VerticalAlignment="Center" />
+                        <NumericUpDown x:Name="RotationInput" Grid.Row="5" Grid.Column="1" IsEnabled="False"
+                                       Increment="1" FormatString="0.0"
+                                       ValueChanged="RotationInput_ValueChanged" LostFocus="RotationInput_LostFocus" />
+                    </Grid>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- The minimap, laid out in minimap pixels, then fitted into the remaining space.
+             The markers and the forms over the points are above it, not scaled: they keep their size on screen.
+             Clicking empty space closes the forms. -->
+        <Border Background="#101215" Padding="16" PointerPressed="MapArea_PointerPressed">
+            <Panel>
+                <Viewbox Stretch="Uniform">
+                    <Image x:Name="MinimapImage" Stretch="None" />
+                </Viewbox>
+                <Canvas x:Name="MarkerCanvas" />
+                <Canvas x:Name="OverlayCanvas" />
+            </Panel>
+        </Border>
+    </DockPanel>
+</Window>
