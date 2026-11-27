@@ -1,0 +1,34 @@
+{
+ "size": 128,
+ "outerRadius": 62.0,
+ "discRadius": 49.5,
+ "renderSizeAt1024": 66,
+ "layers": [
+  {
+   "file": "base.png",
+   "blend": "normal",
+   "note": "dark ring and rim, opaque circle"
+  },
+  {
+   "file": "colormask.png",
+   "blend": "multiply",
+   "tint": "startPoints[].color",
+   "note": "pure #ffffff disc; draw rgb * tint / 255 with the layer alpha over base"
+  },
+  {
+   "file": "label_{id}.png",
+   "blend": "normal",
+   "note": "letter for startPoints[].id = A..F: Saira SemiBold, white fill, dark outline"
+  }
+ ],
+ "font": {
+  "family": "Saira",
+  "weight": 600,
+  "file": "font/saira-latin-600-normal.woff",
+  "license": "OFL-1.1",
+  "capHeight": 70,
+  "stroke": 4,
+  "fill": "#ffffff",
+  "outline": "#18181a"
+ }
+}
