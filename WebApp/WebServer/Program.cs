@@ -11,10 +11,14 @@ public static class Program
     private const string DefaultAppUrl = "http://localhost";
     private const int MinPort = 1;
 
+    private const string SharedUrlPath = "/shared";
+
     private static readonly Dictionary<string, CmdArgument> cmdArguments = new[]
     {
         new CmdArgument("-port", "5170"),
         new CmdArgument("-storagePath", "Data"),
+        new CmdArgument("-contentPath", "Content"),
+        new CmdArgument("-sharedPath", "Shared"),
         new CmdArgument("-noBrowser"),
     }.ToDictionary(cmdArgument => cmdArgument.Name, StringComparer.OrdinalIgnoreCase);
     private static string[] commandLineArgs = Array.Empty<string>();
@@ -23,8 +27,8 @@ public static class Program
     /// Entry point. Hosts the local web application (wwwroot, embedded in the executable) and its API on localhost,
     /// then opens the web application in the default browser unless `-noBrowser` is given.
     /// If an instance is already running, only opens the browser and exits.
-    /// The port and the storage path can be overridden by the `-port {PORT}` and `-storagePath {PATH}` command line arguments.
-    /// A relative storage path is resolved from the executable's directory.
+    /// The port and the paths can be overridden by the `-port {PORT}`, `-storagePath {PATH}`, `-contentPath {PATH}` and `-sharedPath {PATH}` command line arguments.
+    /// Relative paths are resolved from the executable's directory. The content and shared folders are shared with the overlay, and must exist.
     /// </summary>
     public static void Main(string[] args)
     {
@@ -35,6 +39,15 @@ public static class Program
         if (port == -1)
         {
             Console.Error.WriteLine($"Invalid '-port' argument. It has non-digit letter or out of valid port range. Usage: -port <{MinPort}-{IPEndPoint.MaxPort}>");
+            Environment.ExitCode = 1;
+
+            return;
+        }
+
+        var contentDirectory = ResolveRequiredDirectory("-contentPath");
+        var sharedDirectory = ResolveRequiredDirectory("-sharedPath");
+        if ((contentDirectory == string.Empty) || (sharedDirectory == string.Empty))
+        {
             Environment.ExitCode = 1;
 
             return;
@@ -60,15 +73,26 @@ public static class Program
 
         TryGetArg("-storagePath", out var storagePath); // Always true: '-storagePath' has a default value.
         var storageDirectory = Path.Combine(AppContext.BaseDirectory, storagePath);
-        builder.Services.AddSingleton(new TextDataStore(storageDirectory));
+        builder.Services.AddSingleton(new MatchPresetStore(storageDirectory));
+        builder.Services.AddSingleton(new KnownPlayerStore(storageDirectory));
+        builder.Services.AddSingleton(new AppSettingsStore(storageDirectory));
 
         var app = builder.Build();
 
         app.UseDefaultFiles();
         app.UseStaticFiles();
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(contentDirectory),
+            RequestPath = ContentCatalog.UrlPath,
+        });
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(sharedDirectory),
+            RequestPath = SharedUrlPath,
+        });
 
-        app.MapGet("/api/data", GetData);
-        app.MapPut("/api/data", PutData);
+        ApiEndpoints.Map(app, contentDirectory);
 
         if (opensBrowser)
             app.Lifetime.ApplicationStarted.Register(() => OpenBrowser(appUrl));
@@ -89,6 +113,22 @@ public static class Program
             return -1;
 
         return port;
+    }
+
+    /// <summary>
+    /// Resolves the folder given by the path argument into a full path. Returns empty, and reports it, if the folder does not exist.
+    /// </summary>
+    private static string ResolveRequiredDirectory(string argumentName)
+    {
+        TryGetArg(argumentName, out var path); // Always true: path arguments have a default value.
+        var directory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, path));
+        if (!Directory.Exists(directory))
+        {
+            Console.Error.WriteLine($"Folder not found: '{directory}'. Usage: {argumentName} <PATH>");
+            return string.Empty;
+        }
+
+        return directory;
     }
 
     /// <summary>
@@ -120,29 +160,6 @@ public static class Program
             value = commandLineArgs[valueIndex];
 
         return true;
-    }
-
-    /// <summary>
-    /// GET /api/data : Returns the latest saved data.
-    /// </summary>
-    private static async Task<IResult> GetData(TextDataStore store)
-    {
-        var text = await store.LoadAsync();
-
-        return Results.Ok(new TextData(text));
-    }
-
-    /// <summary>
-    /// PUT /api/data : Saves the received data, then responds with the saved data.
-    /// </summary>
-    private static async Task<IResult> PutData(TextData data, TextDataStore store)
-    {
-        if (data.Text == null)
-            return Results.BadRequest("'text' is required.");
-
-        await store.SaveAsync(data.Text);
-
-        return Results.Ok(data);
     }
 
     /// <summary>

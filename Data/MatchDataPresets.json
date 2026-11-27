@@ -1,0 +1,52 @@
+[
+  {
+    "title": "1v1 \uCE5C\uC120\uC804",
+    "matchMode": 1,
+    "mapName": "Tomb of the Nightbringer",
+    "usingScoreBoard": true,
+    "players": [
+      {
+        "playerIndex": 0,
+        "teamIndex": 0,
+        "name": "Player 1",
+        "factionName": "AdeptusMechanicus",
+        "heroName": "SkitariiMarshal"
+      },
+      {
+        "playerIndex": 1,
+        "teamIndex": 1,
+        "name": "Player 2",
+        "factionName": "Necron",
+        "heroName": "SkorpekhLord"
+      }
+    ],
+    "teams": [
+      {
+        "name": "",
+        "color": {
+          "r": 1,
+          "g": 0,
+          "b": 0,
+          "a": 1
+        },
+        "score": 0,
+        "playerIndices": [
+          0
+        ]
+      },
+      {
+        "name": "",
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 1,
+          "a": 1
+        },
+        "score": 0,
+        "playerIndices": [
+          1
+        ]
+      }
+    ]
+  }
+]

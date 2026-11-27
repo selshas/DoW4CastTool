@@ -1,0 +1,463 @@
+:root {
+    --background: #16181c;
+    --surface: #20242a;
+    --surface-raised: #2a2f37;
+    --border: #3a404a;
+    --text: #e6e8eb;
+    --text-dim: #9aa1ab;
+    --accent: #c9a24a;
+    --danger: #c25555;
+    --radius: 0.4rem;
+    --gap: 1rem;
+}
+
+/* Every size is in rem, so the whole page scales with the browser width: ~14px at 1366, ~17px at 1920, ~20px at 2560. */
+html {
+    font-size: clamp(14px, 0.45vw + 8px, 22px);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: var(--gap) calc(var(--gap) * 1.5);
+    background: var(--background);
+    color: var(--text);
+    font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+    font-size: 1rem;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+button.selected {
+    border-color: var(--accent);
+    color: var(--accent);
+    opacity: 1;
+}
+
+button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #16181c;
+    font-weight: 600;
+}
+
+button.danger:hover:not(:disabled) {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+input[type="text"],
+input[type="search"],
+select {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+/* ---------------------------------------------------------------- Layout */
+
+.navigation,
+.preset-tabs,
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.navigation {
+    margin-bottom: var(--gap);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.navigation .language {
+    width: auto;
+    margin-left: auto;
+}
+
+.setup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+}
+
+/* Settings on the left, the teams fill the rest. Stacked on narrow screens. */
+.workspace {
+    display: grid;
+    grid-template-columns: minmax(18rem, 24rem) 1fr;
+    gap: var(--gap);
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+}
+
+.settings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    padding: var(--gap);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.general {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.field > span {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+}
+
+.match-modes,
+.game-modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); /* Columns stay equal and inside the panel, even for long names. */
+    gap: 0.4rem;
+}
+
+.game-modes button {
+    padding-inline: 0.3rem;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.checkbox input {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.actions {
+    justify-content: flex-end;
+}
+
+.actions button {
+    min-width: 7rem;
+    padding: 0.6rem 1.2rem;
+}
+
+/* ---------------------------------------------------------------- Map */
+
+.map-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.map-preview {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #000;
+}
+
+@media (max-width: 900px) {
+    .map-preview {
+        max-width: 20rem;
+    }
+}
+
+.map-preview.incompatible {
+    border-color: var(--danger);
+}
+
+option.incompatible {
+    color: var(--danger);
+}
+
+/* ---------------------------------------------------------------- Teams */
+
+/* As many team columns as fit, each at least 22rem wide. Columns without a team collapse, so the teams share the full width. */
+.teams {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    gap: var(--gap);
+    align-items: start;
+}
+
+.team {
+    padding: var(--gap);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.team-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.team-name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-right: auto;
+}
+
+.team-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.score,
+.slot-count {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.slot-count span {
+    margin-right: 0.2rem;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+}
+
+.score span {
+    min-width: 2ch;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.score button,
+.slot-count button {
+    padding: 0.2rem 0.6rem;
+}
+
+.slots {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.slot {
+    min-height: 5rem;
+    display: flex;
+    align-items: stretch;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+}
+
+.slot.drop-target {
+    border-color: var(--accent);
+    background: rgba(201, 162, 74, 0.08);
+}
+
+.add-player {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+}
+
+.add-team {
+    min-height: 7rem;
+    border-style: dashed;
+    color: var(--text-dim);
+}
+
+.player-card {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+
+.drag-handle {
+    padding: 0 0.3rem;
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    cursor: grab;
+    user-select: none;
+}
+
+.loadout {
+    flex: none;
+    width: 4rem;
+    height: 4rem;
+    padding: 0.15rem;
+}
+
+.loadout img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.player-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.05rem;
+}
+
+/* ---------------------------------------------------------------- Floating */
+
+.picker,
+.name-candidates {
+    position: absolute;
+    z-index: 10;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.5);
+}
+
+.picker {
+    display: grid;
+    grid-template-columns: repeat(4, 4.5rem);
+    gap: 0.3rem;
+    padding: 0.4rem;
+}
+
+.picker button {
+    width: 4.5rem;
+    height: 4.5rem;
+    padding: 0.15rem;
+}
+
+.picker img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.name-candidates {
+    margin: 0.15rem 0 0;
+    padding: 0.3rem 0;
+    list-style: none;
+}
+
+.name-candidates li {
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+}
+
+.name-candidates li:hover {
+    background: var(--border);
+}
+
+/* ---------------------------------------------------------------- Player list */
+
+.players {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+}
+
+.players input[type="search"] {
+    max-width: 32rem;
+}
+
+/* Names in as many columns as fit. */
+.known-names {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.known-names li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.known-names button {
+    padding: 0.2rem 0.6rem;
+}
+
+/* ---------------------------------------------------------------- Message */
+
+.message {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translateX(-50%);
+    padding: 0.7rem 1.2rem;
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    white-space: pre-line;
+    transition: opacity 0.2s;
+}
+
+/* Errors stand out in the center of the screen. */
+.message.error {
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    max-width: min(44rem, 90vw);
+    padding: 1.5rem 2.5rem;
+    word-break: keep-all; /* Korean wraps between words, not inside them. */
+    border: 2px solid var(--danger);
+    background: #2a1a1c;
+    color: #ff9b9b;
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45), 0 0.6rem 2rem rgba(0, 0, 0, 0.6);
+}
+
+.message.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
