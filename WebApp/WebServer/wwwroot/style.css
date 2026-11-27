@@ -22,7 +22,7 @@ html {
 
 body {
     margin: 0;
-    padding: var(--gap) calc(var(--gap) * 1.5);
+    padding: var(--gap) calc(var(--gap) * 1.5) 0; /* No bottom padding: the page fits a maximized 16:9 window without scrolling. */
     background: var(--background);
     color: var(--text);
     font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif;
@@ -84,8 +84,7 @@ select {
 /* ---------------------------------------------------------------- Layout */
 
 .navigation,
-.preset-tabs,
-.actions {
+.preset-tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -106,9 +105,11 @@ select {
     display: flex;
     flex-direction: column;
     gap: var(--gap);
+    container: setup / inline-size; /* The layout switches by the width it has (see the @container rules), in the page's rem. */
 }
 
-/* Settings on the left, the teams fill the rest. Stacked on narrow screens. */
+/* Settings on the left, the teams fill the rest. Stacked when the two team columns no longer fit beside the settings:
+   settings 24rem + gap 1rem + team columns 62rem (see .teams). */
 .workspace {
     display: grid;
     grid-template-columns: minmax(18rem, 24rem) 1fr;
@@ -116,7 +117,7 @@ select {
     align-items: start;
 }
 
-@media (max-width: 900px) {
+@container setup (max-width: 87rem) {
     .workspace {
         grid-template-columns: 1fr;
     }
@@ -170,13 +171,27 @@ select {
     height: 1.1rem;
 }
 
+/* Save, Reset, Delete at the top of the settings, in equal columns. */
 .actions {
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
 }
 
-.actions button {
+/* The teams, and Apply to Overlay under them. As tall as the settings beside it (or the teams if taller),
+   so the button at its bottom right lines up with the settings' bottom. */
+.team-area {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+}
+
+.team-area .apply {
+    margin-top: auto;
+    align-self: flex-end;
     min-width: 7rem;
-    padding: 0.6rem 1.2rem;
+    padding: 0.7rem 1.2rem;
 }
 
 /* ---------------------------------------------------------------- Map */
@@ -187,16 +202,51 @@ select {
     gap: 0.6rem;
 }
 
+/* The minimap with its points. Its height follows the minimap, so the points' U/V land on the image.
+   Centered when it is narrower than the panel (max-width on narrow screens). */
 .map-preview {
+    position: relative;
     width: 100%;
-    aspect-ratio: 1;
-    object-fit: contain;
+    margin-inline: auto;
+    overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: #000;
 }
 
-@media (max-width: 900px) {
+.map-preview .minimap {
+    display: block;
+    width: 100%;
+}
+
+/* A point's icon is drawn as on the minimap's own pixels: its pixels / the minimap's pixels of the preview's width.
+   Centered on its U/V (left/top). Hidden until its icon is loaded (no pixels yet). */
+.map-preview .point {
+    position: absolute;
+    width: calc(var(--icon-pixels, 0) / var(--map-pixels, 1024) * 100%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.map-preview .start-point {
+    aspect-ratio: 1;
+    z-index: 1; /* Above the strategic points. */
+}
+
+.map-preview .start-point > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* colormask.png is a white disc multiplied by the tint: the tint through the mask's alpha. */
+.map-preview .color-plate {
+    background: #333333;
+    mask: url("/shared/Images/start_icon/colormask.png") center / contain no-repeat;
+}
+
+@container setup (max-width: 87rem) {
     .map-preview {
         max-width: 20rem;
     }
@@ -212,12 +262,20 @@ option.incompatible {
 
 /* ---------------------------------------------------------------- Teams */
 
-/* As many team columns as fit, each at least 22rem wide. Columns without a team collapse, so the teams share the full width. */
+/* Two team columns, whatever the match mode (FFA too). One column when two no longer fit a player card without overflowing:
+   a card is ~20.5rem of fixed parts (handle, loadouts, start position, colour, gaps, padding) + its name (~7.5rem at least),
+   a team adds its padding (2rem): 2 teams of 30rem + the gap (1rem) + spare = 62rem. The teams are stacked by then (see .workspace). */
 .teams {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap);
     align-items: start;
+}
+
+@container setup (max-width: 62rem) {
+    .teams {
+        grid-template-columns: 1fr;
+    }
 }
 
 .team {
@@ -260,6 +318,11 @@ option.incompatible {
     margin-right: 0.2rem;
     color: var(--text-dim);
     font-size: 0.85rem;
+}
+
+/* Without the scoreboard: invisible, but taking its place, so the team card keeps its height. */
+.score.hidden {
+    visibility: hidden;
 }
 
 .score span {
@@ -343,6 +406,30 @@ option.incompatible {
     font-size: 1.05rem;
 }
 
+/* The player's start position: its letter, opening the start position picker. */
+.start-position-button {
+    flex: none;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    font-weight: 600;
+}
+
+/* The player's colour: a box filled by it, opening the colour picker. */
+.color-button {
+    flex: none;
+    width: 4.8rem;
+    height: 2.4rem;
+    padding: 0.2rem;
+}
+
+.swatch {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--radius) * 0.6);
+}
+
 /* ---------------------------------------------------------------- Floating */
 
 .picker,
@@ -357,21 +444,69 @@ option.incompatible {
 
 .picker {
     display: grid;
-    grid-template-columns: repeat(4, 4.5rem);
     gap: 0.3rem;
     padding: 0.4rem;
 }
 
-.picker button {
-    width: 4.5rem;
-    height: 4.5rem;
-    padding: 0.15rem;
+.picker.images {
+    grid-template-columns: repeat(4, 5.5rem);
 }
 
-.picker img {
+/* The image, and its name under it. */
+.picker.images button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.2rem;
+}
+
+.picker.images img {
     width: 100%;
-    height: 100%;
+    height: 4.2rem;
     object-fit: contain;
+}
+
+/* The name fills the space under the image, centered in it: a one-line name sits in the middle of a row whose other names wrap. */
+.picker.images span {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    text-align: center;
+    word-break: keep-all; /* Korean wraps between words, not inside them. */
+}
+
+/* The start position picker drops down under its box: one letter per row, large enough to click easily. */
+.picker.start-positions {
+    grid-template-columns: 3.2rem;
+    gap: 0.25rem;
+    padding: 0.25rem;
+}
+
+.picker.start-positions button {
+    height: 2.4rem;
+    padding: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* The colour picker drops down under the colour box, as wide as it: one colour per row, half of them shown, scrolled for the rest. */
+.picker.colors {
+    width: 4.8rem;
+    max-height: 13rem;
+    overflow-y: scroll;
+    scrollbar-width: thin;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    padding: 0.2rem;
+}
+
+.picker.colors button {
+    height: 1.8rem;
+    padding: 0.2rem;
 }
 
 .name-candidates {

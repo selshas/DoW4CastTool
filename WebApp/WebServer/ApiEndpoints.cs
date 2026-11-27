@@ -1,7 +1,7 @@
 namespace DoW4CastTool.WebServer;
 
 /// <summary>
-/// The API the web app (and later the overlay) uses.
+/// The API the web app and the overlay use.
 ///   GET    /api/content         : game modes, maps, factions and heroes in the content folder
 ///   GET    /api/presets         : the saved match presets
 ///   PUT    /api/presets         : replaces all presets
@@ -10,6 +10,8 @@ namespace DoW4CastTool.WebServer;
 ///   DELETE /api/players/{name}  : removes a known player name
 ///   GET    /api/settings        : the web app settings
 ///   PUT    /api/settings        : replaces the web app settings
+///   GET    /api/overlay/status  : whether the overlay is connected, as server-sent events ("true" / "false") on each change
+///   WS     /ws/overlay          : the overlay's connection (see OverlayLink)
 /// </summary>
 public static class ApiEndpoints
 {
@@ -30,6 +32,28 @@ public static class ApiEndpoints
         app.MapGet("/api/settings", (AppSettingsStore store) => store.LoadAsync());
         app.MapPut("/api/settings", (AppSettings settings, AppSettingsStore store) => store.SaveAsync(settings));
 
+        app.MapGet("/api/overlay/status", (HttpContext context, OverlayLink link, IHostApplicationLifetime lifetime) =>
+            link.StreamStatusAsync(context.Response, StopToken(context, lifetime)));
+        app.Map("/ws/overlay", async (HttpContext context, OverlayLink link, IHostApplicationLifetime lifetime) =>
+        {
+            if (!context.WebSockets.IsWebSocketRequest)
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
+            using var socket = await context.WebSockets.AcceptWebSocketAsync();
+            await link.HoldAsync(socket, StopToken(context, lifetime));
+
+            return;
+        });
+
         return;
     }
+
+    /// <summary>
+    /// Cancelled when the request's client goes away or the app stops, so a long-lived connection does not hold up the shutdown.
+    /// </summary>
+    private static CancellationToken StopToken(HttpContext context, IHostApplicationLifetime lifetime) =>
+        CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, lifetime.ApplicationStopping).Token;
 }

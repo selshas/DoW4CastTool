@@ -12,6 +12,7 @@ public sealed class MapInfo
     public List<string> Names { get; set; } = new List<string>();
     public string GameMode { get; set; } = "";
     public int MaxPlayerCount { get; set; }
+    public string DefaultMatchMode { get; set; } = ""; // "1v1", "2v2", "3v3" or "FFA". Empty if the file has none.
 
     public float Rotation { get; set; } // Degrees.
     public List<MapPoint> StartPoints { get; set; } = new List<MapPoint>();

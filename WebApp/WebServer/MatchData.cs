@@ -25,6 +25,9 @@ public sealed class MatchPlayer
 
     public string FactionName { get; set; } = "";
     public string HeroName { get; set; } = "";
+
+    public int StartPosition { get; set; } = -1; // Index of the map's start point (A = 0), given by the default rule when the player is added; -1 without one.
+    public string Color { get; set; } = ""; // Key of a player colour (match.js PLAYER_COLORS), given by the default rule when the player is added; empty in presets saved before colours.
 }
 
 public sealed class MatchTeam

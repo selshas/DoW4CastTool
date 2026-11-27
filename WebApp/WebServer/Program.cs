@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 
 namespace DoW4CastTool.WebServer;
@@ -76,20 +77,27 @@ public static class Program
         builder.Services.AddSingleton(new MatchPresetStore(storageDirectory));
         builder.Services.AddSingleton(new KnownPlayerStore(storageDirectory));
         builder.Services.AddSingleton(new AppSettingsStore(storageDirectory));
+        builder.Services.AddSingleton(new OverlayLink());
 
         var app = builder.Build();
 
+        app.UseWebSockets();
         app.UseDefaultFiles();
-        app.UseStaticFiles();
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            OnPrepareResponse = RequireRevalidation,
+        });
         app.UseStaticFiles(new StaticFileOptions
         {
             FileProvider = new PhysicalFileProvider(contentDirectory),
             RequestPath = ContentCatalog.UrlPath,
+            OnPrepareResponse = RequireRevalidation,
         });
         app.UseStaticFiles(new StaticFileOptions
         {
             FileProvider = new PhysicalFileProvider(sharedDirectory),
             RequestPath = SharedUrlPath,
+            OnPrepareResponse = RequireRevalidation,
         });
 
         ApiEndpoints.Map(app, contentDirectory);
@@ -161,6 +169,12 @@ public static class Program
 
         return true;
     }
+
+    /// <summary>
+    /// Makes the browser check a file with the server before using its cached copy (304 when unchanged),
+    /// so a rebuilt page or an edited content file shows on the next load, not a stale cached one.
+    /// </summary>
+    private static void RequireRevalidation(StaticFileResponseContext context) => context.Context.Response.Headers.CacheControl = "no-cache";
 
     /// <summary>
     /// Opens the given url in the default browser.

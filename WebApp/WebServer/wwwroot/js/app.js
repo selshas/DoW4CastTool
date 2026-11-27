@@ -1,13 +1,20 @@
 import { api } from "./api.js";
 import {
-    EMPTY_SLOT, MAX_TEAM_COUNT, MAX_TEAM_SIZE, MATCH_CONFIGS,
-    getMatchConfig, isMapCompatible, pickRandomHeroName, createDefaultMatch, applyMatchMode,
+    EMPTY_SLOT, MAX_TEAM_COUNT, MAX_TEAM_SIZE, MATCH_CONFIGS, PLAYER_COLORS,
+    getMatchConfig, getPlayerColors, assignDefaultColors, pickColor, NO_START_POSITION, getStartPositionCount, assignDefaultStartPositions, resetStartPositions, pickStartPosition, isMapCompatible, pickRandomHeroName, createDefaultMatch, applyMatchMode,
     addTeam, removeTeam, setTeamSize, addPlayer, swapSlots, trimEmptySlots, getPlayerNames, validate,
 } from "./match.js";
 
 const NAME_CANDIDATE_COUNT = 5;
 const NOT_FOUND_IMAGE_URL = "/shared/Images/NotFound.png";
+const START_ICON_URL = "/shared/Images/start_icon/"; // base.png, label_A.png ~ label_F.png (the color plate is in style.css).
+const STRATEGIC_POINT_ICON_URLS = {
+    requisition: "/shared/Images/point_requisition.png",
+    power: "/shared/Images/point_power.png",
+    victoryPoint: "/shared/Images/point_victory.png",
+};
 const UNSAVED_CHANGES_MESSAGE = "저장되지 않은 데이터가 있습니다. 저장 하시겠습니까?";
+const OVERLAY_NOT_CONNECTED_MESSAGE = "The overlay is not connected.";
 
 // Languages of the content names, in the order of their "names" in the content files.
 const LANGUAGES = ["English", "한국어"];
@@ -21,6 +28,7 @@ const state = {
     knownNames: [],
     settings: { language: 0 },
     view: "setup",      // "setup" | "players"
+    overlayConnected: false, // the overlay is connected to the server (see api.watchOverlayStatus)
 };
 
 const root = document.getElementById("app");
@@ -250,19 +258,23 @@ function renderNavigation() {
 }
 
 /**
- * The match setup: preset tabs, the settings and the teams of the selected preset side by side, and its actions.
+ * The match setup: preset tabs, then the settings (starting with the preset actions) and the teams of the selected preset side by side.
+ * Applying the match to the overlay is under the teams, at the right, its bottom on the settings' bottom.
  */
 function renderSetupView() {
     return el("main", { className: "setup" },
         renderPresetTabs(),
         el("div", { className: "workspace" },
             el("aside", { className: "settings" },
+                renderPresetActions(),
                 renderGeneralSettings(),
                 renderMapSelector(),
             ),
-            renderTeams(),
+            el("div", { className: "team-area" },
+                renderTeams(),
+                showOverlayStatus(el("button", { id: "applyButton", className: "apply primary", textContent: "Apply to Overlay", onclick: () => run(startMatch) })),
+            ),
         ),
-        renderActions(),
     );
 }
 
@@ -301,12 +313,15 @@ function renderGeneralSettings() {
             }),
         ),
         el("div", { className: "match-modes" },
-            MATCH_CONFIGS.map((config) => el("button", {
+            MATCH_CONFIGS.filter((config) => !config.hidden).map((config) => el("button", {
                 className: (config.mode === match.matchMode) ? "selected" : "",
                 textContent: config.label,
                 onclick: () => {
                     if (config.mode !== match.matchMode)
-                        edit((draft) => applyMatchMode(draft, config.mode));
+                        edit((draft) => {
+                            applyMatchMode(draft, config.mode);
+                            resetStartPositions(draft, state.content); // A new team layout.
+                        });
                 },
             })),
         ),
@@ -332,19 +347,30 @@ function mapLabel(map) {
 }
 
 /**
- * Game mode buttons, the map dropdown and its minimap preview. Lists the maps compatible with the match (see isMapCompatible);
- * the selected map stays listed, marked incompatible, if it no longer fits.
+ * Game mode buttons, the map dropdown and its minimap preview. Lists the maps the match can be played on (see isMapCompatible):
+ * the match mode comes first, picking a map does not change it. The selected map stays listed, marked incompatible, if it no longer fits.
  */
 function renderMapSelector() {
     const match = state.draft;
     const selectedMap = state.content.maps.find((map) => map.name === match.mapName);
+    const selectedMapIncompatible = (selectedMap !== undefined) && !isMapCompatible(selectedMap, match);
     const compatibleMaps = state.content.maps.filter((map) => isMapCompatible(map, match));
-    const selectedMapIncompatible = (selectedMap !== undefined) && !compatibleMaps.includes(selectedMap);
+    const listedMaps = (selectedMapIncompatible)
+        ? [selectedMap, ...compatibleMaps]
+        : compatibleMaps;
 
-    const select = el("select", { onchange: (event) => edit((draft) => draft.mapName = event.target.value) },
+    const select = el("select", {
+        onchange: (event) => edit((draft) => {
+            draft.mapName = event.target.value;
+            resetStartPositions(draft, state.content); // Start positions are the map's.
+        }),
+    },
         el("option", { value: "", textContent: "Choose the map" }),
-        (selectedMapIncompatible) && el("option", { value: selectedMap.name, textContent: `${mapLabel(selectedMap)} (incompatible)`, className: "incompatible" }),
-        compatibleMaps.map((map) => el("option", { value: map.name, textContent: mapLabel(map) })),
+        listedMaps.map((map) => el("option", {
+            value: map.name,
+            textContent: ((map === selectedMap) && selectedMapIncompatible) ? `${mapLabel(map)} (incompatible)` : mapLabel(map),
+            className: ((map === selectedMap) && selectedMapIncompatible) ? "incompatible" : "",
+        })),
     );
     select.value = (selectedMap === undefined) ? "" : selectedMap.name;
 
@@ -360,12 +386,90 @@ function renderMapSelector() {
             })),
         ),
         el("label", { className: "field" }, el("span", { textContent: "Select Map" }), select),
+        renderMapPreview(selectedMap, selectedMapIncompatible),
+    );
+}
+
+// The shown map preview, kept across renders while its map stays: a new one reloads its images, and its points blink until they are sized.
+let mapPreview = { map: null, element: null };
+
+/**
+ * The map preview of the map (see createMapPreview), reused while the map stays. Marked if the map does not fit the match.
+ * A start marker taken by a player is filled by the player's colour; a free one keeps the dark grey.
+ */
+function renderMapPreview(map, incompatible) {
+    if (mapPreview.map !== map)
+        mapPreview = { map: map, element: createMapPreview(map) };
+
+    mapPreview.element.classList.toggle("incompatible", incompatible);
+
+    const players = state.draft.players.filter((player) => (player !== null) && (player.startPosition !== NO_START_POSITION));
+    const positionColors = new Map(players.map((player) => [player.startPosition, PLAYER_COLORS.find((color) => color.key === player.color).hex]));
+    mapPreview.element.querySelectorAll(".color-plate").forEach((plate, position) => plate.style.backgroundColor = positionColors.get(position) ?? "");
+
+    return mapPreview.element;
+}
+
+/**
+ * The minimap with its points, as the map data editor shows them: strategic points by their type, and the start points above them,
+ * lettered A, B, C... in their order. A point is placed by its U/V, and sized as its icon is drawn on the minimap's own pixels,
+ * so the points scale with the preview. Without a map, the "not found" image.
+ */
+function createMapPreview(map) {
+    const preview = el("div", { className: "map-preview" },
         el("img", {
-            className: (selectedMapIncompatible) ? "map-preview incompatible" : "map-preview",
-            src: (selectedMap === undefined) ? NOT_FOUND_IMAGE_URL : selectedMap.minimapUrl,
-            alt: (selectedMap === undefined) ? match.mapName : displayName(selectedMap),
+            className: "minimap",
+            draggable: false,
+            src: (map === undefined) ? NOT_FOUND_IMAGE_URL : map.minimapUrl,
+            alt: (map === undefined) ? state.draft.mapName : displayName(map),
+            onload: (event) => preview.style.setProperty("--map-pixels", event.target.naturalWidth),
         }),
     );
+    if (map === undefined)
+        return preview;
+
+    for (const strategicPoint of map.strategicPoints) {
+        const iconUrl = STRATEGIC_POINT_ICON_URLS[strategicPoint.type];
+        if (iconUrl !== undefined)
+            preview.append(placePoint(el("img", { className: "point", src: iconUrl, onload: sizeByIcon }), strategicPoint));
+    }
+
+    map.startPoints.forEach((startPoint, index) => preview.append(placePoint(renderStartMarker(index), startPoint)));
+
+    return preview;
+}
+
+/**
+ * The start location marker of the index, from Shared/Images/start_icon: the base, the color plate (dark grey; a player's colour
+ * when taken, see renderMapPreview), and the letter (A, B, C...).
+ */
+function renderStartMarker(index) {
+    const marker = el("div", { className: "point start-point" },
+        el("img", { src: `${START_ICON_URL}base.png`, onload: (event) => marker.style.setProperty("--icon-pixels", event.target.naturalWidth) }),
+        el("div", { className: "color-plate" }),
+        el("img", { src: `${START_ICON_URL}label_${startPositionLabel(index)}.png` }),
+    );
+
+    return marker;
+}
+
+/**
+ * Centers the marker on the point, by its U/V on the minimap.
+ */
+function placePoint(marker, point) {
+    marker.style.left = `${point.u * 100}%`;
+    marker.style.top = `${point.v * 100}%`;
+
+    return marker;
+}
+
+/**
+ * Sizes a point's icon by its own pixels (see .point in style.css), once it is loaded.
+ */
+function sizeByIcon(event) {
+    event.target.style.setProperty("--icon-pixels", event.target.naturalWidth);
+
+    return;
 }
 
 /**
@@ -394,7 +498,7 @@ function renderTeam(team, teamIndex) {
     return el("div", { className: "team" },
         el("div", { className: "team-header" },
             el("span", { className: "team-name", textContent: `Team ${teamIndex + 1}` }),
-            (match.usingScoreBoard) && el("div", { className: "score" },
+            el("div", { className: (match.usingScoreBoard) ? "score" : "score hidden" }, // Hidden, not removed: the header keeps its height.
                 el("button", { textContent: "▼", title: "Score -1", onclick: () => edit(() => team.score--) }),
                 el("span", { textContent: team.score }),
                 el("button", { textContent: "▲", title: "Score +1", onclick: () => edit(() => team.score++) }),
@@ -477,21 +581,70 @@ function renderPlayerCard(player, teamIndex, slotIndex) {
         el("button", {
             className: "loadout",
             title: (faction === undefined) ? player.factionName : displayName(faction),
-            onclick: (event) => togglePicker(event.currentTarget, state.content.factions, (item) => item.symbolUrl, player.factionName, (picked) => edit(() => {
+            onclick: (event) => togglePicker(event.currentTarget, "images", imageEntries(state.content.factions, (item) => item.symbolUrl, player.factionName, (picked) => edit(() => {
                 player.factionName = picked.name;
                 player.heroName = pickRandomHeroName(picked);
-            })),
+            }))),
         }, el("img", { src: (faction === undefined) ? "" : (faction.symbolUrl ?? ""), alt: (faction === undefined) ? player.factionName : displayName(faction) })),
         el("button", {
             className: "loadout",
             title: (hero === undefined) ? player.heroName : displayName(hero),
             disabled: (faction === undefined),
-            onclick: (event) => togglePicker(event.currentTarget, faction.heroes, (item) => item.portraitUrl, player.heroName, (picked) => edit(() => player.heroName = picked.name)),
+            onclick: (event) => togglePicker(event.currentTarget, "images", imageEntries(faction.heroes, (item) => item.portraitUrl, player.heroName, (picked) => edit(() => player.heroName = picked.name))),
         }, el("img", { src: (hero === undefined) ? "" : hero.portraitUrl, alt: (hero === undefined) ? player.heroName : displayName(hero) })),
+        renderStartPositionButton(player),
+        renderColorButton(player),
         renderNameInput(player),
     );
 
     return card;
+}
+
+/**
+ * The player's start position box: its letter (A, B, C...), given by the default rule or picked (see assignDefaultStartPositions).
+ * Clicking it drops down every start position of the map; one another player has is exchanged with them (see pickStartPosition).
+ */
+function renderStartPositionButton(player) {
+    const positionCount = getStartPositionCount(state.draft, state.content);
+
+    return el("button", {
+        className: "start-position-button",
+        title: "Start Position",
+        textContent: (player.startPosition === NO_START_POSITION) ? "-" : startPositionLabel(player.startPosition),
+        onclick: (event) => togglePicker(event.currentTarget, "start-positions", [...Array(positionCount).keys()].map((position) => ({
+            title: `Start Position ${startPositionLabel(position)}`,
+            selected: (position === player.startPosition),
+            content: startPositionLabel(position),
+            onPick: () => edit((draft) => pickStartPosition(draft, player, position)),
+        }))),
+    });
+}
+
+/**
+ * Returns the letter of the start position: A, B, C... as the map's start markers.
+ */
+function startPositionLabel(position) {
+    return String.fromCharCode(65 + position);
+}
+
+/**
+ * The player colour box: its colour, given by the default rule or picked (see assignDefaultColors).
+ * Clicking it drops down every colour; one another player has is exchanged with them (see pickColor). Each is a box filled by its colour,
+ * its name the tooltip.
+ */
+function renderColorButton(player) {
+    const color = getPlayerColors(state.draft).get(player.playerIndex);
+
+    return el("button", {
+        className: "color-button",
+        title: color.label,
+        onclick: (event) => togglePicker(event.currentTarget, "colors", PLAYER_COLORS.map((candidate) => ({
+            title: candidate.label,
+            selected: (candidate === color),
+            content: el("span", { className: "swatch", style: `background: ${candidate.hex}` }),
+            onPick: () => edit((draft) => pickColor(draft, player, candidate.key)),
+        }))),
+    }, el("span", { className: "swatch", style: `background: ${color.hex}` }));
 }
 
 /**
@@ -516,14 +669,13 @@ function renderNameInput(player) {
 }
 
 /**
- * Save, Reset, Delete and Start Match.
+ * Save, Reset and Delete of the preset.
  */
-function renderActions() {
+function renderPresetActions() {
     return el("div", { className: "actions" },
         el("button", { id: "saveButton", textContent: "Save", disabled: !state.dirty, onclick: () => run(saveDraft) }),
         el("button", { textContent: "Reset", onclick: () => selectPreset(state.presetIndex) }),
         el("button", { className: "danger", textContent: "Delete", onclick: () => run(deletePreset) }),
-        el("button", { className: "primary", textContent: "Start Match", onclick: () => run(startMatch) }),
     );
 }
 
@@ -571,28 +723,44 @@ let picker = null;          // the open picker element
 let pickerAnchor = null;    // the button which opened it
 
 /**
- * Opens a picker of images under the anchor, or closes it if the anchor's picker is already open.
+ * Opens a picker under the anchor, or closes it if the anchor's picker is already open.
+ * Its kind ("images", "colors") is its style; each entry is a button: { title, selected, content, onPick }.
  */
-function togglePicker(anchor, items, getImageUrl, selectedName, onPick) {
+function togglePicker(anchor, kind, entries) {
     const wasOpen = (pickerAnchor === anchor);
     closePicker();
     if (wasOpen)
         return;
 
-    picker = el("div", { className: "picker" },
-        items.map((item) => el("button", {
-            className: (item.name === selectedName) ? "selected" : "",
-            title: displayName(item),
+    picker = el("div", { className: `picker ${kind}` },
+        entries.map((entry) => el("button", {
+            className: (entry.selected) ? "selected" : "",
+            title: entry.title,
             onclick: () => {
                 closePicker();
-                onPick(item);
+                entry.onPick();
             },
-        }, el("img", { src: getImageUrl(item) ?? "", alt: displayName(item) }))),
+        }, entry.content)),
     );
     pickerAnchor = anchor;
     placeUnder(picker, anchor);
 
     return;
+}
+
+/**
+ * Picker entries of named items, each its image labeled with its name.
+ */
+function imageEntries(items, getImageUrl, selectedName, onPick) {
+    return items.map((item) => ({
+        title: displayName(item),
+        selected: (item.name === selectedName),
+        content: [
+            el("img", { src: getImageUrl(item) ?? "", alt: displayName(item) }),
+            el("span", { textContent: displayName(item) }),
+        ],
+        onPick: () => onPick(item),
+    }));
 }
 
 /**
@@ -692,11 +860,16 @@ function placeUnder(element, anchor) {
 // ---------------------------------------------------------------- Startup
 
 /**
- * Loads the content, presets, known names and settings, then shows the first preset.
+ * Loads the content, presets, known names and settings, then shows the first preset, and watches the overlay's connection.
+ * Players saved without a colour or a start position get the default ones.
  * A default preset is created if none has been saved yet.
  */
 async function initialize() {
     [state.content, state.presets, state.knownNames, state.settings] = await Promise.all([api.getContent(), api.getPresets(), api.getKnownNames(), api.getSettings()]);
+    for (const preset of state.presets) { // Presets saved before player colours and start positions.
+        assignDefaultColors(preset);
+        assignDefaultStartPositions(preset, state.content);
+    }
 
     if (state.presets.length === 0) {
         state.presets.push(createDefaultMatch(state.content));
@@ -704,8 +877,31 @@ async function initialize() {
     }
 
     selectPreset(0);
+    api.watchOverlayStatus(setOverlayConnected);
 
     return;
+}
+
+/**
+ * Keeps whether the overlay is connected, and shows it on the Apply to Overlay button.
+ */
+function setOverlayConnected(connected) {
+    state.overlayConnected = connected;
+    const applyButton = document.getElementById("applyButton");
+    if (applyButton !== null)
+        showOverlayStatus(applyButton);
+
+    return;
+}
+
+/**
+ * Enables the Apply to Overlay button only while the overlay is connected; disabled, its tooltip tells why.
+ */
+function showOverlayStatus(applyButton) {
+    applyButton.disabled = !state.overlayConnected;
+    applyButton.title = (state.overlayConnected) ? "" : OVERLAY_NOT_CONNECTED_MESSAGE;
+
+    return applyButton;
 }
 
 window.addEventListener("beforeunload", (event) => {
