@@ -1,5 +1,7 @@
 {
  "names":["Riven Ground","조각난 땅"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":-45,
  "startPoints":[
   {"x":153.4,"y":828.2,"u":0.14983,"v":0.80881},

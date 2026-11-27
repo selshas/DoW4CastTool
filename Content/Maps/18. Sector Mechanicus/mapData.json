@@ -1,5 +1,7 @@
 {
  "names":["Sector Mechanicus","섹토르 메카니쿠스"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":-45,
  "startPoints":[
   {"x":85.0,"y":764.2,"u":0.08303,"v":0.74626},

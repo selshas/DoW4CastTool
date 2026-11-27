@@ -1,5 +1,7 @@
 {
  "names":["Grey Lake","회색 호수"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":-45,
  "startPoints":[
   {"x":123.3,"y":769.3,"u":0.12045,"v":0.75123},

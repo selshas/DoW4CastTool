@@ -1,5 +1,7 @@
 {
  "names":["Withered Marsh","마른 늪지"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":-45,
  "startPoints":[
   {"x":162.9,"y":884.9,"u":0.15905,"v":0.86416},

@@ -1,5 +1,7 @@
 {
  "names":["Dark Ravine","어두운 계곡"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":4,
  "rotation":-45,
  "startPoints":[
   {"x":233.6,"y":890.7,"u":0.22812,"v":0.86983},

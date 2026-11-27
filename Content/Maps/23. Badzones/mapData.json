@@ -1,5 +1,7 @@
 {
  "names":["Badzones","무법지대"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":4,
  "rotation":-45,
  "startPoints":[
   {"x":124.7,"y":795.0,"u":0.12179,"v":0.77638},

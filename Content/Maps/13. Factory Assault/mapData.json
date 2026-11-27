@@ -1,5 +1,7 @@
 {
  "names":["Factory Assault","공장 습격"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":4,
  "rotation":-45,
  "startPoints":[
   {"x":367.3,"y":907.1,"u":0.3587,"v":0.88588},

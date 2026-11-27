@@ -1,5 +1,7 @@
 {
  "names":["Enduring Citadel","인고의 성채"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":45,
  "startPoints":[
   {"x":551.3,"y":927.2,"u":0.53843,"v":0.90543},

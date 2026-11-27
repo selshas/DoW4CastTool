@@ -1,5 +1,7 @@
 {
  "names":["Steel Edge","강철 변경"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":45,
  "startPoints":[
   {"x":791.7,"y":915.0,"u":0.77311,"v":0.89354},

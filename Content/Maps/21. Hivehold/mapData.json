@@ -1,5 +1,7 @@
 {
  "names":["Hivehold","하이브 홀드"],
+ "gameMode":"Domination",
+ "maxPlayerCount":4,
  "rotation":45,
  "startPoints":[
   {"x":898.6,"y":904.7,"u":0.8775,"v":0.88349},

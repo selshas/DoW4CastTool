@@ -1,5 +1,7 @@
 {
  "names":["Sinking City","가라앉는 도시"],
+ "gameMode":"Domination",
+ "maxPlayerCount":2,
  "rotation":-45,
  "startPoints":[
   {"x":194.9,"y":650.3,"u":0.19033,"v":0.63502},

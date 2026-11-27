@@ -1,5 +1,7 @@
 {
  "names":["Scarred Land","상처 입은 땅"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":6,
  "rotation":45,
  "startPoints":[
   {"x":518.3,"y":944.1,"u":0.5062,"v":0.92197},

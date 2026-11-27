@@ -1,5 +1,7 @@
 {
  "names":["Frost Complex","서리 복합단지"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":4,
  "rotation":-45,
  "startPoints":[
   {"x":162.0,"y":863.5,"u":0.15824,"v":0.84324},

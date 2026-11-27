@@ -1,5 +1,7 @@
 {
  "names":["Blighted Mire","오염된 수렁"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":-45,
  "startPoints":[
   {"x":201.4,"y":653.1,"u":0.19665,"v":0.63784},

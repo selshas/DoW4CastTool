@@ -1,5 +1,7 @@
 {
  "names":["Cold Haven","차가운 안식처"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":4,
  "rotation":-45,
  "startPoints":[
   {"x":200.7,"y":879.8,"u":0.19604,"v":0.85914},

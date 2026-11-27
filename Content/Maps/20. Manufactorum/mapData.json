@@ -1,5 +1,7 @@
 {
  "names":["Manufactorum","마누팍토룸"],
+ "gameMode":"Maelstrom",
+ "maxPlayerCount":2,
  "rotation":-45,
  "startPoints":[
   {"x":85.0,"y":766.9,"u":0.08303,"v":0.74893},

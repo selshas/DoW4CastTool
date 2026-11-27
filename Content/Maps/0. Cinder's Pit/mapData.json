@@ -1,5 +1,7 @@
 {
  "names":["Cinder's Pit","잿구덩이"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":45,
  "startPoints":[
   {"x":795.2,"y":788.9,"u":0.77659,"v":0.77041},

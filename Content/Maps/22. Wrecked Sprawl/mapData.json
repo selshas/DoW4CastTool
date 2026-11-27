@@ -1,5 +1,7 @@
 {
  "names":["Wrecked Sprawl","파괴된 난개발지"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":4,
  "rotation":-45,
  "startPoints":[
   {"x":78.9,"y":804.5,"u":0.07705,"v":0.78561},

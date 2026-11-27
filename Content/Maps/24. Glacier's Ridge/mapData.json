@@ -1,5 +1,7 @@
 {
  "names":["Glacier's Ridge","빙하 능선"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":45,
  "startPoints":[
   {"x":960.5,"y":909.9,"u":0.93801,"v":0.88855},

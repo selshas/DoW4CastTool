@@ -1,5 +1,7 @@
 {
  "names":["Ruin's Promise","폐허의 약속"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":4,
  "rotation":-45,
  "startPoints":[
   {"x":158.2,"y":825.4,"u":0.15445,"v":0.8061},

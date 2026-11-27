@@ -1,5 +1,7 @@
 {
  "names":["Shattered Edifice","무너진 구조물"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":4,
  "rotation":-45,
  "startPoints":[
   {"x":168.3,"y":787.1,"u":0.16436,"v":0.76867},

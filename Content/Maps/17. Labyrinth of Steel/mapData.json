@@ -1,5 +1,7 @@
 {
  "names":["Labyrinth of Steel","강철 미궁"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":6,
  "rotation":0,
  "startPoints":[
   {"x":75.4,"y":935.6,"u":0.07368,"v":0.91363},

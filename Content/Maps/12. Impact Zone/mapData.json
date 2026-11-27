@@ -1,5 +1,7 @@
 {
  "names":["Impact Zone","충돌 지점"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":45,
  "startPoints":[
   {"x":820.1,"y":827.6,"u":0.80086,"v":0.80825},

@@ -1,5 +1,7 @@
 {
  "names":["Edge of Desolation","황무지의 끝자락"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":45,
  "startPoints":[
   {"x":939.3,"y":668.5,"u":0.91728,"v":0.65281},

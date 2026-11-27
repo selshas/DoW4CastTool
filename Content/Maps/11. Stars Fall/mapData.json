@@ -1,5 +1,7 @@
 {
  "names":["Stars Fall","별의 추락"],
+ "gameMode":"Maelstrom",
+ "maxPlayerCount":2,
  "rotation":45,
  "startPoints":[
   {"x":806.5,"y":829.0,"u":0.78756,"v":0.8096},

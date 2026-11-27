@@ -1,5 +1,7 @@
 {
  "names":["Bitter Reach","쓰라림의 강"],
+ "gameMode":"Domination",
+ "maxPlayerCount":6,
  "rotation":-45,
  "startPoints":[
   {"x":342.4,"y":928.1,"u":0.33435,"v":0.90631},

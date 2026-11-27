@@ -1,5 +1,7 @@
 {
  "names":["Reaper's Crossing","사신의 건널목"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":2,
  "rotation":-45,
  "startPoints":[
   {"x":270.6,"y":841.4,"u":0.26422,"v":0.8217},

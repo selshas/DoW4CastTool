@@ -1,5 +1,7 @@
 {
  "names":["Shallow Crossing","얕은 건널목"],
+ "gameMode":"Annihilation",
+ "maxPlayerCount":6,
  "rotation":-45,
  "startPoints":[
   {"x":342.4,"y":928.1,"u":0.33435,"v":0.90631},
