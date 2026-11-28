@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -9,11 +10,29 @@ using UnityEngine;
 //   {Content}/Maps/
 //     {Map Name}/
 //       minimap.png              — minimap image (png or jpg)
-//       mapData.json              — display names, game mode and player count (used by the web app)
+//       mapData.json              — start and strategic points (the overlay); display names, game mode and player count (the web app)
 
 [DefaultExecutionOrder(-300)]
 public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 {
+    private const string MapDataFileName = "mapData.json";
+
+    // mapData.json's layout for JsonUtility: only the points (the web app reads the rest). The field names are the file's.
+    [Serializable]
+    private class MapDataFile
+    {
+        public List<PointEntry> startPoints;
+        public List<PointEntry> strategicPoints;
+    }
+
+    [Serializable]
+    private class PointEntry
+    {
+        public string type; // Strategic points only.
+        public float u;
+        public float v;
+    }
+
     public static Dictionary<string, MapData> Maps { get; private set; } = new Dictionary<string, MapData>();
     public static Texture2D NotFoundTexture { get; private set; }
 
@@ -72,11 +91,53 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 
         tex.name = mapName;
 
-        return new MapData
+        var mapData = new MapData
         {
             Name = mapName,
             MinimapTexture = tex,
         };
+        LoadPoints(dirPath, mapData);
+
+        return mapData;
+    }
+
+    /// <summary>
+    /// Reads the map's start and strategic points from its mapData.json. A missing or unreadable file is reported,
+    /// and the map is kept without points.
+    /// </summary>
+    private static void LoadPoints(string dirPath, MapData mapData)
+    {
+        var path = Path.Combine(dirPath, MapDataFileName);
+        if (!File.Exists(path))
+        {
+            Debug.LogError($"[{nameof(MapDataLoader)}] Map '{mapData.Name}' has no points: '{path}' not found.");
+            return;
+        }
+
+        var file = default(MapDataFile);
+        try
+        {
+            file = JsonUtility.FromJson<MapDataFile>(File.ReadAllText(path));
+        }
+        catch (ArgumentException exception)
+        {
+            Debug.LogError($"[{nameof(MapDataLoader)}] Map '{mapData.Name}' has no points: '{path}' is not readable JSON ({exception.Message}).");
+            return;
+        }
+
+        foreach (var point in file.startPoints ?? new List<PointEntry>())
+            mapData.StartPoints.Add(new Vector2(point.u, point.v));
+
+        foreach (var point in file.strategicPoints ?? new List<PointEntry>())
+        {
+            mapData.StrategicPoints.Add(new StrategicPoint
+            {
+                Type = point.type,
+                Position = new Vector2(point.u, point.v),
+            });
+        }
+
+        return;
     }
 
     /// <summary>

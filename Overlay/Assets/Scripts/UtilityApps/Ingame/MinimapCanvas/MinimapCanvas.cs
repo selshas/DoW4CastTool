@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using static GlobalInputSystem;
@@ -12,6 +13,23 @@ public class MinimapCanvas : DrawableCanvas
 
     // The map shown, from the content (see LoadMapData); null without a map.
     public MapData MapData { get; private set; }
+
+    // The point prefabs, in Resources. A prefab's size is in the minimap's pixels (see PlacePoint).
+    private const string StartPointPrefabPath = "Prefabs/IngameOverlay/MinimapCanvas/StartPoint";
+    private static readonly Dictionary<string, string> strategicPointPrefabPaths = new Dictionary<string, string>
+    {
+        { "requisition", "Prefabs/IngameOverlay/MinimapCanvas/StrategyPoint_Requisition" },
+        { "power", "Prefabs/IngameOverlay/MinimapCanvas/StrategyPoint_Power" },
+        { "victoryPoint", "Prefabs/IngameOverlay/MinimapCanvas/StrategyPoint_VictoryPoint" },
+    };
+
+    private static readonly Color FreeStartPointColor = new Color32(0x33, 0x33, 0x33, 0xFF); // No player there: dark grey.
+
+    // The points' container on the drawable area, and a pool per prefab: a new map reuses the points instead of instantiating them.
+    private RectTransform pointsRoot;
+    private List<RectTransform> placedPoints = new List<RectTransform>(); // Kept heading up as the minimap turns (see KeepPointsUpright).
+    private GameObjectPool startPointPool;
+    private Dictionary<string, GameObjectPool> strategicPointPools;
 
     public float RotationDuration = 0.4f; // Seconds an animated rotation takes (see AnimateRotation).
 
@@ -30,6 +48,12 @@ public class MinimapCanvas : DrawableCanvas
     protected override void Awake()
     {
         base.Awake();
+
+        CreatePointsRoot();
+        startPointPool = CreatePointPool(StartPointPrefabPath);
+        strategicPointPools = new Dictionary<string, GameObjectPool>();
+        foreach (var prefabPath in strategicPointPrefabPaths)
+            strategicPointPools.Add(prefabPath.Key, CreatePointPool(prefabPath.Value));
 
         MatchDataManager.MatchDataChanged += LoadMatchMapData;
         LoadMatchMapData();
@@ -61,12 +85,13 @@ public class MinimapCanvas : DrawableCanvas
     }
 
     /// <summary>
-    /// Loads the map data of the map name from the content, and shows its minimap.
-    /// No map name (e.g. no match: the no data state): the placeholder minimap. A map not in the content: the placeholder, reported.
+    /// Loads the map data of the map name from the content: shows its minimap, and places its points over it (see PlacePoints).
+    /// No map name (e.g. no match: the no data state): the placeholder minimap, no points. A map not in the content: the same, reported.
     /// </summary>
     public void LoadMapData(string mapName)
     {
         MapData = null;
+        ReleasePoints();
         if (string.IsNullOrEmpty(mapName))
         {
             RawImg_MinimapCanvas_Background.texture = MapDataLoader.NotFoundTexture;
@@ -83,8 +108,128 @@ public class MinimapCanvas : DrawableCanvas
 
         MapData = mapData;
         RawImg_MinimapCanvas_Background.texture = mapData.MinimapTexture;
+        PlacePoints(mapData);
 
         return;
+    }
+
+    /// <summary>
+    /// Places the map's points over the minimap: the strategic points by their type, then the start points above them, lettered
+    /// A, B, C... and filled by the colour of the match's player on each (see GetStartPointColor). An unknown type is reported, skipped.
+    /// </summary>
+    private void PlacePoints(MapData mapData)
+    {
+        var pixelScale = pointsRoot.rect.width / mapData.MinimapTexture.width; // The minimap's pixels, on the drawable area.
+
+        foreach (var strategicPoint in mapData.StrategicPoints)
+        {
+            if (!strategicPointPools.TryGetValue(strategicPoint.Type, out var pool))
+            {
+                Debug.LogError($"[{nameof(MinimapCanvas)}] Map '{mapData.Name}' has a strategic point of an unknown type '{strategicPoint.Type}'.");
+                continue;
+            }
+
+            PlacePoint(pool, strategicPoint.Position, pixelScale);
+        }
+
+        for (var index = 0; index < mapData.StartPoints.Count; index++)
+        {
+            var startPoint = PlacePoint(startPointPool, mapData.StartPoints[index], pixelScale);
+            startPoint.GetComponent<MinimapCanvasStartPoint>().SetData(GetStartPointColor(index), index);
+        }
+
+        return;
+    }
+
+    /// <summary>
+    /// Takes a point from the pool onto the minimap, centred at its normalized position, at its prefab's size in the minimap's pixels,
+    /// heading up whatever the minimap's rotation. Taken in order, so a later point is drawn above an earlier one.
+    /// </summary>
+    private GameObject PlacePoint(GameObjectPool pool, Vector2 position, float pixelScale)
+    {
+        var point = pool.Get(pointsRoot);
+        var rectTransform = (RectTransform)point.transform;
+        rectTransform.anchorMin = new Vector2(position.x, 1.0f - position.y); // The position's y goes down the minimap; anchors go up.
+        rectTransform.anchorMax = rectTransform.anchorMin;
+        rectTransform.anchoredPosition = Vector2.zero;
+        rectTransform.localRotation = Quaternion.Euler(0.0f, 0.0f, Rotation); // Undoes the minimap's turn (see KeepPointsUpright).
+        rectTransform.localScale = Vector3.one * pixelScale;
+        placedPoints.Add(rectTransform);
+
+        return point;
+    }
+
+    /// <summary>
+    /// Keeps the placed points heading up as the minimap turns: the drawable area turns by -Rotation, so each point turns back by it.
+    /// </summary>
+    private void KeepPointsUpright()
+    {
+        var uprightRotation = Quaternion.Euler(0.0f, 0.0f, Rotation);
+        foreach (var point in placedPoints)
+            point.localRotation = uprightRotation;
+
+        return;
+    }
+
+    /// <summary>
+    /// Returns the colour of the match's player on the start point (its index is MatchPlayer.StartPosition), or dark grey for none.
+    /// </summary>
+    private Color GetStartPointColor(int startPosition)
+    {
+        var matchDataManager = MatchDataManager.Instance;
+        if (!matchDataManager.HasMatch)
+            return FreeStartPointColor;
+
+        var player = matchDataManager.MatchData.Players.Find(candidate => (candidate != null) && (candidate.StartPosition == startPosition));
+        if (player == null)
+            return FreeStartPointColor;
+
+        return PaletteDataLoader.GetColor(player.Color).Color;
+    }
+
+    /// <summary>
+    /// Returns every placed point to its pool.
+    /// </summary>
+    private void ReleasePoints()
+    {
+        placedPoints.Clear();
+        startPointPool.ReleaseAll();
+        foreach (var pool in strategicPointPools.Values)
+            pool.ReleaseAll();
+
+        return;
+    }
+
+    /// <summary>
+    /// Creates the points' container on the drawable area, covering it: the points turn with the minimap. As its first child,
+    /// it is below the strokes (ChunkedCanvas adds its chunks after it).
+    /// </summary>
+    private void CreatePointsRoot()
+    {
+        var root = new GameObject("MapPoints", typeof(RectTransform));
+        root.layer = rectTransform_targetCanvas.gameObject.layer;
+
+        pointsRoot = (RectTransform)root.transform;
+        pointsRoot.SetParent(rectTransform_targetCanvas, false);
+        pointsRoot.SetAsFirstSibling();
+        pointsRoot.anchorMin = Vector2.zero;
+        pointsRoot.anchorMax = Vector2.one;
+        pointsRoot.offsetMin = Vector2.zero;
+        pointsRoot.offsetMax = Vector2.zero;
+
+        return;
+    }
+
+    /// <summary>
+    /// Creates a pool of the prefab at the Resources path. A missing prefab throws: the overlay's resources are broken.
+    /// </summary>
+    private static GameObjectPool CreatePointPool(string prefabPath)
+    {
+        var prefab = Resources.Load<GameObject>(prefabPath);
+        if (prefab == null)
+            throw new MissingReferenceException($"[{nameof(MinimapCanvas)}] Point prefab not found: 'Resources/{prefabPath}'.");
+
+        return GameObjectPool.Create(prefab.name, () => Instantiate(prefab));
     }
 
     /// <summary>
@@ -182,6 +327,7 @@ public class MinimapCanvas : DrawableCanvas
         unwrappedRotation = degrees;
         Rotation = Mathf.Repeat(degrees, 360.0f);
         rectTransform_targetCanvas.localRotation = Quaternion.Euler(0.0f, 0.0f, -Rotation); // Unity's z turns counter-clockwise.
+        KeepPointsUpright();
 
         return;
     }
