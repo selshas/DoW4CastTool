@@ -28,11 +28,11 @@ export const api = {
     getSettings: () => request("GET", "/api/settings"),
     saveSettings: (settings) => request("PUT", "/api/settings", settings),
 
-    // Calls onChange(connected) with whether the overlay is connected: now, then on each change. Lost server: not connected
-    // (the browser reconnects to it by itself).
+    // Calls onChange(status) with the overlay's { connected, missedHeartbeats, maxMissedHeartbeats }: now, then on each change.
+    // Lost server: not connected (the browser reconnects to it by itself).
     watchOverlayStatus: (onChange) => {
         const source = new EventSource("/api/overlay/status");
-        source.onmessage = (event) => onChange(event.data === "true");
-        source.onerror = () => onChange(false);
+        source.onmessage = (event) => onChange(JSON.parse(event.data));
+        source.onerror = () => onChange({ connected: false, missedHeartbeats: 0, maxMissedHeartbeats: 0 });
     },
 };

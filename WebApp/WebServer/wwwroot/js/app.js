@@ -28,7 +28,7 @@ const state = {
     knownNames: [],
     settings: { language: 0 },
     view: "setup",      // "setup" | "players"
-    overlayConnected: false, // the overlay is connected to the server (see api.watchOverlayStatus)
+    overlayStatus: { connected: false, missedHeartbeats: 0, maxMissedHeartbeats: 0 }, // see api.watchOverlayStatus
 };
 
 const root = document.getElementById("app");
@@ -253,6 +253,7 @@ function renderNavigation() {
                 render();
             },
         })),
+        showOverlayIndicator(el("span", { id: "overlayIndicator", className: "overlay-indicator" })),
         languageSelect,
     );
 }
@@ -886,29 +887,49 @@ async function initialize() {
     }
 
     selectPreset(0);
-    api.watchOverlayStatus(setOverlayConnected);
+    api.watchOverlayStatus(setOverlayStatus);
 
     return;
 }
 
 /**
- * Keeps whether the overlay is connected, and shows it on the Apply to Overlay button.
+ * Keeps the overlay's status, and shows it on the Apply to Overlay button and the indicator.
  */
-function setOverlayConnected(connected) {
-    state.overlayConnected = connected;
+function setOverlayStatus(status) {
+    state.overlayStatus = status;
     const applyButton = document.getElementById("applyButton");
     if (applyButton !== null)
         showOverlayStatus(applyButton);
 
+    const indicator = document.getElementById("overlayIndicator");
+    if (indicator !== null)
+        showOverlayIndicator(indicator);
+
     return;
 }
 
 /**
- * Enables the Apply to Overlay button only while the overlay is connected; disabled, its tooltip tells why.
+ * Shows the overlay's status on the indicator: "Overlay Connected" (green dot), "Overlay Connection unstable (n/m)" while
+ * heartbeats are missed (the dot turns from green toward red by n/m), or "Overlay Offline" (red dot).
+ */
+function showOverlayIndicator(indicator) {
+    const { connected, missedHeartbeats, maxMissedHeartbeats } = state.overlayStatus;
+    const unstable = connected && (missedHeartbeats > 0);
+
+    indicator.style.setProperty("--instability", (connected) ? (missedHeartbeats / maxMissedHeartbeats) : 1);
+    indicator.textContent = (!connected)
+        ? "Overlay Offline"
+        : (unstable) ? `Overlay Connection unstable (${missedHeartbeats}/${maxMissedHeartbeats})` : "Overlay Connected";
+
+    return indicator;
+}
+
+/**
+ * Enables the Apply to Overlay button only while the overlay is connected (unstable too); disabled, its tooltip tells why.
  */
 function showOverlayStatus(applyButton) {
-    applyButton.disabled = !state.overlayConnected;
-    applyButton.title = (state.overlayConnected) ? "" : OVERLAY_NOT_CONNECTED_MESSAGE;
+    applyButton.disabled = !state.overlayStatus.connected;
+    applyButton.title = (state.overlayStatus.connected) ? "" : OVERLAY_NOT_CONNECTED_MESSAGE;
 
     return applyButton;
 }

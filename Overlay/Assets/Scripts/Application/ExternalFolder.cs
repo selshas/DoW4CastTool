@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using UnityEngine;
 
@@ -26,10 +25,8 @@ public static class ExternalFolder
         // Build: {exe dir}/{name}_Data -> {exe dir}. Editor: Overlay/Assets -> Overlay.
         var appDirectory = Path.GetDirectoryName(Application.dataPath);
 
-        var args = Environment.GetCommandLineArgs();
-        var argumentIndex = Array.FindIndex(args, arg => string.Equals(arg, argumentName, StringComparison.OrdinalIgnoreCase));
-        if ((argumentIndex >= 0) && (argumentIndex + 1 < args.Length))
-            return Path.GetFullPath(Path.Combine(appDirectory, args[argumentIndex + 1]));
+        if (CommandLine.TryGetArg(argumentName, out var path))
+            return Path.GetFullPath(Path.Combine(appDirectory, path));
 
 #if UNITY_EDITOR
         return FindUpward(appDirectory, folderName);

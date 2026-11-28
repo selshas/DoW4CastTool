@@ -7,6 +7,8 @@
     --text-dim: #9aa1ab;
     --accent: #c9a24a;
     --danger: #c25555;
+    --online: #4caf6a;
+    --offline: #e05252;
     --radius: 0.4rem;
     --gap: 1rem;
 }
@@ -98,7 +100,28 @@ select {
 
 .navigation .language {
     width: auto;
+}
+
+/* The overlay's connection, at the right of the navigation. Its dot goes from green (connected) to red (offline) by --instability,
+   0 ~ 1: the share of the heartbeats missed before the connection is lost (see showOverlayIndicator). */
+.overlay-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
     margin-left: auto;
+    padding-inline: 0.5rem;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.overlay-indicator::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--offline) calc(var(--instability, 1) * 100%), var(--online));
+    transition: background 0.3s;
 }
 
 .setup {

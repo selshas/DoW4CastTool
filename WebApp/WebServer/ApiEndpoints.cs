@@ -10,7 +10,7 @@ namespace DoW4CastTool.WebServer;
 ///   DELETE /api/players/{name}  : removes a known player name
 ///   GET    /api/settings        : the web app settings
 ///   PUT    /api/settings        : replaces the web app settings
-///   GET    /api/overlay/status  : whether the overlay is connected, as server-sent events ("true" / "false") on each change
+///   GET    /api/overlay/status  : the overlay's connection and missed heartbeats, as server-sent events (JSON) on each change
 ///   WS     /ws/overlay          : the overlay's connection (see OverlayLink)
 /// </summary>
 public static class ApiEndpoints
