@@ -46,12 +46,6 @@ public abstract partial class DrawableCanvas : UtilityAppBase
     }
     protected Color currentPenColor;
 
-    protected Vector2[] corners_screen = new Vector2[4];
-    protected float xMin = 0.0f;
-    protected float xMax = 0.0f;
-    protected float yMin = 0.0f;
-    protected float yMax = 0.0f;
-
     protected virtual void Awake()
     {
         var penColors = GetPenColors();
@@ -75,39 +69,37 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         Mat_DrawSpot.SetVector("_Color", CurrentPenColor);
 
-        var corners = new Vector3[4];
-        rectTransform_targetCanvas.GetWorldCorners(corners);
-
-        corners_screen = new Vector2[4]
-        {
-            RectTransformUtility.WorldToScreenPoint(null, corners[0]),
-            RectTransformUtility.WorldToScreenPoint(null, corners[1]),
-            RectTransformUtility.WorldToScreenPoint(null, corners[2]),
-            RectTransformUtility.WorldToScreenPoint(null, corners[3]),
-        };
-
-        xMin = corners_screen[0].x;
-        yMin = corners_screen[0].y;
-        xMax = corners_screen[2].x;
-        yMax = corners_screen[2].y;
-
-        var canvasWidth = Mathf.RoundToInt(xMax - xMin);
-        var canvasHeight = Mathf.RoundToInt(yMax - yMin);
-
-        chunkedCanvas = new ChunkedCanvas(canvasWidth, canvasHeight, rectTransform_targetCanvas);
+        // The drawable area's own size in screen pixels (its rect times its scale), whatever its size in the scene and its rotation.
+        var areaSize = Vector2.Scale(rectTransform_targetCanvas.rect.size, rectTransform_targetCanvas.lossyScale);
+        chunkedCanvas = new ChunkedCanvas(Mathf.RoundToInt(areaSize.x), Mathf.RoundToInt(areaSize.y), rectTransform_targetCanvas);
         //RawImg_TargetCanvas.enabled = false;
 
         return;
     }
 
+    /// <summary>
+    /// Returns whether the cursor is on the drawable area, rotated or not: its canvas position (see ToCanvasPosition) is inside the canvas.
+    /// </summary>
     protected bool IsCursorInsideCanvas()
     {
-        Vector2 cursorPos = cursorPos_curr;
+        var canvasPos = ToCanvasPosition(cursorPos_curr);
 
-        return (
-            xMin <= cursorPos.x && cursorPos.x <= xMax
-            && yMin <= cursorPos.y && cursorPos.y <= yMax
-        );
+        return ((0.0f <= canvasPos.x) && (canvasPos.x <= chunkedCanvas.CanvasWidth))
+            && ((0.0f <= canvasPos.y) && (canvasPos.y <= chunkedCanvas.CanvasHeight));
+    }
+
+    /// <summary>
+    /// Converts a screen position to the drawable area's canvas pixels, from its lower-left corner, whatever the area's rotation
+    /// (e.g. MinimapCanvas rotates it, mid-animation too): the position relative to the area's pivot, turned by the inverse of the area's
+    /// rotation on screen, plus the pivot's place in the canvas.
+    /// </summary>
+    protected Vector2 ToCanvasPosition(Vector2 screenPos)
+    {
+        var pivot_screen = RectTransformUtility.WorldToScreenPoint(null, rectTransform_targetCanvas.position);
+        var unrotatedPos = (Vector2)(Quaternion.Inverse(rectTransform_targetCanvas.rotation) * (screenPos - pivot_screen));
+        var pivot_canvas = Vector2.Scale(rectTransform_targetCanvas.pivot, new Vector2(chunkedCanvas.CanvasWidth, chunkedCanvas.CanvasHeight));
+
+        return unrotatedPos + pivot_canvas;
     }
 
     protected override void Update()
@@ -166,6 +158,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         return;
     }
 
+
     public void Clear()
     {
         chunkedCanvas?.Clear();
@@ -173,22 +166,28 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         return;
     }
 
+    /// <summary>
+    /// Draws a pen spot at the screen position, on the drawable area as it is rotated (see ToCanvasPosition).
+    /// </summary>
     public void DrawSpot(Vector2 pos)
     {
-        pos -= new Vector2(xMin, yMin);
+        var canvasPos = ToCanvasPosition(pos);
 
         Mat_DrawSpot.SetVector("_Color", CurrentPenColor);
 
-        chunkedCanvas.BlitSpot(pos, DRAW_RADIUS, Mat_DrawSpot);
+        chunkedCanvas.BlitSpot(canvasPos, DRAW_RADIUS, Mat_DrawSpot);
 
         return;
     }
 
+    /// <summary>
+    /// Erases a spot at the screen position, on the drawable area as it is rotated (see ToCanvasPosition).
+    /// </summary>
     public void EraseSpot(Vector2 pos)
     {
-        pos -= new Vector2(xMin, yMin);
+        var canvasPos = ToCanvasPosition(pos);
 
-        chunkedCanvas.BlitSpot(pos, ERASE_RADIUS, Mat_EraseSpot);
+        chunkedCanvas.BlitSpot(canvasPos, ERASE_RADIUS, Mat_EraseSpot);
 
         return;
     }
@@ -330,4 +329,5 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         return;
     }
-}
+
+} // end of class

@@ -18,10 +18,15 @@ public class ScreenCanvasHelper : Helper
             child.GetComponent<RawImage>().color = color.Color;
             child.GetComponentInChildren<TextMeshProUGUI>().text = $"{i + 1}";
         });
+
+        return;
     }
 
     public void SetFolding(bool unfolded)
     {
         FoldableArea.SetActive(unfolded);
+
+        return;
     }
-}
+
+} // end of class

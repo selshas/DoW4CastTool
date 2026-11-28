@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using static GlobalInputSystem;
 using DeviceType = GlobalInputSystem.DeviceType;
 using KeyCode = SharpHook.Data.KeyCode;

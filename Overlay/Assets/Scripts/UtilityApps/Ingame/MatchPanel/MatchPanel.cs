@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class MatchPanel : UtilityAppBase
 {
+    public GameObject standingByTemplate;
     public List<MatchPanelTemplate> templates;
 
     /// <summary>
@@ -10,8 +11,41 @@ public class MatchPanel : UtilityAppBase
     /// </summary>
     public override void InitializeInputs() { }
 
-    private void Awake()
+    /// <summary>
+    /// Shows the current match, and follows its changes while the panel is active.
+    /// </summary>
+    protected override void OnEnable()
     {
+        base.OnEnable();
+
+        MatchDataManager.MatchDataChanged += ShowMatch;
+        ShowMatch();
+
+        return;
+    }
+
+    /// <summary>
+    /// Stops following the match while the panel is inactive.
+    /// </summary>
+    private void OnDisable()
+    {
+        MatchDataManager.MatchDataChanged -= ShowMatch;
+
+        return;
+    }
+
+    /// <summary>
+    /// Shows the template of the match's mode, filled with the match. No match: no template (the no data state).
+    /// </summary>
+    private void ShowMatch()
+    {
+        if (!MatchDataManager.Instance.HasMatch)
+        {
+            templates.ForEach(x => x.gameObject.SetActive(false));
+            standingByTemplate.SetActive(true);
+            return;
+        }
+
         var matchMode = MatchDataManager.Instance.CurrentMatchMode;
 
         // Override matchMode when TeamCount is 2.
@@ -24,11 +58,12 @@ public class MatchPanel : UtilityAppBase
         if (template == null)
             template = templates.Find(x => (x.MatchMode & matchMode) == matchMode);
 
-        templates.ForEach(x => x.gameObject.SetActive(x == template));
-
         template.SetData(MatchDataManager.Instance.MatchData);
+
+        templates.ForEach(x => x.gameObject.SetActive(x == template));
+        standingByTemplate.SetActive(false);
 
         return;
     }
 
-}
+} // end of class

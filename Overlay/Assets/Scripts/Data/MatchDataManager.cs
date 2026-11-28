@@ -1,12 +1,29 @@
+using System;
 using UnityEngine;
 
 /// <summary>
-/// Holds the match currently presented by the overlay. The match is set up in the web app.
+/// Holds the match currently presented by the overlay. The match is set up in the web app; none until it sends one, meanwhile
+/// each app shows its no data state.
 /// </summary>
 [DefaultExecutionOrder(-200)]
 public class MatchDataManager : GlobalSingletonBehaviour<MatchDataManager>
 {
-    public MatchData MatchData { get; set; }
+    public MatchData MatchData
+    {
+        get => matchData;
+        set
+        {
+            matchData = value;
+            MatchDataChanged?.Invoke();
+        }
+    }
+    private MatchData matchData;
+
+    // Static, so an app can unsubscribe in OnDisable even while the manager is being destroyed (at quit).
+    // Set the match on the main thread: the listeners change the scene.
+    public static event Action MatchDataChanged;
+
+    public bool HasMatch => MatchData != null;
 
     public MatchMode CurrentMatchMode => MatchData.MatchMode;
     public bool UsingScoreBoard => MatchData.UsingScoreBoard;
