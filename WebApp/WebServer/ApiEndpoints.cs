@@ -11,6 +11,7 @@ namespace DoW4CastTool.WebServer;
 ///   GET    /api/settings        : the web app settings
 ///   PUT    /api/settings        : replaces the web app settings
 ///   GET    /api/overlay/status  : the overlay's connection and missed heartbeats, as server-sent events (JSON) on each change
+///   POST   /api/overlay/match   : sends the match to the overlay (204), or 409 Conflict when no overlay is connected
 ///   WS     /ws/overlay          : the overlay's connection (see OverlayLink)
 /// </summary>
 public static class ApiEndpoints
@@ -34,6 +35,10 @@ public static class ApiEndpoints
 
         app.MapGet("/api/overlay/status", (HttpContext context, OverlayLink link, IHostApplicationLifetime lifetime) =>
             link.StreamStatusAsync(context.Response, StopToken(context, lifetime)));
+        app.MapPost("/api/overlay/match", async (MatchData match, OverlayLink link, CancellationToken cancellation) =>
+            (await link.SendMatchAsync(match, cancellation))
+                ? Results.NoContent()
+                : Results.Conflict());
         app.Map("/ws/overlay", async (HttpContext context, OverlayLink link, IHostApplicationLifetime lifetime) =>
         {
             if (!context.WebSockets.IsWebSocketRequest)

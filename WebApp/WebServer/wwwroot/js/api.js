@@ -1,5 +1,5 @@
 /**
- * Sends a request to the server and returns the parsed JSON response.
+ * Sends a request to the server and returns the parsed JSON response, or null for an empty one (204 No Content).
  */
 async function request(method, url, body) {
     const hasBody = (body !== undefined);
@@ -10,6 +10,9 @@ async function request(method, url, body) {
     });
     if (!response.ok)
         throw new Error(`${method} ${url}: ${response.status} ${response.statusText}`);
+
+    if (response.status === 204)
+        return null;
 
     return await response.json();
 }
@@ -27,6 +30,9 @@ export const api = {
 
     getSettings: () => request("GET", "/api/settings"),
     saveSettings: (settings) => request("PUT", "/api/settings", settings),
+
+    // Sends the match to the overlay. Throws when no overlay is connected (409 Conflict).
+    sendMatchToOverlay: (match) => request("POST", "/api/overlay/match", match),
 
     // Calls onChange(status) with the overlay's { connected, missedHeartbeats, maxMissedHeartbeats }: now, then on each change.
     // Lost server: not connected (the browser reconnects to it by itself).

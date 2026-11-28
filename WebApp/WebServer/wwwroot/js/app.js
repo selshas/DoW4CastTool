@@ -173,7 +173,7 @@ async function deletePreset() {
 }
 
 /**
- * Validates the draft, removes its empty slots, and saves it.
+ * Validates the draft, removes its empty slots, saves it, and sends it to the overlay (see api.sendMatchToOverlay).
  */
 async function startMatch() {
     const error = validate(state.draft, state.content);
@@ -184,8 +184,8 @@ async function startMatch() {
 
     trimEmptySlots(state.draft);
     await saveDraft();
-    // TODO: Tell the overlay to start this preset (WebSocket link).
-    showMessage("Saved. Starting the match on the overlay comes with the overlay link.");
+    await api.sendMatchToOverlay(state.draft);
+    showMessage("Applied to the overlay.");
 
     return;
 }

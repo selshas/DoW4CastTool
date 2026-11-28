@@ -16,6 +16,7 @@ namespace DoW4CastTool.WebServer;
 [JsonSerializable(typeof(List<GameModeInfo>))]
 [JsonSerializable(typeof(MapInfo))]
 [JsonSerializable(typeof(NamesFile))]
+[JsonSerializable(typeof(OverlayMessage))]
 internal partial class AppJsonContext : JsonSerializerContext
 {
 }

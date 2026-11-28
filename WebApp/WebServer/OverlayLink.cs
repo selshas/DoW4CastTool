@@ -1,4 +1,5 @@
 using System.Net.WebSockets;
+using System.Text.Json;
 using System.Threading.Channels;
 
 namespace DoW4CastTool.WebServer;
@@ -8,6 +9,12 @@ namespace DoW4CastTool.WebServer;
 /// (the connection is lost at OverlayLink's MaxMissedHeartbeats).
 /// </summary>
 public readonly record struct OverlayStatus(bool Connected, int MissedHeartbeats);
+
+/// <summary>
+/// A message to the overlay, sent as one WebSocket text message of JSON (camelCase): { "type": "match", "match": { ... } }.
+/// Its type tells the overlay what it carries.
+/// </summary>
+public sealed record OverlayMessage(string Type, MatchData Match);
 
 /// <summary>
 /// The overlay's link to the web app: the overlay connects to /ws/overlay and stays connected while it runs, sending heartbeats
@@ -26,15 +33,19 @@ public sealed class OverlayLink
     private int missedHeartbeats; // Of the overlay's connection, in a row.
     private event Action<OverlayStatus>? StatusChanged;
 
+    private WebSocket? overlaySocket; // The connected overlay's (the latest connection), to send it messages.
+    private readonly SemaphoreSlim sendLock = new SemaphoreSlim(1, 1); // A WebSocket sends one message at a time.
+
     public OverlayStatus Status => new OverlayStatus(Volatile.Read(ref connectionCount) > 0, Volatile.Read(ref missedHeartbeats));
 
     /// <summary>
     /// Holds the overlay's WebSocket until it closes, is dropped, misses its heartbeats, or the app stops.
-    /// The overlay counts as connected meanwhile.
+    /// The overlay counts as connected meanwhile, and messages are sent to it (see SendMatchAsync).
     /// </summary>
     public async Task HoldAsync(WebSocket socket, CancellationToken cancellation)
     {
         Interlocked.Increment(ref connectionCount);
+        Volatile.Write(ref overlaySocket, socket);
         SetMissedHeartbeats(0);
         try
         {
@@ -46,11 +57,40 @@ public sealed class OverlayLink
         }
         finally
         {
+            Interlocked.CompareExchange(ref overlaySocket, null, socket); // Unless a newer connection took its place.
             Interlocked.Decrement(ref connectionCount);
             SetMissedHeartbeats(0);
         }
 
         return;
+    }
+
+    /// <summary>
+    /// Sends the match to the connected overlay (see OverlayMessage). Returns false when no overlay is connected, or the connection
+    /// dropped while sending.
+    /// </summary>
+    public async Task<bool> SendMatchAsync(MatchData match, CancellationToken cancellation)
+    {
+        var socket = Volatile.Read(ref overlaySocket);
+        if ((socket == null) || (socket.State != WebSocketState.Open))
+            return false;
+
+        var message = JsonSerializer.SerializeToUtf8Bytes(new OverlayMessage("match", match), AppJsonContext.Default.OverlayMessage);
+        await sendLock.WaitAsync(cancellation);
+        try
+        {
+            await socket.SendAsync(message, WebSocketMessageType.Text, true, cancellation);
+        }
+        catch (WebSocketException)
+        {
+            return false;
+        }
+        finally
+        {
+            sendLock.Release();
+        }
+
+        return true;
     }
 
     /// <summary>
