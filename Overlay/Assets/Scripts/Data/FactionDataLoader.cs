@@ -17,9 +17,6 @@ using UnityEngine;
 [DefaultExecutionOrder(-300)]
 public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
 {
-    public Texture2D FactionSymbolPlaceholderTexture { get; private set; }
-    public Texture2D HeroPortraitPlaceholderTexture { get; private set; }
-
     public bool IsLoaded { get; private set; } = false;
     public Dictionary<string, FactionData> Factions { get; private set; } = new Dictionary<string, FactionData>();
 
@@ -52,7 +49,7 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
     {
         var factionData = GetFactionByName(factionName);
         if (!factionData.Heroes.TryGetValue(heroName, out var heroData))
-            throw new NullReferenceException($"[{nameof(FactionDataLoader)}] Faction does not have hero '{heroName}'.");
+            throw new NullReferenceException($"[{nameof(FactionDataLoader)}] Faction '{factionName}' does not have hero '{heroName}'.");
 
         return heroData;
     }
@@ -64,10 +61,13 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
 
         var root = Path.Combine(ExternalFolder.Content, "Factions");
         if (!Directory.Exists(root))
+        {
+            Debug.LogError($"[{nameof(FactionDataLoader)}] Factions folder not found: '{root}'.");
             return;
+        }
 
         var factionDirs = Directory.GetDirectories(root);
-        Array.Sort(factionDirs);
+        Array.Sort(factionDirs, NaturalStringComparer.Instance);
 
         foreach (var dir in factionDirs)
         {
@@ -102,17 +102,20 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
 
         var heroesDir = Path.Combine(factionDirPath, "Heroes");
         if (!Directory.Exists(heroesDir))
+        {
+            Debug.LogError($"[{nameof(FactionDataLoader)}] Faction '{factionName}' has no Heroes folder: '{heroesDir}'.");
             return heroes;
+        }
 
         var heroDirs = Directory.GetDirectories(heroesDir);
-        Array.Sort(heroDirs);
+        Array.Sort(heroDirs, NaturalStringComparer.Instance);
 
         foreach (var heroDir in heroDirs)
         {
             var heroName = Path.GetFileName(heroDir);
             var portrait = LoadFactionSymbol(heroDir, "Portrait", $"{factionName}_{heroName}");
             if (portrait == null)
-                continue;
+                continue; // Skipped; LoadFactionSymbol reported why.
 
             heroes.Add(heroName, new HeroData
             {
@@ -125,17 +128,23 @@ public class FactionDataLoader : GlobalSingletonBehaviour<FactionDataLoader>
         return heroes;
     }
 
-    /// <summary> Loads an image file as a Sprite from the given directory and base name. </summary>
+    /// <summary> Loads an image file as a Sprite from the given directory and base name. Reports a missing or unreadable image. </summary>
     private static Texture2D LoadFactionSymbol(string dirPath, string filename, string textureName)
     {
         var imagePath = FindImageFile(dirPath, filename);
         if (imagePath == null)
+        {
+            Debug.LogError($"[{nameof(FactionDataLoader)}] No '{filename}' image (.png, .jpg, .jpeg) in '{dirPath}'.");
             return null;
+        }
 
         var bytes = File.ReadAllBytes(imagePath);
         var tex = new Texture2D(2, 2);
         if (!tex.LoadImage(bytes))
+        {
+            Debug.LogError($"[{nameof(FactionDataLoader)}] Not a readable image: '{imagePath}'.");
             return null;
+        }
 
         tex.name = textureName;
 

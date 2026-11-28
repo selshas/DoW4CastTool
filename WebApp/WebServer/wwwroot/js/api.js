@@ -16,6 +16,7 @@ async function request(method, url, body) {
 
 export const api = {
     getContent: () => request("GET", "/api/content"),
+    getPlayerPalette: () => request("GET", "/shared/PlayerPalette.json"), // The player colours, shared with the overlay.
 
     getPresets: () => request("GET", "/api/presets"),
     savePresets: (presets) => request("PUT", "/api/presets", presets),

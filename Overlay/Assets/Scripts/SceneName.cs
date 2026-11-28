@@ -4,6 +4,5 @@
 public static class SceneName
 {
     public const string Initializing = "Initializing";
-    public const string Standby = "Standby";
     public const string IngameOverlay = "IngameOverlay";
 }

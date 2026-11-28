@@ -27,22 +27,19 @@ export const MATCH_CONFIGS = [
     { mode: MatchMode.Free, label: "Free", teamCount: -1, teamSize: -1 },
 ];
 
-// The game's player colours (in-game colour settings). A player's colour is one of these keys, given by the default rule when the player
-// is added (see assignDefaultColors), then changed only by picking another. Ally 5 is the same colour as Player in the game.
-export const PLAYER_COLORS = [
-    { key: "player", label: "Player", hex: "#5CB4E5" },
-    { key: "coopPlayer", label: "Co-op Player", hex: "#D9D76D" },
-    { key: "enemy1", label: "Enemy 1", hex: "#D72A1E" },
-    { key: "enemy2", label: "Enemy 2", hex: "#E10074" },
-    { key: "enemy3", label: "Enemy 3", hex: "#901ED7" },
-    { key: "enemy4", label: "Enemy 4", hex: "#E7D11D" },
-    { key: "enemy5", label: "Enemy 5", hex: "#E7811D" },
-    { key: "ally1", label: "Ally 1", hex: "#C2E55C" },
-    { key: "ally2", label: "Ally 2", hex: "#6AE491" },
-    { key: "ally3", label: "Ally 3", hex: "#00DAC4" },
-    { key: "ally4", label: "Ally 4", hex: "#00C9E3" },
-    { key: "ally5", label: "Ally 5", hex: "#5CB4E5" },
-];
+// The game's player colours (in-game colour settings): { key, label, hex }, from Shared/PlayerPalette.json, which the overlay reads too
+// (set at startup, see setPlayerColors). A player's colour is one of these keys, given by the default rule when the player is added
+// (see assignDefaultColors: by the key's "player" / "ally" / "enemy" start), then changed only by picking another.
+export const PLAYER_COLORS = [];
+
+/**
+ * Sets the player colours, the "colors" of Shared/PlayerPalette.json. Called once at startup, before any match is set up.
+ */
+export function setPlayerColors(colors) {
+    PLAYER_COLORS.splice(0, PLAYER_COLORS.length, ...colors);
+
+    return;
+}
 
 /**
  * Returns the config of the given match mode.

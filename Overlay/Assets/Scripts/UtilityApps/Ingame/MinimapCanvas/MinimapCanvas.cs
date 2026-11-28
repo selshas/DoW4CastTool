@@ -15,9 +15,9 @@ public class MinimapCanvas : DrawableCanvas
         var selectedMapData = MatchDataManager.Instance.GetMapData();
         if (selectedMapData == null)
         {
-            Debug.LogWarning($"[{nameof(MinimapCanvas)}] No selected map acquired. Return to the standby.");
+            Debug.LogError($"[{nameof(MinimapCanvas)}] Map '{MatchDataManager.Instance.MatchData.MapName}' is not in the content. Showing the placeholder minimap.");
+            RawImg_MinimapCanvas_Background.texture = MapDataLoader.NotFoundTexture;
 
-            SceneChanger.SceneChange(SceneName.Standby);
             return;
         }
 

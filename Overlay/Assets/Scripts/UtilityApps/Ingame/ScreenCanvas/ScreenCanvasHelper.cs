@@ -1,4 +1,3 @@
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,15 +12,10 @@ public class ScreenCanvasHelper : Helper
 
     private void Awake()
     {
-        var colors = ScreenCanvas.PenColors;
-        var colorNames = colors.Keys.ToArray();
-
-        new UIItemList<string>(PenColorTemplete.transform.parent, colorNames, (child, colorName, i) =>
+        new UIItemList<PaletteColor>(PenColorTemplete.transform.parent, ScreenCanvas.GetPenColors(), (child, color, i) =>
         {
-            var color = colors[colorName];
-
-            child.name = $"{colorName}({i + 1})";
-            child.GetComponent<RawImage>().color = color;
+            child.name = $"{color.Label}({i + 1})";
+            child.GetComponent<RawImage>().color = color.Color;
             child.GetComponentInChildren<TextMeshProUGUI>().text = $"{i + 1}";
         });
     }

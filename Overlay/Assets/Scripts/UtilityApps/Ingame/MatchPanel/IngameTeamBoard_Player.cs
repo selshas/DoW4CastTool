@@ -41,13 +41,7 @@ public class IngameTeamBoard_Player : MonoBehaviour, IPointerClickHandler
         nameText.text = playerData.Name;
 
         var factionData = FactionDataLoader.Instance.GetFactionByName(playerData.FactionName);
-        if (factionData == null || !factionData.Heroes.TryGetValue(playerData.HeroName, out var heroData))
-        {
-            factionSymbol.texture = FactionDataLoader.Instance.FactionSymbolPlaceholderTexture;
-            heroPortrait.texture = FactionDataLoader.Instance.HeroPortraitPlaceholderTexture;
-
-            return;
-        }
+        factionData.Heroes.TryGetValue(playerData.HeroName, out var heroData);
 
         factionSymbol.texture = factionData.SymbolTexture;
         heroPortrait.texture = heroData.PortraitTexture;

@@ -1,6 +1,7 @@
 using SharpHook.Data;
 
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 using UnityEngine.UI;
@@ -32,14 +33,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
     private const float DRAW_RADIUS = 4f;
     private const float ERASE_RADIUS = 32f;
 
-    public Dictionary<string, Color> PenColors = new Dictionary<string, Color>()
-    {
-        { "white",  new Color(1, 1, 1, 1) },
-        { "red",  new Color(1, 0, 0, 1) },
-        { "green",  new Color(0, 1, 0, 1) },
-        { "blue",  new Color(0, 0, 1, 1) },
-        { "yellow",  new Color(1, 1, 0, 1) },
-    };
+    private const int PenColorKeyCount = 6; // Keys 1 ~ 6 pick the pen colours (see InitializeInputs).
 
     public Color CurrentPenColor
     {
@@ -60,7 +54,10 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
     protected virtual void Awake()
     {
-        currentPenColor = PenColors["white"];
+        var penColors = GetPenColors();
+        currentPenColor = (penColors.Count > 0)
+            ? (Color)penColors[0].Color
+            : Color.white; // No match yet: no player colours to draw with.
 
         transform_emulatedCursor = RawImage_EmulatedCursor.transform;
 
@@ -131,6 +128,40 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         chunkedCanvas?.Release();
 
         base.OnDestroy();
+
+        return;
+    }
+
+    /// <summary>
+    /// The pen's palette: the colours the match's players use, each once, in the player palette's order (not the players'),
+    /// so a key picks the same colour whatever the slots. At most one per pen colour key (1 ~ 6). Empty without a match.
+    /// A player colour not in the palette throws (see PaletteDataLoader.GetColor).
+    /// </summary>
+    public List<PaletteColor> GetPenColors()
+    {
+        var matchData = MatchDataManager.Instance.MatchData;
+        if (matchData == null)
+            return new List<PaletteColor>();
+
+        var usedColorKeys = matchData.Players
+            .Where(player => player != null)
+            .Select(player => PaletteDataLoader.GetColor(player.Color).Key)
+            .ToHashSet();
+
+        return PaletteDataLoader.Colors
+            .Where(color => usedColorKeys.Contains(color.Key))
+            .Take(PenColorKeyCount)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Picks the pen colour of the index (key 1 is 0). Nothing when the match has fewer colours.
+    /// </summary>
+    private void SelectPenColor(int index)
+    {
+        var penColors = GetPenColors();
+        if (index < penColors.Count)
+            CurrentPenColor = penColors[index].Color;
 
         return;
     }
@@ -246,7 +277,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
             InputState.Pressed,
             (self) =>
             {
-                CurrentPenColor = PenColors["white"];
+                SelectPenColor(0);
             }
         );
         AddInputCmd(
@@ -254,7 +285,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
             InputState.Pressed,
             (self) =>
             {
-                CurrentPenColor = PenColors["red"];
+                SelectPenColor(1);
             }
         );
         AddInputCmd(
@@ -262,7 +293,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
             InputState.Pressed,
             (self) =>
             {
-                CurrentPenColor = PenColors["green"];
+                SelectPenColor(2);
             }
         );
         AddInputCmd(
@@ -270,7 +301,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
             InputState.Pressed,
             (self) =>
             {
-                CurrentPenColor = PenColors["blue"];
+                SelectPenColor(3);
             }
         );
         AddInputCmd(
@@ -278,7 +309,15 @@ public abstract partial class DrawableCanvas : UtilityAppBase
             InputState.Pressed,
             (self) =>
             {
-                CurrentPenColor = PenColors["yellow"];
+                SelectPenColor(4);
+            }
+        );
+        AddInputCmd(
+            DeviceType.Keyboard, (uint)KeyCode.Vc6,
+            InputState.Pressed,
+            (self) =>
+            {
+                SelectPenColor(5);
             }
         );
 

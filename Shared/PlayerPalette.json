@@ -1,0 +1,16 @@
+{
+    "colors": [
+        { "key": "player", "label": "Player", "hex": "#5CB4E5" },
+        { "key": "coopPlayer", "label": "Co-op Player", "hex": "#D9D76D" },
+        { "key": "enemy1", "label": "Enemy 1", "hex": "#D72A1E" },
+        { "key": "enemy2", "label": "Enemy 2", "hex": "#E10074" },
+        { "key": "enemy3", "label": "Enemy 3", "hex": "#901ED7" },
+        { "key": "enemy4", "label": "Enemy 4", "hex": "#E7D11D" },
+        { "key": "enemy5", "label": "Enemy 5", "hex": "#E7811D" },
+        { "key": "ally1", "label": "Ally 1", "hex": "#C2E55C" },
+        { "key": "ally2", "label": "Ally 2", "hex": "#6AE491" },
+        { "key": "ally3", "label": "Ally 3", "hex": "#00DAC4" },
+        { "key": "ally4", "label": "Ally 4", "hex": "#00C9E3" },
+        { "key": "ally5", "label": "Ally 5", "hex": "#5CB4E5" }
+    ]
+}

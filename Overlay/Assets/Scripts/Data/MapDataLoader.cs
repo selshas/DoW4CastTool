@@ -31,10 +31,13 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 
         var root = Path.Combine(ExternalFolder.Content, "Maps");
         if (!Directory.Exists(root))
+        {
+            Debug.LogError($"[{nameof(MapDataLoader)}] Maps folder not found: '{root}'.");
             return;
+        }
 
         var mapDirs = Directory.GetDirectories(root);
-        System.Array.Sort(mapDirs);
+        System.Array.Sort(mapDirs, NaturalStringComparer.Instance);
 
         foreach (var dir in mapDirs)
         {
@@ -54,12 +57,18 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 
         var texturePath = FindImageFile(dirPath);
         if (texturePath == null)
+        {
+            Debug.LogError($"[{nameof(MapDataLoader)}] Map '{mapName}' skipped: no minimap.png or minimap.jpg in '{dirPath}'.");
             return null;
+        }
 
         var bytes = File.ReadAllBytes(texturePath);
         var tex = new Texture2D(2, 2);
         if (!tex.LoadImage(bytes))
+        {
+            Debug.LogError($"[{nameof(MapDataLoader)}] Map '{mapName}' skipped: not a readable image: '{texturePath}'.");
             return null;
+        }
 
         tex.name = mapName;
 
@@ -77,12 +86,18 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
     {
         var path = Path.Combine(ExternalFolder.Shared, "Images", "NotFound.png");
         if (!File.Exists(path))
+        {
+            Debug.LogError($"[{nameof(MapDataLoader)}] Fallback image not found: '{path}'.");
             return null;
+        }
 
         var bytes = File.ReadAllBytes(path);
         var tex = new Texture2D(2, 2);
         if (!tex.LoadImage(bytes))
+        {
+            Debug.LogError($"[{nameof(MapDataLoader)}] Not a readable image: '{path}'.");
             return null;
+        }
 
         tex.name = "NotFound";
 

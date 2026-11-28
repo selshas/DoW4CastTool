@@ -1,7 +1,7 @@
 import { api } from "./api.js";
 import {
     EMPTY_SLOT, MAX_TEAM_COUNT, MAX_TEAM_SIZE, MATCH_CONFIGS, PLAYER_COLORS,
-    getMatchConfig, getPlayerColors, assignDefaultColors, pickColor, NO_START_POSITION, getStartPositionCount, assignDefaultStartPositions, resetStartPositions, pickStartPosition, isMapCompatible, pickRandomHeroName, createDefaultMatch, applyMatchMode,
+    getMatchConfig, setPlayerColors, getPlayerColors, assignDefaultColors, pickColor, NO_START_POSITION, getStartPositionCount, assignDefaultStartPositions, resetStartPositions, pickStartPosition, isMapCompatible, pickRandomHeroName, createDefaultMatch, applyMatchMode,
     addTeam, removeTeam, setTeamSize, addPlayer, swapSlots, trimEmptySlots, getPlayerNames, validate,
 } from "./match.js";
 
@@ -860,12 +860,21 @@ function placeUnder(element, anchor) {
 // ---------------------------------------------------------------- Startup
 
 /**
- * Loads the content, presets, known names and settings, then shows the first preset, and watches the overlay's connection.
- * Players saved without a colour or a start position get the default ones.
+ * Loads the content, the player palette, presets, known names and settings, then shows the first preset, and watches the overlay's
+ * connection. Players saved without a colour or a start position get the default ones.
  * A default preset is created if none has been saved yet.
  */
 async function initialize() {
-    [state.content, state.presets, state.knownNames, state.settings] = await Promise.all([api.getContent(), api.getPresets(), api.getKnownNames(), api.getSettings()]);
+    const [content, playerPalette, presets, knownNames, settings] = await Promise.all([
+        api.getContent(),
+        api.getPlayerPalette(),
+        api.getPresets(),
+        api.getKnownNames(),
+        api.getSettings(),
+    ]);
+    [state.content, state.presets, state.knownNames, state.settings] = [content, presets, knownNames, settings];
+    setPlayerColors(playerPalette.colors);
+
     for (const preset of state.presets) { // Presets saved before player colours and start positions.
         assignDefaultColors(preset);
         assignDefaultStartPositions(preset, state.content);

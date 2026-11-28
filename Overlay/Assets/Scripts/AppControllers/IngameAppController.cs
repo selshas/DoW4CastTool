@@ -67,25 +67,6 @@ public class IngameAppController : AppController
                 closingMatchOverlay.SetActive(false);
             }
         );
-        AddInputCmd(
-            DeviceType.Keyboard, (uint)KeyCode.VcBackspace,
-            InputState.Hold,
-            (self) =>
-            {
-                timer_quit += Time.deltaTime;
-
-                var fill = Mathf.Clamp01(timer_quit / timeToHoldToQuit);
-
-                closingMatchOverlay.SetActive(true);
-                closingMatchGauge.anchorMax = new Vector2(fill, 1f);
-
-                if (timer_quit >= timeToHoldToQuit)
-                {
-                    GlobalInputSystem.Instance.ForceIdle(DeviceType.Keyboard, (uint)KeyCode.VcBackspace);
-                    SceneManager.LoadScene(SceneName.Standby);
-                }
-            }
-        );
         #endregion Exit Command
 
         return;

@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 public class AppInitializer : MonoBehaviour
 {
     /// <summary>
-    /// Waits for subsystems to load, then transitions to the standby scene.
+    /// Waits for subsystems to load, then transitions to the ingame overlay, which starts in its own standby state.
     /// </summary>
     IEnumerator Start()
     {
@@ -15,6 +15,6 @@ public class AppInitializer : MonoBehaviour
         )
             yield return null;
 
-        SceneManager.LoadScene(SceneName.Standby);
+        SceneManager.LoadScene(SceneName.IngameOverlay);
     }
 }

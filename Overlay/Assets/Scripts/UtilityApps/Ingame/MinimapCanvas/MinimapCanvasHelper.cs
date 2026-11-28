@@ -1,4 +1,3 @@
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,18 +10,16 @@ public class MinimapCanvasHelper : Helper
 
     private void Awake()
     {
-        var colors = MinimapCanvas.PenColors;
-        var colorNames = colors.Keys.ToArray();
+        var colors = MinimapCanvas.GetPenColors();
 
         var parentTransform = PenColorTemplete.transform.parent;
-        for (var i = 0; i < colorNames.Length; i++)
+        for (var i = 0; i < colors.Count; i++)
         {
-            var colorName = colorNames[i];
-            var color = colors[colorName];
+            var color = colors[i];
 
             var intance = Instantiate(PenColorTemplete, parentTransform);
-            intance.name = $"{colorName}({i + 1})";
-            intance.GetComponent<RawImage>().color = color;
+            intance.name = $"{color.Label}({i + 1})";
+            intance.GetComponent<RawImage>().color = color.Color;
             intance.GetComponentInChildren<TextMeshProUGUI>().text = $"{i + 1}";
         }
 
