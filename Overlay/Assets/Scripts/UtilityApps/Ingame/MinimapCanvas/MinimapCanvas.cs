@@ -40,4 +40,4 @@ public class MinimapCanvas : DrawableCanvas
         return;
     }
 
-}
+} // end of class

@@ -17,4 +17,5 @@ public class AppInitializer : MonoBehaviour
 
         SceneManager.LoadScene(SceneName.IngameOverlay);
     }
-}
+
+} // end of class

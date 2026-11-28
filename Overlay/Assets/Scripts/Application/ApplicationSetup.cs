@@ -61,6 +61,8 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
 #endif
 
         IsLoaded = true;
+
+        return;
     }
 
     private static void SetClickThrough(bool clickThrough)
@@ -73,6 +75,7 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
             style &= ~WS_EX_TRANSPARENT;
         Win32API.SetWindowLongA(hWnd, GWL_EXSTYLE, style);
 #endif
+        return;
     }
 
     public void Wakeup()
@@ -82,6 +85,8 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
         Win32API.AllowSetForegroundWindow(proc.Id);
         Win32API.SetForegroundWindow(proc.MainWindowHandle);
         Win32API.SetFocus(proc.MainWindowHandle);
+
+        return;
     }
 
     /// <summary>
@@ -113,5 +118,8 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
             SetClickThrough(false);
         else
             SetClickThrough(true);
+
+        return;
     }
-}
+
+} // end of class

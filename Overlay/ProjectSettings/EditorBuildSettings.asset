@@ -9,9 +9,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Initializing.unity
     guid: 006a77a3458085d4294aa2a2f9d7597d
   - enabled: 1
-    path: Assets/Scenes/Standby.unity
-    guid: df9c0872b2f15a04ca934e6fa4ed37e5
-  - enabled: 1
     path: Assets/Scenes/IngameOverlay.unity
     guid: d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1
   m_configObjects:
