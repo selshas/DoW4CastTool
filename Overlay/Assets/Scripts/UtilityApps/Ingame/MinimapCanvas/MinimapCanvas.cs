@@ -14,22 +14,34 @@ public class MinimapCanvas : DrawableCanvas
     // The map shown, from the content (see LoadMapData); null without a map.
     public MapData MapData { get; private set; }
 
+    // The containers of the points on the drawable area (the scene's Points/...): the points turn with the minimap, and the
+    // containers' order in the hierarchy is their drawing order.
+    public RectTransform StartPointsRoot;
+    public RectTransform RequisitionsRoot;
+    public RectTransform PowersRoot;
+    public RectTransform VictoryPointsRoot;
+
+    // Which point types are shown (start points and strategic points): each type's container above is shown or hidden by it.
+    public MinimapCanvasFilter Filter;
+
     // The point prefabs, in Resources. A prefab's size is in the minimap's pixels (see PlacePoint).
     private const string StartPointPrefabPath = "Prefabs/IngameOverlay/MinimapCanvas/StartPoint";
-    private static readonly Dictionary<string, string> strategicPointPrefabPaths = new Dictionary<string, string>
-    {
-        { "requisition", "Prefabs/IngameOverlay/MinimapCanvas/StrategyPoint_Requisition" },
-        { "power", "Prefabs/IngameOverlay/MinimapCanvas/StrategyPoint_Power" },
-        { "victoryPoint", "Prefabs/IngameOverlay/MinimapCanvas/StrategyPoint_VictoryPoint" },
-    };
+    private const string RequisitionPrefabPath = "Prefabs/IngameOverlay/MinimapCanvas/StrategyPoint_Requisition";
+    private const string PowerPrefabPath = "Prefabs/IngameOverlay/MinimapCanvas/StrategyPoint_Power";
+    private const string VictoryPointPrefabPath = "Prefabs/IngameOverlay/MinimapCanvas/StrategyPoint_VictoryPoint";
 
     private static readonly Color FreeStartPointColor = new Color32(0x33, 0x33, 0x33, 0xFF); // No player there: dark grey.
 
-    // The points' container on the drawable area, and a pool per prefab: a new map reuses the points instead of instantiating them.
-    private RectTransform pointsRoot;
+    // A kind of point: the pool of its prefab (a new map reuses the points instead of instantiating them), and its container.
+    private struct PointLayer
+    {
+        public GameObjectPool Pool;
+        public RectTransform Root;
+    }
+
+    private PointLayer startPointLayer;
+    private Dictionary<string, PointLayer> strategicPointLayers; // By the strategic point's type in mapData.json.
     private List<RectTransform> placedPoints = new List<RectTransform>(); // Kept heading up as the minimap turns (see KeepPointsUpright).
-    private GameObjectPool startPointPool;
-    private Dictionary<string, GameObjectPool> strategicPointPools;
 
     public float RotationDuration = 0.4f; // Seconds an animated rotation takes (see AnimateRotation).
 
@@ -49,14 +61,24 @@ public class MinimapCanvas : DrawableCanvas
     {
         base.Awake();
 
-        CreatePointsRoot();
-        startPointPool = CreatePointPool(StartPointPrefabPath);
-        strategicPointPools = new Dictionary<string, GameObjectPool>();
-        foreach (var prefabPath in strategicPointPrefabPaths)
-            strategicPointPools.Add(prefabPath.Key, CreatePointPool(prefabPath.Value));
+        startPointLayer = CreatePointLayer(StartPointPrefabPath, StartPointsRoot);
+        strategicPointLayers = new Dictionary<string, PointLayer>
+        {
+            { StrategicPoint.Requisition, CreatePointLayer(RequisitionPrefabPath, RequisitionsRoot) },
+            { StrategicPoint.Power, CreatePointLayer(PowerPrefabPath, PowersRoot) },
+            { StrategicPoint.VictoryPoint, CreatePointLayer(VictoryPointPrefabPath, VictoryPointsRoot) },
+        };
+
+        if (Filter == null)
+            throw new MissingReferenceException($"[{nameof(MinimapCanvas)}] No filter assigned.");
+
+        Filter.FilterChanged += ShowPoints;
+        ShowPoints(MinimapCanvasFilter.StartPoints, Filter.IsShown(MinimapCanvasFilter.StartPoints));
+        foreach (var pointType in strategicPointLayers.Keys)
+            ShowPoints(pointType, Filter.IsShown(pointType));
 
         MatchDataManager.MatchDataChanged += LoadMatchMapData;
-        LoadMatchMapData();
+        LoadMatchMapData(MatchDataManager.Instance.MatchData);
 
         return;
     }
@@ -67,6 +89,8 @@ public class MinimapCanvas : DrawableCanvas
     protected override void OnDestroy()
     {
         MatchDataManager.MatchDataChanged -= LoadMatchMapData;
+        if (Filter != null)
+            Filter.FilterChanged -= ShowPoints;
 
         base.OnDestroy();
 
@@ -85,8 +109,9 @@ public class MinimapCanvas : DrawableCanvas
     }
 
     /// <summary>
-    /// Loads the map data of the map name from the content: shows its minimap, and places its points over it (see PlacePoints).
-    /// No map name (e.g. no match: the no data state): the placeholder minimap, no points. A map not in the content: the same, reported.
+    /// Loads the map data of the map name from the content: shows its minimap turned by the map's rotation, and places its points over
+    /// it (see PlacePoints). No map name (e.g. no match: the no data state): the placeholder minimap, unrotated, no points.
+    /// A map not in the content: the same, reported.
     /// </summary>
     public void LoadMapData(string mapName)
     {
@@ -95,6 +120,7 @@ public class MinimapCanvas : DrawableCanvas
         if (string.IsNullOrEmpty(mapName))
         {
             RawImg_MinimapCanvas_Background.texture = MapDataLoader.NotFoundTexture;
+            SetRotation(0.0f);
             return;
         }
 
@@ -102,6 +128,7 @@ public class MinimapCanvas : DrawableCanvas
         {
             Debug.LogError($"[{nameof(MinimapCanvas)}] Map '{mapName}' is not in the content. Showing the placeholder minimap.");
             RawImg_MinimapCanvas_Background.texture = MapDataLoader.NotFoundTexture;
+            SetRotation(0.0f);
 
             return;
         }
@@ -109,32 +136,35 @@ public class MinimapCanvas : DrawableCanvas
         MapData = mapData;
         RawImg_MinimapCanvas_Background.texture = mapData.MinimapTexture;
         PlacePoints(mapData);
+        SetRotation(mapData.Rotation);
+        Debug.Log($"[{nameof(MinimapCanvas)}] Map loaded: '{mapName}' ({mapData.StartPoints.Count} start points, {mapData.StrategicPoints.Count} strategic points, rotation {mapData.Rotation}).");
 
         return;
     }
 
     /// <summary>
-    /// Places the map's points over the minimap: the strategic points by their type, then the start points above them, lettered
-    /// A, B, C... and filled by the colour of the match's player on each (see GetStartPointColor). An unknown type is reported, skipped.
+    /// Places the map's points over the minimap, each into its kind's container: the strategic points by their type, and the start
+    /// points lettered A, B, C... and filled by the colour of the match's player on each (see GetStartPointColor).
+    /// An unknown type is reported, skipped.
     /// </summary>
     private void PlacePoints(MapData mapData)
     {
-        var pixelScale = pointsRoot.rect.width / mapData.MinimapTexture.width; // The minimap's pixels, on the drawable area.
+        var pixelScale = rectTransform_targetCanvas.rect.width / mapData.MinimapTexture.width; // The minimap's pixels, on the drawable area.
 
         foreach (var strategicPoint in mapData.StrategicPoints)
         {
-            if (!strategicPointPools.TryGetValue(strategicPoint.Type, out var pool))
+            if (!strategicPointLayers.TryGetValue(strategicPoint.Type, out var layer))
             {
                 Debug.LogError($"[{nameof(MinimapCanvas)}] Map '{mapData.Name}' has a strategic point of an unknown type '{strategicPoint.Type}'.");
                 continue;
             }
 
-            PlacePoint(pool, strategicPoint.Position, pixelScale);
+            PlacePoint(layer, strategicPoint.Position, pixelScale);
         }
 
         for (var index = 0; index < mapData.StartPoints.Count; index++)
         {
-            var startPoint = PlacePoint(startPointPool, mapData.StartPoints[index], pixelScale);
+            var startPoint = PlacePoint(startPointLayer, mapData.StartPoints[index], pixelScale);
             startPoint.GetComponent<MinimapCanvasStartPoint>().SetData(GetStartPointColor(index), index);
         }
 
@@ -142,12 +172,12 @@ public class MinimapCanvas : DrawableCanvas
     }
 
     /// <summary>
-    /// Takes a point from the pool onto the minimap, centred at its normalized position, at its prefab's size in the minimap's pixels,
-    /// heading up whatever the minimap's rotation. Taken in order, so a later point is drawn above an earlier one.
+    /// Takes a point from its layer's pool into its layer's container, centred at its normalized position, at its prefab's size in the
+    /// minimap's pixels, heading up whatever the minimap's rotation.
     /// </summary>
-    private GameObject PlacePoint(GameObjectPool pool, Vector2 position, float pixelScale)
+    private GameObject PlacePoint(PointLayer layer, Vector2 position, float pixelScale)
     {
-        var point = pool.Get(pointsRoot);
+        var point = layer.Pool.Get(layer.Root);
         var rectTransform = (RectTransform)point.transform;
         rectTransform.anchorMin = new Vector2(position.x, 1.0f - position.y); // The position's y goes down the minimap; anchors go up.
         rectTransform.anchorMax = rectTransform.anchorMin;
@@ -193,55 +223,60 @@ public class MinimapCanvas : DrawableCanvas
     private void ReleasePoints()
     {
         placedPoints.Clear();
-        startPointPool.ReleaseAll();
-        foreach (var pool in strategicPointPools.Values)
-            pool.ReleaseAll();
+        startPointLayer.Pool.ReleaseAll();
+        foreach (var layer in strategicPointLayers.Values)
+            layer.Pool.ReleaseAll();
 
         return;
     }
 
     /// <summary>
-    /// Creates the points' container on the drawable area, covering it: the points turn with the minimap. As its first child,
-    /// it is below the strokes (ChunkedCanvas adds its chunks after it).
+    /// Shows or hides the points of the type (their container), as the filter says: the start points (MinimapCanvasFilter.StartPoints),
+    /// or a strategic point type. A map loaded meanwhile still places its points there, shown once the type is.
     /// </summary>
-    private void CreatePointsRoot()
+    private void ShowPoints(string pointType, bool shown)
     {
-        var root = new GameObject("MapPoints", typeof(RectTransform));
-        root.layer = rectTransform_targetCanvas.gameObject.layer;
-
-        pointsRoot = (RectTransform)root.transform;
-        pointsRoot.SetParent(rectTransform_targetCanvas, false);
-        pointsRoot.SetAsFirstSibling();
-        pointsRoot.anchorMin = Vector2.zero;
-        pointsRoot.anchorMax = Vector2.one;
-        pointsRoot.offsetMin = Vector2.zero;
-        pointsRoot.offsetMax = Vector2.zero;
+        var root = (pointType == MinimapCanvasFilter.StartPoints)
+            ? startPointLayer.Root
+            : strategicPointLayers[pointType].Root;
+        root.gameObject.SetActive(shown);
 
         return;
     }
 
     /// <summary>
-    /// Creates a pool of the prefab at the Resources path. A missing prefab throws: the overlay's resources are broken.
+    /// Creates a kind of point: a pool of the prefab at the Resources path, placing into the container. A missing prefab or an
+    /// unassigned container throws: the overlay's resources or the scene are broken.
     /// </summary>
-    private static GameObjectPool CreatePointPool(string prefabPath)
+    private static PointLayer CreatePointLayer(string prefabPath, RectTransform root)
     {
         var prefab = Resources.Load<GameObject>(prefabPath);
         if (prefab == null)
             throw new MissingReferenceException($"[{nameof(MinimapCanvas)}] Point prefab not found: 'Resources/{prefabPath}'.");
 
-        return GameObjectPool.Create(prefab.name, () => Instantiate(prefab));
+        if (root == null)
+            throw new MissingReferenceException($"[{nameof(MinimapCanvas)}] No container assigned for the '{prefab.name}' points.");
+
+        return new PointLayer
+        {
+            Pool = GameObjectPool.Create(prefab.name, () => Instantiate(prefab)),
+            Root = root,
+        };
     }
 
     /// <summary>
-    /// Loads the map of the current match (see LoadMapData), or none without a match.
+    /// Loads the match's map (see LoadMapData), or none without a match, and shows the filter's toggles of the match's game mode.
     /// </summary>
-    private void LoadMatchMapData()
+    private void LoadMatchMapData(MatchData matchData)
     {
-        var matchDataManager = MatchDataManager.Instance;
-        var mapName = (matchDataManager.HasMatch)
-            ? matchDataManager.MatchData.MapName
+        var mapName = (matchData != null)
+            ? matchData.MapName
+            : null;
+        var gameMode = (matchData != null)
+            ? matchData.GameMode
             : null;
         LoadMapData(mapName);
+        Filter.SetGameMode(gameMode);
 
         return;
     }
