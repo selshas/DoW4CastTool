@@ -4,30 +4,27 @@ using UnityEngine;
 
 public partial class NetworkManager
 {
-    // Editor only: off, the overlay acts as frozen (no heartbeat, no reconnecting), to test the web app's heartbeat timeouts.
-    private volatile bool keepConnection = true; // Set on the main thread, read by the background connection loop.
-
     [CustomEditor(typeof(NetworkManager))]
     public class Inspector : Editor
     {
         /// <summary>
-        /// Draws the default inspector and, while playing, the connection and the Keep Connection toggle.
+        /// Draws the default inspector and, while playing, the overlay endpoint's connection and its Keep Connection toggle.
         /// </summary>
         public override void OnInspectorGUI()
         {
             DrawDefaultInspector();
 
-            if (!Application.isPlaying)
+            var overlay = ((NetworkManager)target).Overlay;
+            if ((!Application.isPlaying) || (overlay == null))
             {
                 EditorGUILayout.HelpBox("Keep Connection can be turned off in play mode.", MessageType.Info);
                 return;
             }
 
-            var manager = (NetworkManager)target;
-            EditorGUILayout.LabelField("Connection", (manager.IsConnected) ? "Connected" : "Not connected");
-            manager.keepConnection = EditorGUILayout.Toggle("Keep Connection", manager.keepConnection);
+            EditorGUILayout.LabelField("Connection", (overlay.IsConnected) ? "Connected" : "Not connected");
+            overlay.KeepConnection = EditorGUILayout.Toggle("Keep Connection", overlay.KeepConnection);
 
-            if (!manager.keepConnection)
+            if (!overlay.KeepConnection)
                 EditorGUILayout.HelpBox("No heartbeat is sent, and no reconnecting: the overlay acts as frozen. The web app drops the connection after 15 s of silence (2.5 + 5 + 7.5 s timeouts). Turn it on to send heartbeats again, and reconnect if dropped.", MessageType.Warning);
 
             return;

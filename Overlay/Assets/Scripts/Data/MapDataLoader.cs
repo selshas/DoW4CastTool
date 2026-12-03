@@ -17,10 +17,11 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
 {
     private const string MapDataFileName = "mapData.json";
 
-    // mapData.json's layout for JsonUtility: only the points (the web app reads the rest). The field names are the file's.
+    // mapData.json's layout for JsonUtility: the rotation and the points (the web app reads the rest). The field names are the file's.
     [Serializable]
     private class MapDataFile
     {
+        public float rotation;
         public List<PointEntry> startPoints;
         public List<PointEntry> strategicPoints;
     }
@@ -96,21 +97,21 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
             Name = mapName,
             MinimapTexture = tex,
         };
-        LoadPoints(dirPath, mapData);
+        LoadMapDataFile(dirPath, mapData);
 
         return mapData;
     }
 
     /// <summary>
-    /// Reads the map's start and strategic points from its mapData.json. A missing or unreadable file is reported,
-    /// and the map is kept without points.
+    /// Reads the map's rotation and its start and strategic points from its mapData.json. A missing or unreadable file is reported,
+    /// and the map is kept unrotated, without points.
     /// </summary>
-    private static void LoadPoints(string dirPath, MapData mapData)
+    private static void LoadMapDataFile(string dirPath, MapData mapData)
     {
         var path = Path.Combine(dirPath, MapDataFileName);
         if (!File.Exists(path))
         {
-            Debug.LogError($"[{nameof(MapDataLoader)}] Map '{mapData.Name}' has no points: '{path}' not found.");
+            Debug.LogError($"[{nameof(MapDataLoader)}] Map '{mapData.Name}' has no rotation and no points: '{path}' not found.");
             return;
         }
 
@@ -121,9 +122,11 @@ public class MapDataLoader : GlobalSingletonBehaviour<MapDataLoader>
         }
         catch (ArgumentException exception)
         {
-            Debug.LogError($"[{nameof(MapDataLoader)}] Map '{mapData.Name}' has no points: '{path}' is not readable JSON ({exception.Message}).");
+            Debug.LogError($"[{nameof(MapDataLoader)}] Map '{mapData.Name}' has no rotation and no points: '{path}' is not readable JSON ({exception.Message}).");
             return;
         }
+
+        mapData.Rotation = file.rotation;
 
         foreach (var point in file.startPoints ?? new List<PointEntry>())
             mapData.StartPoints.Add(new Vector2(point.u, point.v));

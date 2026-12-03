@@ -11,10 +11,10 @@ namespace DoW4CastTool.WebServer;
 public readonly record struct OverlayStatus(bool Connected, int MissedHeartbeats);
 
 /// <summary>
-/// A message to the overlay, sent as one WebSocket text message of JSON (camelCase): { "type": "match", "match": { ... } }.
-/// Its type tells the overlay what it carries.
+/// A message to the overlay, sent as one WebSocket text message of JSON (camelCase): { "type": "match", "data": { ... } }.
+/// Its type tells the overlay what its data is (the overlay's NetworkEndPoint hands the data to the type's subscribers).
 /// </summary>
-public sealed record OverlayMessage(string Type, MatchData Match);
+public sealed record OverlayMessage(string Type, MatchData Data);
 
 /// <summary>
 /// The overlay's link to the web app: the overlay connects to /ws/overlay and stays connected while it runs, sending heartbeats

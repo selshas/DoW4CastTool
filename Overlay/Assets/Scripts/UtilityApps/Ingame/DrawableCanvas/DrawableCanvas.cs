@@ -26,6 +26,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
     public ChunkedCanvas Canvas => chunkedCanvas;
     protected ChunkedCanvas chunkedCanvas;
+    public RectTransform ChunksRoot; // The canvas's chunks' container: the drawable area's Chunks, made to cover it (see Start).
 
     public Material Mat_DrawSpot;
     public Material Mat_EraseSpot;
@@ -69,9 +70,19 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         Mat_DrawSpot.SetVector("_Color", CurrentPenColor);
 
+        // The chunks are anchored as fractions of their container, and the pen and eraser map onto the drawable area (see
+        // ToCanvasPosition): the container must cover the drawable area exactly.
+        if (ChunksRoot == null)
+            throw new MissingReferenceException($"[{nameof(DrawableCanvas)}] No chunks container assigned on '{name}'.");
+
+        ChunksRoot.anchorMin = Vector2.zero;
+        ChunksRoot.anchorMax = Vector2.one;
+        ChunksRoot.offsetMin = Vector2.zero;
+        ChunksRoot.offsetMax = Vector2.zero;
+
         // The drawable area's own size in screen pixels (its rect times its scale), whatever its size in the scene and its rotation.
         var areaSize = Vector2.Scale(rectTransform_targetCanvas.rect.size, rectTransform_targetCanvas.lossyScale);
-        chunkedCanvas = new ChunkedCanvas(Mathf.RoundToInt(areaSize.x), Mathf.RoundToInt(areaSize.y), rectTransform_targetCanvas);
+        chunkedCanvas = new ChunkedCanvas(Mathf.RoundToInt(areaSize.x), Mathf.RoundToInt(areaSize.y), ChunksRoot);
         //RawImg_TargetCanvas.enabled = false;
 
         return;
@@ -102,15 +113,18 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         return unrotatedPos + pivot_canvas;
     }
 
+    /// <summary>
+    /// Reads this frame's cursor before the input commands run (base.Update), so a stroke reaches the cursor in the same frame.
+    /// </summary>
     protected override void Update()
     {
-        base.Update();
-
         cursorPos_prev = cursorPos_curr;
         cursorPos_curr = ApplicationSetup.GetCursorViewportPosition();
         transform_emulatedCursor.position = cursorPos_curr;
 
         transform_emulatedCursor.gameObject.SetActive(IsCursorInsideCanvas());
+
+        base.Update();
 
         return;
     }

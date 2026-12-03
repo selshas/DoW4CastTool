@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
@@ -91,14 +92,19 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
 
     /// <summary>
     /// Converts the OS cursor position to Unity viewport coordinates.
+    /// In the editor, the process's window is the Editor's, not the Game view's: Unity's own mouse position is in the Game view's pixels.
     /// </summary>
     public static Vector2 GetCursorViewportPosition()
     {
+#if UNITY_EDITOR
+        return Mouse.current.position.ReadValue();
+#else
         Win32API.GetCursorPos(out Win32API.POINT cursorPoint);
         if (hWnd != IntPtr.Zero)
             Win32API.ScreenToClient(hWnd, ref cursorPoint);
 
         return new Vector2(cursorPoint.x, Screen.height - cursorPoint.y);
+#endif
     }
 
     private void Update()

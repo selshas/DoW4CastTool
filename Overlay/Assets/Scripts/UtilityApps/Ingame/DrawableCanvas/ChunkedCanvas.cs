@@ -32,6 +32,8 @@ public class ChunkedCanvas
 
         CreateChunkImages(parent);
         Clear();
+
+        return;
     }
 
     private RawImage[,] CreateChunkImagesOnParent(RectTransform parent, bool raycastTarget)
@@ -75,11 +77,15 @@ public class ChunkedCanvas
     private void CreateChunkImages(RectTransform parent)
     {
         chunkImages = CreateChunkImagesOnParent(parent, false);
+
+        return;
     }
 
     public void CreateMirror(RectTransform parent)
     {
         CreateChunkImagesOnParent(parent, false);
+
+        return;
     }
 
     public void BlitSpot(Vector2 canvasPos, float radius, Material mat)
@@ -98,6 +104,8 @@ public class ChunkedCanvas
                 Graphics.Blit(null, chunks[c, r], mat);
             }
         }
+
+        return;
     }
 
     public void Clear()
@@ -112,6 +120,8 @@ public class ChunkedCanvas
         }
 
         RenderTexture.active = null;
+
+        return;
     }
 
     public void Release()
@@ -127,5 +137,8 @@ public class ChunkedCanvas
                     Object.Destroy(chunkImages[c, r].gameObject);
             }
         }
+
+        return;
     }
-}
+
+} // end of class

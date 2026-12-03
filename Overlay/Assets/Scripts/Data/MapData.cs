@@ -9,6 +9,7 @@ public class MapData
 {
     public string Name;
     public Texture2D MinimapTexture;
+    public float Rotation; // Degrees, as mapData.json stores it (MinimapCanvas turns the minimap by it, clockwise).
 
     public List<Vector2> StartPoints = new List<Vector2>(); // In their order: A, B, C...
     public List<StrategicPoint> StrategicPoints = new List<StrategicPoint>();
@@ -19,6 +20,11 @@ public class MapData
 /// </summary>
 public struct StrategicPoint
 {
+    // The types, as mapData.json names them.
+    public const string Requisition = "requisition";
+    public const string Power = "power";
+    public const string VictoryPoint = "victoryPoint";
+
     public string Type;
     public Vector2 Position;
 }
