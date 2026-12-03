@@ -4,25 +4,42 @@ using UnityEngine.UI;
 
 public class MinimapCanvasHelper : Helper
 {
-    public MinimapCanvas MinimapCanvas;
+    public MinimapCanvas minimapCanvas;
 
-    public GameObject PenColorTemplete;
+    public GameObject penColorTemplete;
+    private UIItemList<PaletteColor> penColorItems;
 
-    private void Awake()
+    protected override void Awake()
     {
-        var colors = MinimapCanvas.GetPenColors();
+        base.Awake();
 
-        var parentTransform = PenColorTemplete.transform.parent;
-        for (var i = 0; i < colors.Count; i++)
+        penColorItems = new UIItemList<PaletteColor>(penColorTemplete.transform.parent, minimapCanvas.GetPenColors(), (child, color, i) =>
         {
-            var color = colors[i];
+            child.name = $"{color.Label}({i + 1})";
+            child.GetComponent<RawImage>().color = color.Color;
+            child.GetComponentInChildren<TextMeshProUGUI>().text = $"{i + 1}";
+        });
 
-            var intance = Instantiate(PenColorTemplete, parentTransform);
-            intance.name = $"{color.Label}({i + 1})";
-            intance.GetComponent<RawImage>().color = color.Color;
-            intance.GetComponentInChildren<TextMeshProUGUI>().text = $"{i + 1}";
-        }
+        MatchDataManager.MatchDataChanged += ShowPenColors;
 
-        DestroyImmediate(PenColorTemplete);
+        return;
     }
-}
+
+    private void OnDestroy()
+    {
+        MatchDataManager.MatchDataChanged -= ShowPenColors;
+
+        return;
+    }
+
+    /// <summary>
+    /// Shows the pen colour keys of the new match's palette (see DrawableCanvas.GetPenColors).
+    /// </summary>
+    private void ShowPenColors(MatchData matchData)
+    {
+        penColorItems.UpdateItems(minimapCanvas.GetPenColors());
+
+        return;
+    }
+
+} // end of class

@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 41803639663774496, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_Name
-      value: IngamePlayerPlate_reversed
+      value: MatchPanel_TeamBoard_PlayerEntry_Reversed
       objectReference: {fileID: 0}
     - target: {fileID: 606229694779121562, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_AnchorMax.y
@@ -36,6 +36,18 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2172271272691663978, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
+      propertyPath: m_fontSize
+      value: 19.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 2172271272691663978, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
+      propertyPath: m_margin.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2172271272691663978, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
+      propertyPath: m_margin.z
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 2630703928211259128, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -70,7 +82,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4229507254846916741, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 24
+      value: 26
       objectReference: {fileID: 0}
     - target: {fileID: 4229507254846916741, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_SizeDelta.y
@@ -83,6 +95,14 @@ PrefabInstance:
     - target: {fileID: 4229507254846916741, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5243532512073983098, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
+      propertyPath: m_Padding.m_Left
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 5243532512073983098, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
+      propertyPath: m_Padding.m_Right
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 5243532512073983098, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_ReverseArrangement
@@ -98,7 +118,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6131594892429516140, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 24
+      value: 26
       objectReference: {fileID: 0}
     - target: {fileID: 6131594892429516140, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_SizeDelta.y
@@ -180,6 +200,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9168031832631385467, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -1212835502, guid: 106afb58574552d4aa4078be22d5164c, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

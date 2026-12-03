@@ -38,7 +38,7 @@ public class IngameTeamBoard : MonoBehaviour
         this.teamData = teamData;
 
         var matchData = MatchDataManager.Instance.MatchData;
-        var playerDatas = teamData.PlayerIndices.Select(x => matchData.Players[x]).ToArray();
+        var playerDatas = teamData.PlayerIndices.Where(x => x != -1).Select(x => matchData.Players[x]).ToArray();
         playerUIItems = new UIItemList<MatchPlayer>(playersRoot, playerDatas, (child, data, i) => 
         {
             var playerPlate = child.GetComponent<IngameTeamBoard_Player>();

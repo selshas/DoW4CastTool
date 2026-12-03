@@ -162,7 +162,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1179647553977134659, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 28
+      value: 26
       objectReference: {fileID: 0}
     - target: {fileID: 1179647553977134659, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_SizeDelta.y
@@ -266,7 +266,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3458305227153718314, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_Spacing
-      value: 4
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3458305227153718314, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_Padding.m_Top
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3458305227153718314, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_ChildAlignment
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3458305227153718314, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_Padding.m_Left
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3458305227153718314, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_Padding.m_Right
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3458305227153718314, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_Padding.m_Bottom
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3617311109988663264, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchorMax.y
@@ -346,6 +366,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4874771747912506484, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5091043179590518995, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5121165235677187218, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
@@ -482,11 +506,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7402494100210407343, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 32
+      value: 42
       objectReference: {fileID: 0}
     - target: {fileID: 7402494100210407343, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 32
+      value: 42
       objectReference: {fileID: 0}
     - target: {fileID: 7402494100210407343, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -530,11 +554,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8299134521694355910, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 248
+      value: 258
       objectReference: {fileID: 0}
     - target: {fileID: 8299134521694355910, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -12
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8857578909517981243, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchorMax.y
@@ -594,7 +618,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9221969413668731818, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 28
+      value: 26
       objectReference: {fileID: 0}
     - target: {fileID: 9221969413668731818, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_SizeDelta.y
@@ -608,7 +632,8 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5091043179590518995, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
     m_RemovedGameObjects:
     - {fileID: 1595930349543180856, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
     - {fileID: 6844018352717059043, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
