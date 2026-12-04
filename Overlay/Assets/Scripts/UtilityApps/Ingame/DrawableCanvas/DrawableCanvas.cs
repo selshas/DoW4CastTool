@@ -63,7 +63,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
 
-        MatchDataManager.MatchDataChanged += ClearForNewMatch;
+        MatchDataManager.MatchDataChanged += LoadMatch;
 
         return;
     }
@@ -137,7 +137,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
     protected override void OnDestroy()
     {
-        MatchDataManager.MatchDataChanged -= ClearForNewMatch;
+        MatchDataManager.MatchDataChanged -= LoadMatch;
         chunkedCanvas?.Release();
 
         base.OnDestroy();
@@ -188,11 +188,12 @@ public abstract partial class DrawableCanvas : UtilityAppBase
     }
 
     /// <summary>
-    /// Clears the drawings of the previous match when a new match is loaded.
+    /// Starts the new match: clears the previous match's drawings, and takes the first colour of the new palette (see GetPenColors).
     /// </summary>
-    private void ClearForNewMatch(MatchData matchData)
+    private void LoadMatch(MatchData matchData)
     {
         Clear();
+        SelectPenColor(0);
 
         return;
     }
@@ -206,11 +207,11 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
     /// <summary>
     /// Draws a pen spot at the screen position, on the drawable area as it is rotated (see ToCanvasPosition).
-    /// Nothing while the cursor is over another UI element.
+    /// Nothing without a match, or while the cursor is over another UI element.
     /// </summary>
     public void DrawSpot(Vector2 pos)
     {
-        if (IsCursorOverOtherUI())
+        if (!MatchDataManager.Instance.HasMatch || IsCursorOverOtherUI())
             return;
 
         var canvasPos = ToCanvasPosition(pos);
@@ -224,11 +225,11 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
     /// <summary>
     /// Erases a spot at the screen position, on the drawable area as it is rotated (see ToCanvasPosition).
-    /// Nothing while the cursor is over another UI element.
+    /// Nothing without a match, or while the cursor is over another UI element.
     /// </summary>
     public void EraseSpot(Vector2 pos)
     {
-        if (IsCursorOverOtherUI())
+        if (!MatchDataManager.Instance.HasMatch || IsCursorOverOtherUI())
             return;
 
         var canvasPos = ToCanvasPosition(pos);
