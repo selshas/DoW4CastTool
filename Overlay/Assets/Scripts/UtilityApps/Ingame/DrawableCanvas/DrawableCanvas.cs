@@ -76,8 +76,6 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         cursorPos_prev = cursorPos_curr = ApplicationSetup.GetCursorViewportPosition();
 
-        Mat_DrawSpot.SetVector("_Color", CurrentPenColor);
-
         // The chunks are anchored as fractions of their container, and the pen and eraser map onto the drawable area (see
         // ToCanvasPosition): the container must cover the drawable area exactly.
         if (ChunksRoot == null)
@@ -239,9 +237,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         var canvasPos = ToCanvasPosition(pos);
 
-        Mat_DrawSpot.SetVector("_Color", CurrentPenColor);
-
-        chunkedCanvas.BlitSpot(canvasPos, DRAW_RADIUS * rootCanvas.scaleFactor, Mat_DrawSpot);
+        chunkedCanvas.BlitSpot(canvasPos, DRAW_RADIUS * rootCanvas.scaleFactor, Mat_DrawSpot, CurrentPenColor);
 
         return;
     }
@@ -257,7 +253,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         var canvasPos = ToCanvasPosition(pos);
 
-        chunkedCanvas.BlitSpot(canvasPos, ERASE_RADIUS * rootCanvas.scaleFactor, Mat_EraseSpot);
+        chunkedCanvas.BlitSpot(canvasPos, ERASE_RADIUS * rootCanvas.scaleFactor, Mat_EraseSpot, Color.clear); // The eraser has no colour.
 
         return;
     }
@@ -311,7 +307,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         );
 
         AddInputCmd(
-            DeviceType.Mouse, (uint)MouseButton.Button3,
+            DeviceType.Keyboard, (uint)KeyCode.VcDelete,
             InputState.Pressed,
             (self) =>
             {

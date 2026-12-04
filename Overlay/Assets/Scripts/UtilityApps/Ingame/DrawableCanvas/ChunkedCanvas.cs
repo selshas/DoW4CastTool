@@ -11,6 +11,15 @@ public class ChunkedCanvas
     private RawImage[,] chunkImages;
     private readonly CommandBuffer clearCommands = new CommandBuffer { name = "ChunkedCanvas.Clear" }; // See Clear.
 
+    // A spot's values go in a property block, drawn with the shared material through a command buffer (see BlitSpot): the material
+    // assets are never written, so play sessions leave no changes in them.
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static readonly int CursorPosId = Shader.PropertyToID("_CursorPos");
+    private static readonly int RadiusId = Shader.PropertyToID("_Radius");
+    private static Mesh chunkQuad; // See GetChunkQuad.
+    private readonly CommandBuffer spotCommands = new CommandBuffer { name = "ChunkedCanvas.BlitSpot" };
+    private readonly MaterialPropertyBlock spotProperties = new MaterialPropertyBlock();
+
     public int Cols { get; private set; }
     public int Rows { get; private set; }
     public int CanvasWidth { get; private set; }
@@ -90,26 +99,68 @@ public class ChunkedCanvas
         return;
     }
 
-    public void BlitSpot(Vector2 canvasPos, float radius, Material mat)
+    /// <summary>
+    /// Draws a spot of the material (pen or eraser) at the canvas position, on every chunk it reaches. The spot's values (its colour,
+    /// position and radius) go in a property block, not on the material (see the fields above). Each chunk gets a quad covering it whole:
+    /// the spot shaders pick their pixels by their position in the chunk against _CursorPos, as with the former Graphics.Blit.
+    /// </summary>
+    public void BlitSpot(Vector2 canvasPos, float radius, Material mat, Color color)
     {
         int minCol = Mathf.Max(0, Mathf.FloorToInt((canvasPos.x - radius) / CHUNK_SIZE));
         int maxCol = Mathf.Min(Cols - 1, Mathf.FloorToInt((canvasPos.x + radius) / CHUNK_SIZE));
         int minRow = Mathf.Max(0, Mathf.FloorToInt((canvasPos.y - radius) / CHUNK_SIZE));
         int maxRow = Mathf.Min(Rows - 1, Mathf.FloorToInt((canvasPos.y + radius) / CHUNK_SIZE));
 
-        mat.SetFloat("_Radius", radius);
+        spotProperties.SetColor(ColorId, color);
+        spotProperties.SetFloat(RadiusId, radius);
 
         for (int c = minCol; c <= maxCol; c++)
         {
             for (int r = minRow; r <= maxRow; r++)
             {
                 Vector2 localPos = canvasPos - new Vector2(c * CHUNK_SIZE, r * CHUNK_SIZE);
-                mat.SetVector("_CursorPos", localPos);
-                Graphics.Blit(null, chunks[c, r], mat);
+                spotProperties.SetVector(CursorPosId, localPos);
+
+                // One chunk per execution: each draw takes the property block's values of its own chunk.
+                spotCommands.Clear();
+                spotCommands.SetRenderTarget(chunks[c, r]);
+                spotCommands.SetViewProjectionMatrices(Matrix4x4.identity, Matrix4x4.identity);
+                spotCommands.DrawMesh(GetChunkQuad(), Matrix4x4.identity, mat, 0, 0, spotProperties);
+                Graphics.ExecuteCommandBuffer(spotCommands);
             }
         }
 
         return;
+    }
+
+    /// <summary>
+    /// Returns the quad covering a whole render target: clip space -1 ~ 1 (the view, projection and model matrices are identity), with both
+    /// windings, so it is drawn whether or not the projection gets flipped for render textures (no face is culled away).
+    /// </summary>
+    private static Mesh GetChunkQuad()
+    {
+        if (chunkQuad != null)
+            return chunkQuad;
+
+        chunkQuad = new Mesh
+        {
+            name = "ChunkedCanvas.ChunkQuad",
+            hideFlags = HideFlags.HideAndDontSave,
+            vertices = new[]
+            {
+                new Vector3(-1.0f, -1.0f, 0.0f),
+                new Vector3(1.0f, -1.0f, 0.0f),
+                new Vector3(1.0f, 1.0f, 0.0f),
+                new Vector3(-1.0f, 1.0f, 0.0f),
+            },
+            triangles = new[]
+            {
+                0, 1, 2, 0, 2, 3, // One winding,
+                2, 1, 0, 3, 2, 0, // and the other.
+            },
+        };
+
+        return chunkQuad;
     }
 
     /// <summary>
@@ -136,6 +187,7 @@ public class ChunkedCanvas
     public void Release()
     {
         clearCommands.Release();
+        spotCommands.Release();
 
         for (int c = 0; c < Cols; c++)
         {

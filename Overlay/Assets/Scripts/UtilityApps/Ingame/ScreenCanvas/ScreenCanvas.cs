@@ -21,7 +21,13 @@ public class ScreenCanvas : DrawableCanvas
         base.InitializeInputs();
 
         AddInputCmd(
-            DeviceType.Keyboard, (uint)KeyCode.VcTab, 
+            DeviceType.Mouse, (uint)MouseButton.Button3,
+            InputState.Pressed,
+            (self) => Clear()
+        );
+
+        AddInputCmd(
+            DeviceType.Keyboard, (uint)KeyCode.VcTab,
             InputState.Pressed, 
             (self) => IngameAppController.Instance.SetAppActive<MinimapCanvas>(true)
         );
