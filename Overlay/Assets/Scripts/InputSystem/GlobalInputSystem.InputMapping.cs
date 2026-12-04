@@ -36,6 +36,7 @@ public partial class GlobalInputSystem
         { (uint)SharpKey.Vc3, Key.Digit3 },
         { (uint)SharpKey.Vc4, Key.Digit4 },
         { (uint)SharpKey.Vc5, Key.Digit5 },
+        { (uint)SharpKey.Vc6, Key.Digit6 },
     };
 
     /// <summary>

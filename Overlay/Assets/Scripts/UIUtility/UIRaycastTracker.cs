@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 /// <summary>
 /// Tracks which UI elements are under the cursor each frame via EventSystem raycast.
@@ -15,7 +14,8 @@ public class UIRaycastTracker : GlobalSingletonBehaviour<UIRaycastTracker>
     public int ResultCount => Results.Count;
 
     /// <summary>
-    /// Raycasts all active canvases at the current cursor position.
+    /// Raycasts all active canvases at the current cursor position. The OS cursor (see ApplicationSetup.GetCursorViewportPosition):
+    /// while the window is click-through and unfocused it receives no mouse messages, so Unity's own mouse position stays still.
     /// </summary>
     private void Update()
     {
@@ -27,7 +27,7 @@ public class UIRaycastTracker : GlobalSingletonBehaviour<UIRaycastTracker>
 
         var ped = new PointerEventData(eventSystem)
         {
-            position = Mouse.current.position.ReadValue()
+            position = ApplicationSetup.GetCursorViewportPosition()
         };
 
         eventSystem.RaycastAll(ped, Results);

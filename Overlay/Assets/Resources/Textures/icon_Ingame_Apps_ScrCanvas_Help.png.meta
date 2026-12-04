@@ -110,7 +110,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: icon_Ingame_Apps_ScrCanvas_Help_MBL
+      name: icon_Ingame_Apps_ScrCanvas_Help_mb1
       rect:
         serializedVersion: 2
         x: 0
@@ -125,14 +125,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3d8680e04c08aec429fe60021368d755
-      internalID: -1131075280
+      spriteID: e553528724febc54a8651f6004dd16f2
+      internalID: 1206917734
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icon_Ingame_Apps_ScrCanvas_Help_MBM
+      name: icon_Ingame_Apps_ScrCanvas_Help_mb3
       rect:
         serializedVersion: 2
         x: 64
@@ -147,14 +147,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9a038abe4cf6e9f4db80a1ac979d920c
-      internalID: -860332967
+      spriteID: cebab4d78f454c64990b1868c0957e3d
+      internalID: -1985262779
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icon_Ingame_Apps_ScrCanvas_Help_MBR
+      name: icon_Ingame_Apps_ScrCanvas_Help_mb2
       rect:
         serializedVersion: 2
         x: 128
@@ -169,8 +169,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 725f19a1e769e1c49aee2ff13758b87a
-      internalID: 1575021627
+      spriteID: 96d11661139bd2c4a9e9665f25a1e842
+      internalID: 1225215204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_Ingame_Apps_ScrCanvas_Help_tab
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8c690b1af6d4d94dbfa4a3ef411d999
+      internalID: -125444040
       vertices: []
       indices: 
       edges: []
@@ -189,11 +211,13 @@ TextureImporter:
     spriteCustomMetadata:
       entries:
       - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      icon_Ingame_Apps_ScrCanvas_Help_MBL: -1131075280
-      icon_Ingame_Apps_ScrCanvas_Help_MBM: -860332967
-      icon_Ingame_Apps_ScrCanvas_Help_MBR: 1575021627
+      icon_Ingame_Apps_ScrCan0: 1225215204
+      icon_Ingame_Apps_ScrCanvas_Help_mb1: 1206917734
+      icon_Ingame_Apps_ScrCanvas_Help_mb2: 1225215204
+      icon_Ingame_Apps_ScrCanvas_Help_mb3: -1985262779
+      icon_Ingame_Apps_ScrCanvas_Help_tab: -125444040
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
