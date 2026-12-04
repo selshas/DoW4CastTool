@@ -7,14 +7,8 @@ public class IngameAppController : AppController
 {
     public static IngameAppController Instance { get; private set; }
 
-    [SerializeField] private GameObject closingMatchOverlay;
-    [SerializeField] private RectTransform closingMatchGauge;
-
-    public float timeToHoldToQuit = 2.0f;
-    protected float timer_quit = 0.0f;
-
     /// <summary>
-    /// Registers the singleton instance, initializes overlays, and wires toggle listeners.
+    /// Registers the singleton instance and wires toggle listeners.
     /// </summary>
     protected void Awake()
     {
@@ -25,14 +19,13 @@ public class IngameAppController : AppController
         }
 
         Instance = this;
-        closingMatchOverlay.SetActive(false);
         InitializeToggles();
 
         return;
     }
 
     /// <summary>
-    /// Registers hotkey bindings for ingame app toggling and quit.
+    /// Registers hotkey bindings for ingame app toggling. Quitting is the close button's (see AppCloseButton).
     /// </summary>
     public override void InitializeInputs()
     {
@@ -55,18 +48,6 @@ public class IngameAppController : AppController
             InputState.Pressed,
             (self) => ToggleApp<MatchPanel>()
         );
-
-        #region Exit Command
-        AddInputCmd(
-            DeviceType.Keyboard, (uint)KeyCode.VcBackspace,
-            InputState.Released,
-            (self) =>
-            {
-                timer_quit = 0.0f;
-                closingMatchOverlay.SetActive(false);
-            }
-        );
-        #endregion Exit Command
 
         return;
     }

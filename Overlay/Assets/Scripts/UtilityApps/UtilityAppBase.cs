@@ -101,6 +101,10 @@ public abstract class UtilityAppBase : MonoBehaviour
         return;
     }
 
+    /// <summary>
+    /// Registers the app's inputs again when it is re-enabled (the global registrations may have been rebuilt meanwhile, e.g. a scene load).
+    /// Its own commands are removed first: added again on top, each would run once more per press (e.g. F7's toggle undoing itself).
+    /// </summary>
     protected virtual void OnEnable()
     {
         if (inputCmds == null)
@@ -111,6 +115,7 @@ public abstract class UtilityAppBase : MonoBehaviour
         IEnumerator DelayedInit()
         {
             yield return null;
+            RemoveAllInputCmds();
             InitializeInputs();
         }
     }

@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoW4 Cast Tool 사용 설명서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Serif+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --iron-0: #0b0a09;
+    --iron-1: #141210;
+    --iron-2: #1d1a16;
+    --iron-3: #2a251f;
+    --brass: #b8913f;
+    --brass-light: #e2c27a;
+    --brass-dark: #6d5320;
+    --blood: #8e1b17;
+    --blood-light: #c8322a;
+    --parchment: #e6dcc6;
+    --parchment-dim: #b3a88f;
+    --ok: #5f9a4a;
+    --warn: #c9a13a;
+
+    --font-title: "Cinzel", "Noto Serif KR", "Times New Roman", serif;
+    --font-body: "Noto Serif KR", "Malgun Gothic", "Apple SD Gothic Neo", serif;
+    --font-mono: "Cascadia Mono", Consolas, "D2Coding", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+
+body {
+    margin: 0;
+    color: var(--parchment);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.75;
+    background:
+        radial-gradient(ellipse at 50% -10%, rgba(142, 27, 23, 0.28), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px),
+        linear-gradient(var(--iron-1), var(--iron-0));
+    background-color: var(--iron-0);
+    background-attachment: fixed;
+}
+
+/* ---------- Header ---------- */
+
+.banner {
+    position: relative;
+    padding: 56px 16px 44px;
+    text-align: center;
+    border-bottom: 3px double var(--brass-dark);
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15)),
+        repeating-linear-gradient(90deg, var(--iron-2) 0 120px, var(--iron-3) 120px 121px);
+    box-shadow: inset 0 -30px 60px rgba(0, 0, 0, 0.6);
+}
+
+.banner .sigil {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 18px;
+}
+
+.banner .eyebrow {
+    margin: 0;
+    color: var(--blood-light);
+    font-family: var(--font-title);
+    font-size: 13px;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+}
+
+.banner h1 {
+    margin: 10px 0 8px;
+    font-family: var(--font-title);
+    font-size: clamp(30px, 6vw, 56px);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+    background: linear-gradient(180deg, #fff3cf 0%, var(--brass-light) 35%, var(--brass) 60%, var(--brass-dark) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.banner .subtitle {
+    margin: 0;
+    color: var(--parchment-dim);
+    font-size: 17px;
+}
+
+/* ---------- Layout ---------- */
+
+.layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 36px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+}
+
+nav.toc {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    padding: 18px 18px 14px;
+    border: 1px solid var(--brass-dark);
+    background: linear-gradient(180deg, var(--iron-2), var(--iron-1));
+    box-shadow: inset 0 0 0 3px var(--iron-0), inset 0 0 0 4px rgba(184, 145, 63, 0.25), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+nav.toc h2 {
+    margin: 0 0 10px;
+    color: var(--brass-light);
+    font-family: var(--font-title);
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+nav.toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: toc;
+}
+
+nav.toc li { counter-increment: toc; }
+
+nav.toc a {
+    display: flex;
+    gap: 10px;
+    padding: 7px 6px;
+    border-bottom: 1px solid rgba(184, 145, 63, 0.12);
+    color: var(--parchment);
+    font-size: 15px;
+    text-decoration: none;
+    transition: color 0.15s, background 0.15s;
+}
+
+nav.toc a::before {
+    content: counter(toc, upper-roman);
+    min-width: 28px;
+    color: var(--blood-light);
+    font-family: var(--font-title);
+    font-weight: 800;
+}
+
+nav.toc a:hover, nav.toc a:focus-visible {
+    color: var(--brass-light);
+    background: rgba(142, 27, 23, 0.18);
+    outline: none;
+}
+
+main { min-width: 0; }
+
+/* ---------- Chapters ---------- */
+
+section.chapter {
+    position: relative;
+    margin-bottom: 40px;
+    padding: 34px 36px 30px;
+    border: 1px solid var(--brass-dark);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 140px),
+        linear-gradient(180deg, var(--iron-2), var(--iron-1));
+    box-shadow: inset 0 0 0 4px var(--iron-0), inset 0 0 0 5px rgba(184, 145, 63, 0.3), 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* Riveted corners. */
+section.chapter::before,
+section.chapter::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--brass-light), var(--brass-dark) 70%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+section.chapter::before { left: 12px; }
+section.chapter::after { right: 12px; }
+
+.chapter-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(184, 145, 63, 0.35);
+}
+
+.chapter-head .numeral {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    color: var(--parchment);
+    font-family: var(--font-title);
+    font-size: 20px;
+    font-weight: 800;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: linear-gradient(180deg, var(--blood-light), var(--blood) 60%, #4a0c0a);
+}
+
+.chapter-head h2 {
+    margin: 0;
+    color: var(--brass-light);
+    font-family: var(--font-title);
+    font-size: clamp(22px, 3.2vw, 30px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+}
+
+h3 {
+    margin: 30px 0 10px;
+    padding-left: 14px;
+    border-left: 4px solid var(--blood-light);
+    color: var(--brass-light);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+p { margin: 10px 0; }
+
+strong { color: #fff3dc; }
+
+ul, ol.steps { margin: 10px 0; padding-left: 24px; }
+
+li { margin: 5px 0; }
+
+ul li::marker { color: var(--blood-light); }
+
+ol.steps li::marker { color: var(--brass); font-family: var(--font-title); font-weight: 800; }
+
+code {
+    padding: 1px 6px;
+    border: 1px solid rgba(184, 145, 63, 0.3);
+    background: rgba(0, 0, 0, 0.45);
+    color: var(--brass-light);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+}
+
+pre {
+    margin: 14px 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    border: 1px solid var(--brass-dark);
+    border-left: 4px solid var(--brass);
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--parchment);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+pre code { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
+
+pre .note { color: var(--blood-light); }
+
+kbd {
+    display: inline-block;
+    min-width: 2em;
+    padding: 1px 8px;
+    border: 1px solid var(--brass-dark);
+    border-bottom-width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #3a3329, #231f19);
+    box-shadow: inset 0 1px 0 rgba(226, 194, 122, 0.25);
+    color: var(--brass-light);
+    font-family: var(--font-title);
+    font-size: 0.85em;
+    font-weight: 800;
+    line-height: 1.6;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* ---------- Tables ---------- */
+
+.table-wrap { margin: 14px 0; overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+th {
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--brass);
+    background: linear-gradient(180deg, rgba(142, 27, 23, 0.55), rgba(142, 27, 23, 0.3));
+    color: var(--brass-light);
+    font-family: var(--font-title);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-align: left;
+    white-space: nowrap;
+}
+
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(184, 145, 63, 0.16);
+    vertical-align: top;
+}
+
+tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
+
+tbody tr:hover td { background: rgba(184, 145, 63, 0.07); }
+
+/* ---------- Callouts ---------- */
+
+.callout {
+    position: relative;
+    margin: 16px 0;
+    padding: 14px 18px 14px 56px;
+    border: 1px solid var(--brass-dark);
+    background: linear-gradient(90deg, rgba(142, 27, 23, 0.22), rgba(0, 0, 0, 0.25));
+}
+
+.callout::before {
+    content: "!";
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    transform: translateY(-50%) rotate(45deg);
+    border: 1px solid var(--brass);
+    background: var(--blood);
+    color: var(--parchment);
+    font-family: var(--font-title);
+    font-weight: 800;
+}
+
+.callout span.mark { display: inline-block; transform: rotate(-45deg); }
+
+.callout p { margin: 0; }
+
+.status-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 8px;
+    border-radius: 50%;
+    vertical-align: middle;
+    box-shadow: 0 0 8px currentColor;
+}
+
+.status-dot.ok { color: var(--ok); background: var(--ok); }
+.status-dot.warn { color: var(--warn); background: var(--warn); }
+.status-dot.off { color: var(--blood-light); background: var(--blood-light); }
+
+/* ---------- Divider & footer ---------- */
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 26px 0;
+    color: var(--brass);
+}
+
+.divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--brass-dark), transparent);
+}
+
+footer {
+    padding: 28px 16px 48px;
+    border-top: 3px double var(--brass-dark);
+    color: var(--parchment-dim);
+    font-family: var(--font-title);
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding: 24px 16px 60px; }
+    nav.toc { position: static; }
+    section.chapter { padding: 26px 18px 22px; }
+}
+
+@media print {
+    body { background: #fff; color: #111; }
+    nav.toc, .banner .sigil { display: none; }
+    .layout { display: block; }
+    section.chapter { box-shadow: none; border: 1px solid #999; background: #fff; break-inside: avoid-page; }
+    .banner h1 { color: #111; background: none; }
+    strong, h3, .chapter-head h2 { color: #111; }
+}
+</style>
+</head>
+<body>
+
+<header class="banner">
+    <svg class="sigil" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff3cf"/>
+                <stop offset="0.45" stop-color="#e2c27a"/>
+                <stop offset="1" stop-color="#6d5320"/>
+            </linearGradient>
+        </defs>
+        <polygon points="50,4 92,26 92,74 50,96 8,74 8,26" fill="#1d1a16" stroke="url(#g)" stroke-width="4"/>
+        <polygon points="50,16 80,32 80,68 50,84 20,68 20,32" fill="none" stroke="#8e1b17" stroke-width="2"/>
+        <path d="M50 24 L56 44 L76 50 L56 56 L50 76 L44 56 L24 50 L44 44 Z" fill="url(#g)"/>
+        <circle cx="50" cy="50" r="5" fill="#8e1b17"/>
+    </svg>
+    <p class="eyebrow">Casting Manual</p>
+    <h1>DoW4 Cast Tool</h1>
+    <p class="subtitle">Dawn of War 4 중계를 위한 도구 · 사용 설명서</p>
+</header>
+
+<div class="layout">
+
+<nav class="toc" aria-label="목차">
+    <h2>Index</h2>
+    <ol>
+        <li><a href="#intro">개요</a></li>
+        <li><a href="#install">설치와 폴더 구성</a></li>
+        <li><a href="#run">실행과 종료</a></li>
+        <li><a href="#webapp">웹 앱: 매치 설정</a></li>
+        <li><a href="#overlay">오버레이</a></li>
+        <li><a href="#editor">맵 데이터 편집기</a></li>
+        <li><a href="#options">고급: 실행 옵션</a></li>
+        <li><a href="#trouble">문제 해결</a></li>
+    </ol>
+</nav>
+
+<main>
+
+<!-- I. Intro -->
+<section class="chapter" id="intro">
+    <div class="chapter-head"><span class="numeral">I</span><h2>개요</h2></div>
+    <p>DoW4 Cast Tool은 Dawn of War 4 중계(캐스팅)를 돕는 도구입니다. 두 개의 프로그램이 함께 동작합니다.</p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>프로그램</th><th>역할</th></tr></thead>
+            <tbody>
+                <tr><td><strong>웹 앱</strong><br><code>DoW4CastTool.WebServer.exe</code></td><td>브라우저에서 경기(매치)를 설정하고, 그 설정을 오버레이로 보냅니다.</td></tr>
+                <tr><td><strong>오버레이</strong><br><code>DoW4 Cast Tool.exe</code></td><td>게임 화면 위에 투명하게 떠서 매치 정보, 미니맵, 판서(그리기) 기능을 보여 줍니다.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p>맵 데이터를 편집하는 <strong>맵 데이터 편집기</strong> (<code>DoW4CastTool.MapDataEditor.exe</code>)도 함께 제공됩니다.</p>
+</section>
+
+<!-- II. Install -->
+<section class="chapter" id="install">
+    <div class="chapter-head"><span class="numeral">II</span><h2>설치와 폴더 구성</h2></div>
+    <p>배포 폴더를 원하는 위치에 그대로 복사하면 됩니다. 별도 설치나 .NET 런타임은 필요 없습니다.</p>
+<pre><code>DoW4 Cast Tool/
+├─ DoW4 Cast Tool Launcher.exe      <span class="note">← 실행은 이것으로</span>
+├─ DoW4CastTool.WebServer.exe       ← 웹 앱
+├─ DoW4 Cast Tool.exe               ← 오버레이
+├─ DoW4CastTool.MapDataEditor.exe   ← 맵 데이터 편집기
+├─ Content/                         ← 맵, 진영, 영웅, 게임 모드 데이터
+├─ Shared/                          ← 공용 이미지, 플레이어 색상표
+├─ Data/                            ← 저장된 프리셋, 플레이어 목록, 설정 (자동 생성)
+└─ Logs/                            ← 오류 기록 (자동 생성)</code></pre>
+    <ul>
+        <li><code>Content</code>와 <code>Shared</code> 폴더는 실행 파일과 <strong>같은 폴더</strong>에 있어야 합니다.</li>
+        <li><code>Data</code> 폴더에 저장한 내용(프리셋 등)이 들어 있으므로, 새 버전으로 교체할 때 이 폴더는 남겨 두세요.</li>
+    </ul>
+</section>
+
+<!-- III. Run -->
+<section class="chapter" id="run">
+    <div class="chapter-head"><span class="numeral">III</span><h2>실행과 종료</h2></div>
+
+    <h3>실행</h3>
+    <p><strong><code>DoW4 Cast Tool Launcher.exe</code></strong> 를 실행하세요.</p>
+    <ol class="steps">
+        <li>웹 앱이 먼저 실행되고, 기본 브라우저에서 매치 설정 페이지(<code>http://localhost:5170</code>)가 열립니다.</li>
+        <li>웹 앱이 준비되면 오버레이가 이어서 실행됩니다.</li>
+    </ol>
+    <div class="callout"><p>오버레이는 시작 후 <strong>5초 안에 웹 앱에 연결하지 못하면 스스로 종료</strong>됩니다. 오버레이만 따로 실행할 때는 반드시 웹 앱을 먼저 실행하세요.</p></div>
+    <ul>
+        <li>웹 앱이 이미 실행 중이면, 다시 실행해도 브라우저 페이지만 새로 열립니다.</li>
+        <li>런처가 오류 창을 띄우면, 런처가 다른 두 실행 파일과 같은 폴더에 있는지, 그리고 <code>Logs</code> 폴더의 기록을 확인하세요.</li>
+    </ul>
+
+    <h3>종료</h3>
+    <ul>
+        <li><strong>오버레이</strong>: 화면의 닫기 버튼을 <strong>마우스 왼쪽 버튼으로 길게 누르세요.</strong> 버튼 둘레의 링 게이지가 붉게 차오르고, 가득 차면 종료됩니다. 중간에 버튼을 떼거나 커서가 버튼 밖으로 나가면 취소됩니다.</li>
+        <li><strong>웹 앱</strong>: 웹 앱의 콘솔 창을 닫으세요.</li>
+    </ul>
+</section>
+
+<!-- IV. Web app -->
+<section class="chapter" id="webapp">
+    <div class="chapter-head"><span class="numeral">IV</span><h2>웹 앱: 매치 설정</h2></div>
+    <p>브라우저 페이지 상단에는 <strong>Match Setup</strong>(매치 설정)과 <strong>Player List</strong>(플레이어 목록) 탭, 그리고 콘텐츠 이름의 <strong>언어 선택</strong>이 있습니다.</p>
+
+    <h3>오버레이 연결 표시</h3>
+    <p>페이지에서 오버레이의 연결 상태를 항상 확인할 수 있습니다.</p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>표시</th><th>의미</th></tr></thead>
+            <tbody>
+                <tr><td><span class="status-dot ok"></span><strong>Overlay Connected</strong></td><td>오버레이가 연결되어 있습니다.</td></tr>
+                <tr><td><span class="status-dot warn"></span><strong>Overlay Connection unstable (n/m)</strong></td><td>오버레이의 응답이 늦어지고 있습니다. 점 색이 초록에서 빨강 쪽으로 변합니다.</td></tr>
+                <tr><td><span class="status-dot off"></span><strong>Overlay Offline</strong></td><td>오버레이가 연결되어 있지 않습니다.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p><strong>Apply to Overlay</strong> 버튼은 오버레이가 연결되어 있을 때만 누를 수 있습니다.</p>
+
+    <h3>프리셋</h3>
+    <p>매치 설정은 <strong>프리셋</strong> 단위로 저장됩니다. 처음 실행하면 기본 프리셋(1v1, 전멸전)이 하나 만들어집니다.</p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>버튼</th><th>동작</th></tr></thead>
+            <tbody>
+                <tr><td><kbd>+</kbd></td><td>새 프리셋을 추가합니다.</td></tr>
+                <tr><td><kbd>Save</kbd></td><td>현재 수정 내용을 프리셋에 저장합니다.</td></tr>
+                <tr><td><kbd>Reset</kbd></td><td>저장하지 않은 수정 내용을 되돌립니다.</td></tr>
+                <tr><td><kbd>Delete</kbd></td><td>현재 프리셋을 삭제합니다. 마지막 프리셋을 지우면 기본 프리셋이 새로 만들어집니다.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>매치 정보</h3>
+    <ul>
+        <li><strong>Match Title</strong> : 오버레이에 표시될 경기 제목입니다.</li>
+        <li><strong>매치 모드</strong> : <code>1v1</code>, <code>2v2</code>, <code>3v3</code>, <code>FFA</code>(개인전), <code>Free</code>(자유 구성) 중에서 고릅니다.</li>
+        <li><strong>게임 모드</strong> : 전멸전(Annihilation), 점령전(Domination), 마엘스트롬(Maelstrom) 중에서 고릅니다.</li>
+        <li><strong>Use ScoreBoard</strong> : 오버레이의 매치 패널에 점수판을 표시할지 정합니다.</li>
+    </ul>
+
+    <h3>맵 선택</h3>
+    <ul>
+        <li><strong>Select Map</strong> 목록에는 고른 게임 모드와 매치 모드, 인원에 맞는 맵만 표시됩니다.</li>
+        <li>맵을 고르면 아래에 미니맵 미리보기가 표시되고, 각 시작 위치는 그 자리를 쓰는 플레이어의 색으로 채워집니다.</li>
+        <li>조건이 바뀌어 현재 맵이 맞지 않게 되면, 목록에 <strong>(incompatible)</strong> 로 표시됩니다.</li>
+    </ul>
+
+    <h3>팀과 플레이어</h3>
+    <p>각 팀 카드에서 플레이어를 설정합니다.</p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>항목</th><th>설명</th></tr></thead>
+            <tbody>
+                <tr><td><kbd>Add Player</kbd> <kbd>Add Team</kbd> <kbd>Remove Team</kbd></td><td>플레이어나 팀을 추가하거나 제거합니다 (매치 모드가 허용하는 경우).</td></tr>
+                <tr><td><kbd>☰</kbd> 드래그</td><td>플레이어를 다른 슬롯으로 끌어서 옮깁니다.</td></tr>
+                <tr><td>이름</td><td>입력하면 예전에 입력한 이름이 후보로 표시됩니다.</td></tr>
+                <tr><td>진영 / 영웅</td><td>버튼을 눌러 팝업에서 고릅니다.</td></tr>
+                <tr><td>색상</td><td>이름 왼쪽의 색상 상자에서 고릅니다. 다른 플레이어가 쓰는 색을 고르면 두 플레이어의 색이 <strong>서로 바뀝니다.</strong></td></tr>
+                <tr><td>시작 위치</td><td>색상 상자 왼쪽에서 고릅니다. 다른 플레이어가 쓰는 위치를 고르면 역시 <strong>서로 바뀝니다.</strong></td></tr>
+                <tr><td><kbd>▲</kbd> <kbd>▼</kbd> 점수</td><td>점수판을 쓸 때 팀 점수를 올리고 내립니다.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="callout"><p>색상과 시작 위치는 플레이어를 추가할 때 기본 규칙(플레이어 / 아군 / 적군 색, 슬롯 순서대로 시작 위치)에 따라 자동으로 정해집니다. 매치 모드나 맵을 바꾸면 시작 위치는 다시 기본값으로 정해집니다.</p></div>
+
+    <h3>오버레이에 적용</h3>
+    <p>설정을 마쳤으면 오른쪽 아래의 <strong>Apply to Overlay</strong> 를 누르세요. 오버레이가 매치 패널, 미니맵, 펜 색상표를 새 매치에 맞게 갱신하고, <strong>화면의 판서는 모두 지워집니다.</strong></p>
+
+    <h3>플레이어 목록</h3>
+    <p><strong>Player List</strong> 탭에는 지금까지 입력한 플레이어 이름이 모여 있습니다. 이 목록이 이름 입력 시의 자동 완성 후보가 됩니다.</p>
+</section>
+
+<!-- V. Overlay -->
+<section class="chapter" id="overlay">
+    <div class="chapter-head"><span class="numeral">V</span><h2>오버레이</h2></div>
+    <p>오버레이는 게임 화면 전체를 덮는 투명한 창입니다. 오버레이의 버튼이나 패널 위가 아닌 곳을 클릭하면 아래에 있는 창(게임)이 클릭을 받습니다. 단축키는 오버레이 창이 선택되어 있지 않아도 동작합니다.</p>
+
+    <h3>구성 (앱)</h3>
+    <p>오버레이는 세 가지 앱으로 이루어져 있습니다. 화면 왼쪽 위의 버튼이나 단축키로 켜고 끕니다.</p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>단축키</th><th>앱</th><th>설명</th></tr></thead>
+            <tbody>
+                <tr><td><kbd>F1</kbd></td><td>스크린 캔버스</td><td>화면 전체에 판서합니다. 켜고 끌 때 판서가 지워집니다.</td></tr>
+                <tr><td><kbd>F2</kbd></td><td>미니맵 캔버스</td><td>현재 맵의 미니맵을 띄우고, 그 위에 판서합니다.</td></tr>
+                <tr><td><kbd>F3</kbd></td><td>매치 패널</td><td>화면 위쪽에 매치 제목, 팀, 플레이어, 점수를 표시합니다.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p>매치를 받기 전에는 각 앱이 대기 화면(빈 미니맵 등)을 보여 줍니다.</p>
+
+    <h3>판서 (스크린 캔버스, 미니맵 캔버스)</h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>조작</th><th>동작</th></tr></thead>
+            <tbody>
+                <tr><td>마우스 <kbd>왼쪽</kbd> 드래그</td><td>펜으로 그립니다.</td></tr>
+                <tr><td>마우스 <kbd>오른쪽</kbd> 드래그</td><td>지우개로 지웁니다. 펜보다 훨씬 굵습니다.</td></tr>
+                <tr><td>마우스 <kbd>가운데</kbd> 클릭</td><td>판서를 모두 지웁니다.</td></tr>
+                <tr><td><kbd>1</kbd> ~ <kbd>6</kbd></td><td>펜 색을 고릅니다 (아래 참고).</td></tr>
+                <tr><td><kbd>Tab</kbd></td><td>스크린 캔버스와 미니맵 캔버스를 서로 전환합니다.</td></tr>
+                <tr><td><kbd>F7</kbd></td><td>도움말(단축키 안내) 패널을 보이거나 숨깁니다.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <ul>
+        <li><strong>펜 색상표</strong>는 현재 매치의 플레이어들이 쓰는 색으로 만들어집니다. 색은 <strong>팀이 번갈아 가며</strong> 1번부터 배정되며 (1팀 1번째, 2팀 1번째, 3팀 1번째, 1팀 2번째, 2팀 2번째 …), 도움말 패널의 <em>PenColor Shortcut</em> 에서 확인할 수 있습니다. 새 매치를 받으면 펜은 1번 색으로 돌아갑니다.</li>
+        <li>판서는 <strong>매치를 받은 뒤에만</strong> 할 수 있습니다.</li>
+        <li>오버레이의 버튼이나 패널 위에서는 그려지지 않습니다.</li>
+        <li>커서 위치에 표시되는 원은 지우개 크기를 나타내며, 원의 색은 현재 펜 색입니다.</li>
+        <li>도움말 패널은 접고 펼 수 있으며, 접힌 상태는 두 캔버스에 함께 적용됩니다.</li>
+    </ul>
+
+    <h3>미니맵 캔버스</h3>
+    <ul>
+        <li>매치의 맵이 맵 데이터의 회전값에 맞게 돌아간 상태로 표시됩니다.</li>
+        <li>시작 위치는 A, B, C… 로 표시되고, 그 자리를 쓰는 플레이어의 색으로 채워집니다.</li>
+        <li><strong>필터</strong> 로 시작 위치, 징발 거점(Requisition), 발전 거점(Power)의 표시를 켜고 끕니다. 승점 거점(Victory Point) 필터는 점령전에서만 나타납니다.</li>
+    </ul>
+
+    <h3>매치 패널</h3>
+    <p>Apply to Overlay로 받은 매치의 제목, 팀, 플레이어(진영, 영웅), 점수를 화면 위쪽에 표시합니다. 점수판은 웹 앱에서 <strong>Use ScoreBoard</strong> 를 켠 경우에만 표시됩니다.</p>
+</section>
+
+<!-- VI. Map data editor -->
+<section class="chapter" id="editor">
+    <div class="chapter-head"><span class="numeral">VI</span><h2>맵 데이터 편집기</h2></div>
+    <p><code>DoW4CastTool.MapDataEditor.exe</code> 는 <code>Content/Maps</code> 안의 맵 폴더 하나(<code>mapData.json</code> 과 <code>minimap.png</code>)를 편집합니다.</p>
+    <ol class="steps">
+        <li><kbd>Open Folder...</kbd> 로 맵 폴더를 엽니다.</li>
+        <li>맵의 영어/한국어 이름, <strong>Game Mode</strong>, <strong>Match Mode</strong>, <strong>Max Players</strong>, <strong>Rotation</strong>(미니맵 회전 각도)을 입력합니다.</li>
+        <li>미니맵의 빈 곳을 <strong>마우스 오른쪽 클릭</strong> 하면 그 자리에 점을 추가하는 메뉴가 열립니다: 시작 위치(Start Point), 징발 거점, 발전 거점, 승점 거점(점령전 맵만).</li>
+        <li>점은 <strong>드래그</strong> 해서 옮기고, <strong>클릭</strong> 해서 좌표를 직접 입력하며, <strong>오른쪽 클릭</strong> 해서 삭제합니다.</li>
+        <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> 로 실행 취소, <kbd>Ctrl</kbd>+<kbd>Y</kbd> (또는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>)로 다시 실행합니다.</li>
+        <li><kbd>Save</kbd> 로 <code>mapData.json</code> 에 저장합니다.</li>
+    </ol>
+    <div class="callout"><p>맵 폴더 이름이 맵을 구분하는 이름이 됩니다 (예: <code>0. Cinder's Pit</code>). 폴더는 이름의 숫자 순서대로 정렬됩니다.</p></div>
+</section>
+
+<!-- VII. Options -->
+<section class="chapter" id="options">
+    <div class="chapter-head"><span class="numeral">VII</span><h2>고급: 실행 옵션</h2></div>
+    <p>필요하면 명령줄 인수로 기본값을 바꿀 수 있습니다. 상대 경로는 실행 파일의 폴더를 기준으로 합니다.</p>
+
+    <h3>웹 앱 <code>DoW4CastTool.WebServer.exe</code></h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>인수</th><th>기본값</th><th>설명</th></tr></thead>
+            <tbody>
+                <tr><td><code>-port &lt;번호&gt;</code></td><td><code>5170</code></td><td>웹 앱의 포트</td></tr>
+                <tr><td><code>-storagePath &lt;경로&gt;</code></td><td><code>Data</code></td><td>프리셋, 플레이어 목록, 설정을 저장할 폴더</td></tr>
+                <tr><td><code>-contentPath &lt;경로&gt;</code></td><td><code>Content</code></td><td>콘텐츠 폴더</td></tr>
+                <tr><td><code>-sharedPath &lt;경로&gt;</code></td><td><code>Shared</code></td><td>공용 폴더</td></tr>
+                <tr><td><code>-noBrowser</code></td><td>(없음)</td><td>실행할 때 브라우저를 열지 않음</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>오버레이 <code>DoW4 Cast Tool.exe</code></h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>인수</th><th>기본값</th><th>설명</th></tr></thead>
+            <tbody>
+                <tr><td><code>-serverPort &lt;번호&gt;</code></td><td><code>5170</code></td><td>연결할 웹 앱의 포트 (웹 앱의 <code>-port</code> 와 같아야 함)</td></tr>
+                <tr><td><code>-contentPath &lt;경로&gt;</code></td><td><code>Content</code></td><td>콘텐츠 폴더</td></tr>
+                <tr><td><code>-sharedPath &lt;경로&gt;</code></td><td><code>Shared</code></td><td>공용 폴더</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="callout"><p>런처는 기본 포트(5170)만 사용합니다. 포트를 바꾸려면 두 프로그램을 직접 실행하세요.</p></div>
+</section>
+
+<!-- VIII. Troubleshooting -->
+<section class="chapter" id="trouble">
+    <div class="chapter-head"><span class="numeral">VIII</span><h2>문제 해결</h2></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>증상</th><th>확인할 것</th></tr></thead>
+            <tbody>
+                <tr><td>오버레이가 켜졌다가 곧 꺼집니다.</td><td>웹 앱이 실행 중인지 확인하세요. 오버레이는 5초 안에 웹 앱에 연결하지 못하면 종료됩니다.</td></tr>
+                <tr><td>웹 앱 창이 바로 닫힙니다.</td><td>이미 실행 중일 수 있습니다 (그 경우 브라우저만 열림). 아니면 <code>Content</code>, <code>Shared</code> 폴더가 실행 파일 옆에 있는지, <code>Logs</code> 의 기록을 확인하세요.</td></tr>
+                <tr><td><strong>Apply to Overlay</strong> 를 누를 수 없습니다.</td><td>연결 표시가 <span class="status-dot off"></span><strong>Overlay Offline</strong> 입니다. 오버레이를 실행하세요.</td></tr>
+                <tr><td>판서가 되지 않습니다.</td><td>매치를 먼저 적용해야 합니다. 커서가 오버레이의 버튼이나 패널 위에 있지 않은지도 확인하세요.</td></tr>
+                <tr><td>펜 색 단축키가 몇 개만 동작합니다.</td><td>매치에서 쓰는 색의 수만큼만 펜 색이 있습니다 (최대 6개).</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>기록 파일</h3>
+    <ul>
+        <li>웹 앱: <code>Logs/DoW4CastTool.WebServer_날짜.log</code></li>
+        <li>오버레이: <code>Logs/DoW4 Cast Tool_날짜.log</code></li>
+        <li>오버레이의 자세한 실행 기록: <code>%USERPROFILE%\AppData\LocalLow\{USERNAME}\DoW4 Cast Tool\Player.log</code></li>
+    </ul>
+    <p>문제를 알릴 때는 위 기록 파일을 함께 보내 주세요.</p>
+</section>
+
+</main>
+</div>
+
+<footer>DoW4 Cast Tool · 사용 설명서</footer>
+
+</body>
+</html>

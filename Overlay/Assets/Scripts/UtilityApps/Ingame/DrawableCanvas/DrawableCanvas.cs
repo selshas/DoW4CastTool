@@ -148,23 +148,44 @@ public abstract partial class DrawableCanvas : UtilityAppBase
     }
 
     /// <summary>
-    /// The pen's palette: the colours the match's players use, each once, in the player palette's order (not the players'),
-    /// so a key picks the same colour whatever the slots. At most one per pen colour key (1 ~ 6). Empty without a match.
-    /// A player colour not in the palette throws (see PaletteDataLoader.GetColor).
+    /// The pen's palette: the colours of the match's players, the teams taking turns: each team's first player, then each team's
+    /// second player, and so on (T1P1, T2P1, T3P1, T1P2, T2P2...). Each colour once, at most one per pen colour key (1 ~ 6).
+    /// Empty without a match. A player colour not in the palette throws (see PaletteDataLoader.GetColor).
     /// </summary>
     public List<PaletteColor> GetPenColors()
     {
+        var penColors = new List<PaletteColor>();
         var matchData = MatchDataManager.Instance.MatchData;
         if (matchData == null)
-            return new List<PaletteColor>();
+            return penColors;
 
-        var usedColorKeys = matchData.Players
-            .Where(player => player != null)
-            .Select(player => PaletteDataLoader.GetColor(player.Color).Key)
-            .ToHashSet();
+        // Each team's players in slot order; an empty slot is -1.
+        var teamPlayers = matchData.Teams
+            .Select(team => team.PlayerIndices
+                .Where(playerIndex => playerIndex != -1)
+                .Select(playerIndex => matchData.Players[playerIndex])
+                .Where(player => player != null)
+                .ToList())
+            .ToList();
+        var turnCount = teamPlayers
+            .Select(players => players.Count)
+            .DefaultIfEmpty(0)
+            .Max();
 
-        return PaletteDataLoader.Colors
-            .Where(color => usedColorKeys.Contains(color.Key))
+        for (var turn = 0; turn < turnCount; turn++)
+        {
+            foreach (var players in teamPlayers)
+            {
+                if (turn >= players.Count)
+                    continue;
+
+                var color = PaletteDataLoader.GetColor(players[turn].Color);
+                if (penColors.All(penColor => penColor.Key != color.Key))
+                    penColors.Add(color);
+            }
+        }
+
+        return penColors
             .Take(PenColorKeyCount)
             .ToList();
     }
