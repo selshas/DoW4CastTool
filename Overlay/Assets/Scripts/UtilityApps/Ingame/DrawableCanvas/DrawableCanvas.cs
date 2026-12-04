@@ -51,8 +51,10 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
     protected virtual void Awake()
     {
+        // Through the property, which tints the cursor ring too: a canvas first activated after a match arrived (e.g. the minimap's
+        // first F2) starts with the palette's first colour, its ring included.
         var penColors = GetPenColors();
-        currentPenColor = (penColors.Count > 0)
+        CurrentPenColor = (penColors.Count > 0)
             ? (Color)penColors[0].Color
             : Color.white; // No match yet: no player colours to draw with.
 
