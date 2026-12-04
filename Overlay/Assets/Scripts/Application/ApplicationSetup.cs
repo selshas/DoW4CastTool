@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -116,9 +115,6 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
         Cursor.lockState = (Application.isFocused)
             ? CursorLockMode.Confined
             : CursorLockMode.None;
-
-        var ped = new PointerEventData(null);
-        ped.position = GetCursorViewportPosition();
 
         if (UIRaycastTracker.Instance.ResultCount > 0)
             SetClickThrough(false);

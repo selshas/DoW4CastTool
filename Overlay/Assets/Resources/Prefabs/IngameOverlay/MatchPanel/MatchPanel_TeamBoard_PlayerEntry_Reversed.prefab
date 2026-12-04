@@ -38,15 +38,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2172271272691663978, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_fontSize
-      value: 19.95
-      objectReference: {fileID: 0}
-    - target: {fileID: 2172271272691663978, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
-      propertyPath: m_margin.x
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 2172271272691663978, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
-      propertyPath: m_margin.z
-      value: 4
+      value: 21.45
       objectReference: {fileID: 0}
     - target: {fileID: 2630703928211259128, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_AnchorMax.y
@@ -82,7 +74,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4229507254846916741, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 26
+      value: 32
       objectReference: {fileID: 0}
     - target: {fileID: 4229507254846916741, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_SizeDelta.y
@@ -98,11 +90,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5243532512073983098, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_Padding.m_Left
-      value: 16
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 5243532512073983098, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_Padding.m_Right
-      value: 12
+      value: 18
       objectReference: {fileID: 0}
     - target: {fileID: 5243532512073983098, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_ReverseArrangement
@@ -118,7 +110,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6131594892429516140, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 26
+      value: 32
       objectReference: {fileID: 0}
     - target: {fileID: 6131594892429516140, guid: 9ef7fad247d64d04a8bcc7827ba88ee7, type: 3}
       propertyPath: m_SizeDelta.y

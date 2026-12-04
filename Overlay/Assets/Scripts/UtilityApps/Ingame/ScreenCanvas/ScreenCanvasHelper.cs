@@ -25,9 +25,11 @@ public class ScreenCanvasHelper : Helper
         return;
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
         MatchDataManager.MatchDataChanged -= ShowPenColors;
+
+        base.OnDestroy();
 
         return;
     }
