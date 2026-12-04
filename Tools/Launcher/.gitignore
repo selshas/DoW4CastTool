@@ -1,0 +1,9 @@
+# .NET build outputs
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+
+# IDE
+.vs/
+*.user
+*.suo

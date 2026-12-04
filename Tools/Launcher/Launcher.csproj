@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WinExe: no console window of its own. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DoW4CastTool.Launcher</RootNamespace>
+    <AssemblyName>DoW4 Cast Tool Launcher</AssemblyName>
+    <ApplicationIcon>icons\DawnOfWar4_103.ico</ApplicationIcon> <!-- All sizes, 16 ~ 256 px: Explorer and the taskbar pick theirs. -->
+  </PropertyGroup>
+
+  <!-- Native AOT: a single native .exe, no .NET runtime bundled or required. -->
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+
+</Project>
