@@ -4490,6 +4490,11 @@ MonoBehaviour:
   m_FlexibleWidth: 0
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!1 &529468402 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8412078594311288891, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
+  m_PrefabInstance: {fileID: 6689490437533943911}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &532308153
 GameObject:
   m_ObjectHideFlags: 0
@@ -5617,6 +5622,19 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7417507257292029252, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
   m_PrefabInstance: {fileID: 6689490437533943911}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &695691799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 529468402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec9648b02733db4b93d4e3959cacd2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TooltipTarget
+  Content: Toggle ScreenCanvas
 --- !u!1 &698834050
 GameObject:
   m_ObjectHideFlags: 0
@@ -7510,9 +7528,9 @@ RectTransform:
   m_Children:
   - {fileID: 1350059273}
   - {fileID: 750877181}
+  - {fileID: 1152516881}
   - {fileID: 1104560868}
   - {fileID: 1970000002}
-  - {fileID: 1152516881}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -7829,6 +7847,8 @@ GameObject:
   - component: {fileID: 1152516884}
   - component: {fileID: 1152516883}
   - component: {fileID: 1152516882}
+  - component: {fileID: 1152516885}
+  - component: {fileID: 1152516886}
   m_Layer: 5
   m_Name: OverlayCloseButton
   m_TagString: Untagged
@@ -7939,6 +7959,33 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1152516880}
   m_CullTransparentMesh: 1
+--- !u!114 &1152516885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1152516880}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7333d723561215d46bfa32427cd2bc0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AppCloseButton
+  Gauge: {fileID: 1135271545}
+  HoldDuration: 2
+--- !u!114 &1152516886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1152516880}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec9648b02733db4b93d4e3959cacd2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TooltipTarget
+  Content: Hold to close Overlay
 --- !u!1 &1157162084
 GameObject:
   m_ObjectHideFlags: 0
@@ -12188,6 +12235,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1578244197}
   m_CullTransparentMesh: 1
+--- !u!1 &1581058951 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8412078594311288891, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
+  m_PrefabInstance: {fileID: 1703274743}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1595465410
 GameObject:
   m_ObjectHideFlags: 0
@@ -12670,13 +12722,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8412078594311288891, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1703274753}
   m_SourcePrefab: {fileID: 100100000, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
 --- !u!224 &1703274744 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7417507257292029252, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
   m_PrefabInstance: {fileID: 1703274743}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1703274753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1581058951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec9648b02733db4b93d4e3959cacd2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TooltipTarget
+  Content: Toggle MinimapCanvas
 --- !u!1 &1715409208
 GameObject:
   m_ObjectHideFlags: 0
@@ -13642,7 +13710,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cec9648b02733db4b93d4e3959cacd2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTarget
-  Content: PlayerName Panel
+  Content: Toggle MatchPanel
 --- !u!1 &1811940042
 GameObject:
   m_ObjectHideFlags: 0
@@ -17573,7 +17641,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8412078594311288891, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 695691799}
   m_SourcePrefab: {fileID: 100100000, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
