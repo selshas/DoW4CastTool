@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 public class ChunkedCanvas
@@ -8,6 +9,7 @@ public class ChunkedCanvas
 
     private RenderTexture[,] chunks;
     private RawImage[,] chunkImages;
+    private readonly CommandBuffer clearCommands = new CommandBuffer { name = "ChunkedCanvas.Clear" }; // See Clear.
 
     public int Cols { get; private set; }
     public int Rows { get; private set; }
@@ -110,24 +112,31 @@ public class ChunkedCanvas
         return;
     }
 
+    /// <summary>
+    /// Clears every chunk to transparent. Through a command buffer: it may run in the middle of Update (e.g. a new match), where it
+    /// leaves RenderTexture.active untouched.
+    /// </summary>
     public void Clear()
     {
+        clearCommands.Clear();
         for (int c = 0; c < Cols; c++)
         {
             for (int r = 0; r < Rows; r++)
             {
-                RenderTexture.active = chunks[c, r];
-                GL.Clear(true, true, new Color(0, 0, 0, 0));
+                clearCommands.SetRenderTarget(chunks[c, r]);
+                clearCommands.ClearRenderTarget(true, true, Color.clear);
             }
         }
 
-        RenderTexture.active = null;
+        Graphics.ExecuteCommandBuffer(clearCommands);
 
         return;
     }
 
     public void Release()
     {
+        clearCommands.Release();
+
         for (int c = 0; c < Cols; c++)
         {
             for (int r = 0; r < Rows; r++)

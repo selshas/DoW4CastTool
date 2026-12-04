@@ -69,9 +69,8 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
     }
 
     /// <summary>
-    /// Makes the window let clicks through (WS_EX_TRANSPARENT) or take them. Only when that changes, and applied with SWP_FRAMECHANGED:
-    /// setting the extended style every frame without applying it is suspected of stopping DWM from showing the overlay's new frames
-    /// (#70: a SWP_FRAMECHANGED notification brings them back).
+    /// Makes the window let clicks through (WS_EX_TRANSPARENT) or take them. Only when that changes (it is asked every frame), and applied
+    /// with SWP_FRAMECHANGED, as a style set by SetWindowLong needs.
     /// </summary>
     private static void SetClickThrough(bool clickThrough)
     {
