@@ -21,7 +21,9 @@ public partial class GlobalInputSystem : GlobalSingletonBehaviour<GlobalInputSys
     /// </summary>
     protected override async void OnInitialize()
     {
-        hooker = new TaskPoolGlobalHook(runAsyncOnBackgroundThread: false);
+        // The hook's thread is a background thread: it ends with the process, even if the hook is not stopped when the app quits
+        // (a foreground one blocked in the native hook loop would keep the process running after its window closed).
+        hooker = new TaskPoolGlobalHook(globalHookProvider: new Il2CppGlobalHookProvider(), runAsyncOnBackgroundThread: true);
         hooker.MousePressed += Hook_MousePressed;
         hooker.MouseReleased += Hook_MouseReleased;
         hooker.KeyPressed += Hook_KeyboardPressed;
