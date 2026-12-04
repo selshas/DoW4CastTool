@@ -33,13 +33,15 @@ public static class Program
     /// </summary>
     public static void Main(string[] args)
     {
+        AppLogger.LogUnhandledExceptions();
+
         commandLineArgs = args;
 
         TryGetArg("-port", out var portValue); // Always true: '-port' has a default value.
         var port = ParsePortValue(portValue);
         if (port == -1)
         {
-            Console.Error.WriteLine($"Invalid '-port' argument. It has non-digit letter or out of valid port range. Usage: -port <{MinPort}-{IPEndPoint.MaxPort}>");
+            AppLogger.Error($"Invalid '-port' argument. It has non-digit letter or out of valid port range. Usage: -port <{MinPort}-{IPEndPoint.MaxPort}>");
             Environment.ExitCode = 1;
 
             return;
@@ -132,7 +134,7 @@ public static class Program
         var directory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, path));
         if (!Directory.Exists(directory))
         {
-            Console.Error.WriteLine($"Folder not found: '{directory}'. Usage: {argumentName} <PATH>");
+            AppLogger.Error($"Folder not found: '{directory}'. Usage: {argumentName} <PATH>");
             return string.Empty;
         }
 
