@@ -29,6 +29,9 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
 
     private const uint SWP_NOMOVE = 0x0002;
     private const uint SWP_NOSIZE = 0x0001;
+    private const uint SWP_NOZORDER = 0x0004;
+    private const uint SWP_NOACTIVATE = 0x0010;
+    private const uint SWP_FRAMECHANGED = 0x0020; // Applies a style change made by SetWindowLong (see SetClickThrough).
 
     public static IntPtr hhook_kbinput = IntPtr.Zero;
     public static IntPtr hhook_mbinput = IntPtr.Zero;
@@ -57,7 +60,7 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
         long style = Win32API.GetWindowLongA(hWnd, GWL_EXSTYLE);
         Win32API.SetWindowLongA(hWnd, GWL_EXSTYLE, style | WS_EX_LAYERED);
 
-        Win32API.SetWindowPos(hWnd, new IntPtr(-1), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+        Win32API.SetWindowPos(hWnd, new IntPtr(-1), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_FRAMECHANGED);
 #endif
 
         IsLoaded = true;
@@ -65,16 +68,26 @@ public class ApplicationSetup : GlobalSingletonBehaviour<ApplicationSetup>
         return;
     }
 
+    /// <summary>
+    /// Makes the window let clicks through (WS_EX_TRANSPARENT) or take them. Only when that changes, and applied with SWP_FRAMECHANGED:
+    /// setting the extended style every frame without applying it is suspected of stopping DWM from showing the overlay's new frames
+    /// (#70: a SWP_FRAMECHANGED notification brings them back).
+    /// </summary>
     private static void SetClickThrough(bool clickThrough)
     {
 #if !UNITY_EDITOR
-        long style = Win32API.GetWindowLongA(hWnd, GWL_EXSTYLE);
-        if (clickThrough)
-            style |= WS_EX_TRANSPARENT;
-        else
-            style &= ~WS_EX_TRANSPARENT;
+        var style = Win32API.GetWindowLongA(hWnd, GWL_EXSTYLE);
+        var clickThroughApplied = ((style & WS_EX_TRANSPARENT) != 0);
+        if (clickThroughApplied == clickThrough)
+            return;
+
+        style = (clickThrough)
+            ? style | WS_EX_TRANSPARENT
+            : style & ~WS_EX_TRANSPARENT;
         Win32API.SetWindowLongA(hWnd, GWL_EXSTYLE, style);
+        Win32API.SetWindowPos(hWnd, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 #endif
+
         return;
     }
 
