@@ -31,8 +31,10 @@ public abstract partial class DrawableCanvas : UtilityAppBase
     public Material Mat_DrawSpot;
     public Material Mat_EraseSpot;
 
+    // In reference resolution pixels: scaled by the UI's scale factor, like the emulated cursor (see DrawSpot, EraseSpot).
     private const float DRAW_RADIUS = 4f;
     private const float ERASE_RADIUS = 32f;
+    private Canvas rootCanvas; // Its scale factor (the CanvasScaler's) turns the radii into screen pixels.
 
     private const int PenColorKeyCount = 6; // Keys 1 ~ 6 pick the pen colours (see InitializeInputs).
 
@@ -58,6 +60,10 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
         rectTransform_targetCanvas = Transform_TargetCanvas.GetComponent<RectTransform>();
         RawImg_TargetCanvas ??= Transform_TargetCanvas.GetComponent<RawImage>();
+
+        rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
+
+        MatchDataManager.MatchDataChanged += ClearForNewMatch;
 
         return;
     }
@@ -131,6 +137,7 @@ public abstract partial class DrawableCanvas : UtilityAppBase
 
     protected override void OnDestroy()
     {
+        MatchDataManager.MatchDataChanged -= ClearForNewMatch;
         chunkedCanvas?.Release();
 
         base.OnDestroy();
@@ -181,27 +188,52 @@ public abstract partial class DrawableCanvas : UtilityAppBase
     }
 
     /// <summary>
+    /// Clears the drawings of the previous match when a new match is loaded.
+    /// </summary>
+    private void ClearForNewMatch(MatchData matchData)
+    {
+        Clear();
+
+        return;
+    }
+
+    /// <summary>
+    /// Returns whether another UI element is under the cursor. The drawable area and its chunks are not raycast targets (the overlay
+    /// stays click-through over them, see ApplicationSetup), so any raycast hit is a UI element over the canvas.
+    /// </summary>
+    protected bool IsCursorOverOtherUI()
+        => UIRaycastTracker.Instance.ResultCount > 0;
+
+    /// <summary>
     /// Draws a pen spot at the screen position, on the drawable area as it is rotated (see ToCanvasPosition).
+    /// Nothing while the cursor is over another UI element.
     /// </summary>
     public void DrawSpot(Vector2 pos)
     {
+        if (IsCursorOverOtherUI())
+            return;
+
         var canvasPos = ToCanvasPosition(pos);
 
         Mat_DrawSpot.SetVector("_Color", CurrentPenColor);
 
-        chunkedCanvas.BlitSpot(canvasPos, DRAW_RADIUS, Mat_DrawSpot);
+        chunkedCanvas.BlitSpot(canvasPos, DRAW_RADIUS * rootCanvas.scaleFactor, Mat_DrawSpot);
 
         return;
     }
 
     /// <summary>
     /// Erases a spot at the screen position, on the drawable area as it is rotated (see ToCanvasPosition).
+    /// Nothing while the cursor is over another UI element.
     /// </summary>
     public void EraseSpot(Vector2 pos)
     {
+        if (IsCursorOverOtherUI())
+            return;
+
         var canvasPos = ToCanvasPosition(pos);
 
-        chunkedCanvas.BlitSpot(canvasPos, ERASE_RADIUS, Mat_EraseSpot);
+        chunkedCanvas.BlitSpot(canvasPos, ERASE_RADIUS * rootCanvas.scaleFactor, Mat_EraseSpot);
 
         return;
     }

@@ -12,3 +12,6 @@
 .vs/
 .idea/
 *.DotSettings.user
+
+# Published builds
+/Publish/

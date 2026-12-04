@@ -95,6 +95,8 @@ public class ChunkedCanvas
         int minRow = Mathf.Max(0, Mathf.FloorToInt((canvasPos.y - radius) / CHUNK_SIZE));
         int maxRow = Mathf.Min(Rows - 1, Mathf.FloorToInt((canvasPos.y + radius) / CHUNK_SIZE));
 
+        mat.SetFloat("_Radius", radius);
+
         for (int c = minCol; c <= maxCol; c++)
         {
             for (int r = minRow; r <= maxRow; r++)
