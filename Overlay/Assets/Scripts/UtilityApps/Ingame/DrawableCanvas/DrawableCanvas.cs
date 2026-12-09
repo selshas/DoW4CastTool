@@ -329,15 +329,6 @@ public abstract partial class DrawableCanvas : UtilityAppBase
         );
 
         AddInputCmd(
-            DeviceType.Keyboard, (uint)KeyCode.VcF7,
-            InputState.Pressed,
-            (self) =>
-            {
-                ToggleHelper();
-            }
-        );
-
-        AddInputCmd(
             DeviceType.Keyboard, (uint)KeyCode.Vc1,
             InputState.Pressed,
             (self) =>
@@ -385,13 +376,6 @@ public abstract partial class DrawableCanvas : UtilityAppBase
                 SelectPenColor(5);
             }
         );
-
-        return;
-    }
-
-    protected void ToggleHelper()
-    {
-        Helper.gameObject.SetActive(!Helper.gameObject.activeSelf);
 
         return;
     }

@@ -103,7 +103,7 @@ public abstract class UtilityAppBase : MonoBehaviour
 
     /// <summary>
     /// Registers the app's inputs again when it is re-enabled (the global registrations may have been rebuilt meanwhile, e.g. a scene load).
-    /// Its own commands are removed first: added again on top, each would run once more per press (e.g. F7's toggle undoing itself).
+    /// Its own commands are removed first: added again on top, each would run once more per press (e.g. a toggle undoing itself).
     /// </summary>
     protected virtual void OnEnable()
     {

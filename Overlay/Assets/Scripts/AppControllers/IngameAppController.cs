@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using static GlobalInputSystem;
 using DeviceType = GlobalInputSystem.DeviceType;
@@ -6,6 +7,8 @@ using KeyCode = SharpHook.Data.KeyCode;
 public class IngameAppController : AppController
 {
     public static IngameAppController Instance { get; private set; }
+
+    private bool helpersVisible = true;
 
     /// <summary>
     /// Registers the singleton instance and wires toggle listeners.
@@ -48,6 +51,24 @@ public class IngameAppController : AppController
             InputState.Pressed,
             (self) => ToggleApp<MatchPanel>()
         );
+        AddInputCmd(
+            DeviceType.Keyboard, (uint)KeyCode.VcF7,
+            InputState.Pressed,
+            (self) => ToggleHelpers()
+        );
+
+        return;
+    }
+
+    /// <summary>
+    /// Shows or hides the helpers of every canvas at once, the inactive ones included.
+    /// </summary>
+    private void ToggleHelpers()
+    {
+        helpersVisible = !helpersVisible;
+
+        foreach (var canvas in apps.OfType<DrawableCanvas>())
+            canvas.Helper.gameObject.SetActive(helpersVisible);
 
         return;
     }
