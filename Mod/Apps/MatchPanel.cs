@@ -148,13 +148,29 @@ public class IngameTeamBoard : UIElement
 }
 
 /// <summary>
-/// A player in a team board.
+/// A player in a team board. Clicking it copies the player's name.
 /// </summary>
 public class IngameTeamBoard_Player : UIElement
 {
     public TextMeshProUGUI nameText;
     public RawImage factionSymbol;
     public RawImage heroPortrait;
+
+    /// <summary>
+    /// Makes a click on the plate copy the player's name.
+    /// </summary>
+    public override void Initialize()
+    {
+        var clickHandler = GameObject.GetComponent<ClickHandler>() ?? GameObject.AddComponent<ClickHandler>(); // A cloned plate has its prototype's.
+        clickHandler.Clicked = CopyName;
+
+        return;
+    }
+
+    /// <summary>
+    /// Copies the player's name to the clipboard.
+    /// </summary>
+    private void CopyName() => GUIUtility.systemCopyBuffer = nameText.text;
 
     /// <summary>
     /// Shows the player. An unknown faction or hero has no image.

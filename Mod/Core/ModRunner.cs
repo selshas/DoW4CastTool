@@ -4,8 +4,8 @@ using UnityEngine;
 namespace DoW4CastTool.Mod;
 
 /// <summary>
-/// The mod's only MonoBehaviour: passes Unity's frame updates and IMGUI events to the core, which is plain C#.
-/// (IL2CPP injection takes no generic base class and no serialized field, so nothing else of the mod is a MonoBehaviour.)
+/// Passes Unity's frame updates and IMGUI events to the core, which is plain C#.
+/// (IL2CPP injection takes no generic base class and no serialized field, so the mod's only other MonoBehaviour is ClickHandler.)
 /// </summary>
 public class ModRunner : MonoBehaviour
 {

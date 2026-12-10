@@ -22,6 +22,7 @@ public class Plugin : BasePlugin
     {
         Logger = Log;
         ModConfig.Load(Config);
+        ClickHandler.Register();
 
         ModRunner.Core = new ModCore(new List<ModFunction>
         {
