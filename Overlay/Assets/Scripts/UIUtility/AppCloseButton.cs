@@ -4,25 +4,45 @@ using UnityEngine.EventSystems;
 /// <summary>
 /// Quits the application once the left mouse button has been held on this UI element for HoldDuration seconds. The gauge shows the
 /// hold as it goes (0 ~ 1), and empties when the button is released or the pointer leaves before the end.
+/// The element stays at IdleAlpha until the pointer hovers it.
 /// Needs a raycast target on this object (e.g. the button's Image): the overlay takes clicks only over UI it hits (see ApplicationSetup).
 /// </summary>
-public class AppCloseButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+[RequireComponent(typeof(CanvasGroup))]
+public class AppCloseButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
     public RingGauge Gauge;
     public float HoldDuration = 2.0f; // Seconds.
+
+    [Range(0.0f, 1.0f)]
+    public float IdleAlpha = 0.25f;
+
+    private CanvasGroup canvasGroup;
 
     private bool holding;
     private float heldTime;
 
     /// <summary>
-    /// Starts with an empty gauge. An unassigned gauge throws: the scene is broken.
+    /// Starts faded, with an empty gauge. An unassigned gauge throws: the scene is broken.
     /// </summary>
     private void Awake()
     {
         if (Gauge == null)
             throw new MissingReferenceException($"[{nameof(AppCloseButton)}] No gauge assigned on '{name}'.");
 
+        canvasGroup = GetComponent<CanvasGroup>();
+        canvasGroup.alpha = IdleAlpha;
+
         ResetHold();
+
+        return;
+    }
+
+    /// <summary>
+    /// Shows the element fully while the pointer hovers it.
+    /// </summary>
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        canvasGroup.alpha = 1.0f;
 
         return;
     }
@@ -52,10 +72,11 @@ public class AppCloseButton : MonoBehaviour, IPointerDownHandler, IPointerUpHand
     }
 
     /// <summary>
-    /// Cancels the hold when the pointer leaves the element.
+    /// Fades the element and cancels the hold when the pointer leaves it.
     /// </summary>
     public void OnPointerExit(PointerEventData eventData)
     {
+        canvasGroup.alpha = IdleAlpha;
         ResetHold();
 
         return;
@@ -79,10 +100,11 @@ public class AppCloseButton : MonoBehaviour, IPointerDownHandler, IPointerUpHand
     }
 
     /// <summary>
-    /// Cancels a hold when the element is hidden.
+    /// Fades the element and cancels a hold when it is hidden.
     /// </summary>
     private void OnDisable()
     {
+        canvasGroup.alpha = IdleAlpha;
         ResetHold();
 
         return;
