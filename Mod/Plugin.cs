@@ -27,6 +27,7 @@ public class Plugin : BasePlugin
         ModRunner.Core = new ModCore(new List<ModFunction>
         {
             new OverlayUI(),
+            new ReplayControl(),
         });
         AddComponent<ModRunner>();
 

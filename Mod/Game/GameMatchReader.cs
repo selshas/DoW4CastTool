@@ -21,6 +21,11 @@ public static class GameMatchReader
     public static KingArt.GameLib.Game Game => ModelInstanceVfxController.Game; // The game's own shortcut to it.
 
     /// <summary>
+    /// Returns whether a replay is being played, not a match.
+    /// </summary>
+    public static bool IsReplay => Game?._state is GameState.Replay or GameState.ReplayPlaying;
+
+    /// <summary>
     /// Returns the running battle's identity, or zero while none is running and ready to be read. A finished one
     /// runs until the game is left to the lobby: it can still be watched.
     /// </summary>
