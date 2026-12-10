@@ -3460,6 +3460,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1445708262006470984, guid: 712b6654ea38b2e4faf238720ec468d3, type: 3}
+      propertyPath: ScreenCanvas
+      value: 
+      objectReference: {fileID: 506122877}
     - target: {fileID: 1967936133302566224, guid: 712b6654ea38b2e4faf238720ec468d3, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
