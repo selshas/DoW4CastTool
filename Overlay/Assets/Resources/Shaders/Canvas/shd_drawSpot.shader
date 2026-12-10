@@ -5,6 +5,7 @@ Shader "Canvas/shd_drawSpot"
         _MainTex ("Texture", 2D) = "white" {}
         _Color("Color", Color) = (1,1,1,1)
         _CursorPos("Cursor Pos", Vector) = (0, 0, 0)
+        _Radius("Radius", Float) = 4
     }
     SubShader
     {
@@ -35,6 +36,7 @@ Shader "Canvas/shd_drawSpot"
             float4 _MainTex_ST;
 
             float3 _CursorPos;
+            float _Radius;
             float4 _Color;
 
             v2f vert (appdata v)
@@ -47,7 +49,7 @@ Shader "Canvas/shd_drawSpot"
             fixed4 frag(v2f i) : SV_Target
             {
                 float2 fragPos = i.vertex;
-                if (abs(length(fragPos - _CursorPos.xy)) < 4.0f)
+                if (abs(length(fragPos - _CursorPos.xy)) < _Radius)
                 {
                     return _Color;
                 }

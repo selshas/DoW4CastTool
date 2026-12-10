@@ -4,6 +4,7 @@ Shader "Canvas/shd_eraser"
     {
         _MainTex ("Texture", 2D) = "white" {}
         _CursorPos("Cursor Pos", Vector) = (0, 0, 0)
+        _Radius("Radius", Float) = 32
     }
     SubShader
     {
@@ -32,6 +33,7 @@ Shader "Canvas/shd_eraser"
             float4 _MainTex_ST;
 
             float3 _CursorPos;
+            float _Radius;
 
             v2f vert (appdata v)
             {
@@ -43,7 +45,7 @@ Shader "Canvas/shd_eraser"
             fixed4 frag(v2f i) : SV_Target
             {
                 float2 fragPos = i.vertex;
-                if (abs(length(fragPos - _CursorPos.xy)) > 32.0f)
+                if (abs(length(fragPos - _CursorPos.xy)) > _Radius)
                 {
                     discard;
                 }
