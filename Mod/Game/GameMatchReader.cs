@@ -21,8 +21,8 @@ public static class GameMatchReader
     public static KingArt.GameLib.Game Game => ModelInstanceVfxController.Game; // The game's own shortcut to it.
 
     /// <summary>
-    /// Returns the running battle's identity, or zero while none is running and ready to be read. A finished one, whose result is
-    /// being shown, is not running.
+    /// Returns the running battle's identity, or zero while none is running and ready to be read. A finished one
+    /// runs until the game is left to the lobby: it can still be watched.
     /// </summary>
     public static IntPtr FindBattle()
     {
@@ -31,7 +31,7 @@ public static class GameMatchReader
             return IntPtr.Zero;
 
         var battleView = game.BattleView;
-        if (battleView == null || !battleView.SystemActorsReady || battleView.GameFinished)
+        if (battleView == null || !battleView.SystemActorsReady)
             return IntPtr.Zero;
 
         return battleView.Pointer;
