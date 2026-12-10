@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>DoW4CastTool.Mod</AssemblyName>
+    <RootNamespace>DoW4CastTool.Mod</RootNamespace>
+    <Version>0.2.0</Version>
+    <LangVersion>latest</LangVersion>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+
+    <!-- The game's folder, holding DawnOfWar4.exe. Another location: dotnet build -p:GameDir={PATH} -->
+    <GameDir Condition="'$(GameDir)' == ''">S:\SteamLibrary\steamapps\common\Tischplatte\DawnOfWar4</GameDir>
+    <InteropDir>$(GameDir)\BepInEx\interop</InteropDir>
+  </PropertyGroup>
+
+  <!-- The loader and the game's assemblies: provided by the game's folder at runtime, so none is copied to the output. -->
+  <ItemGroup>
+    <Reference Include="$(GameDir)\BepInEx\core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(GameDir)\BepInEx\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(GameDir)\BepInEx\core\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.AssetBundleModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
+  </ItemGroup>
+
+</Project>

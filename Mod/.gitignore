@@ -1,0 +1,5 @@
+bin/
+obj/
+
+# Built by the Overlay project's menu: Tools > Export Mod Bundle.
+/Bundle/

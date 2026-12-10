@@ -1,0 +1,36 @@
+using System.Collections.Generic;
+using BepInEx;
+using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
+
+namespace DoW4CastTool.Mod;
+
+/// <summary>
+/// The mod's entry point, loaded by BepInEx at the game's start: sets the core up, and starts the runner which drives it.
+/// </summary>
+[BepInPlugin(Guid, "DoW4 Cast Tool", "0.2.0")]
+public class Plugin : BasePlugin
+{
+    private const string Guid = "dow4casttool.mod"; // Also names the config file (see ModConfig).
+
+    public static ManualLogSource Logger { get; private set; }
+
+    /// <summary>
+    /// Creates the core with its functions, and its runner. The mod stays off until the toggle key is pressed.
+    /// </summary>
+    public override void Load()
+    {
+        Logger = Log;
+        ModConfig.Load(Config);
+
+        ModRunner.Core = new ModCore(new List<ModFunction>
+        {
+            new OverlayUI(),
+        });
+        AddComponent<ModRunner>();
+
+        Log.LogInfo($"Loaded. Press {ModConfig.ToggleKey} to toggle.");
+
+        return;
+    }
+}
