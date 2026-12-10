@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class IngameTeamBoard_Player : MonoBehaviour, IPointerClickHandler
+public class IngameTeamBoard_Player : MonoBehaviour
 {
     public int PlayerIndex 
     {
@@ -51,19 +51,4 @@ public class IngameTeamBoard_Player : MonoBehaviour, IPointerClickHandler
         return;
     }
 
-    /// <summary>
-    /// Toggles dark-greyscale dim on left click.
-    /// </summary>
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        if (eventData.button != PointerEventData.InputButton.Left)
-            return;
-
-        greyscaleEffector.enabled = !greyscaleEffector.enabled;
-
-        if (teamBoard != null)
-            teamBoard.EvaluateDimState();
-
-        return;
-    }
-}
+} // end of class

@@ -12,6 +12,12 @@ set "INSTALL_DIR=%GAME_DIR%\BepInEx\plugins\DoW4CastTool"
 dotnet build DoW4CastTool.Mod.csproj -c Release "-p:GameDir=%GAME_DIR%" -o bin\publish
 if %ERRORLEVEL% NEQ 0 goto :failed
 
+REM The files the mod reads: the factions' symbols and the placeholder image.
+for %%F in (Content Shared) do (
+    robocopy "..\%%F" "%INSTALL_DIR%\%%F" Symbol.png NotFound.png /s /njh /njs /ndl /nfl /np
+    if errorlevel 8 goto :failed
+)
+
 if not exist "%INSTALL_DIR%" mkdir "%INSTALL_DIR%"
 copy /y "bin\publish\DoW4CastTool.Mod.dll" "%INSTALL_DIR%\"
 if %ERRORLEVEL% NEQ 0 goto :failed

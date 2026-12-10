@@ -8,6 +8,8 @@ namespace DoW4CastTool.Mod;
 /// </summary>
 public abstract class UIElement
 {
+    public UIBinder Binder { get; internal set; } // The UI the element belongs to.
+
     public Transform Transform { get; internal set; } // The object the script was on.
     public GameObject GameObject => Transform.gameObject;
 

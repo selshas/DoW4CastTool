@@ -1,3 +1,5 @@
+using UnityEngine.InputSystem;
+
 namespace DoW4CastTool.Mod;
 
 /// <summary>
@@ -12,6 +14,19 @@ public class ScreenCanvas : DrawableCanvas
     {
         base.OnActivated();
         Clear();
+
+        return;
+    }
+
+    /// <summary>
+    /// The middle button clears the canvas.
+    /// </summary>
+    public override void Update()
+    {
+        base.Update();
+
+        if (Mouse.current.middleButton.wasPressedThisFrame)
+            Clear();
 
         return;
     }

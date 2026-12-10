@@ -131,4 +131,5 @@ public class GridLayoutGroupExt : GridLayoutGroup
 
         return;
     }
-}
+
+} // end of class

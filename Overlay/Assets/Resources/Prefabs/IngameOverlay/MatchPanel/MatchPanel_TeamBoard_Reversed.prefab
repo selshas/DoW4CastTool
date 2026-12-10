@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 73787815197329285, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_ReverseArrangement
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 263507485353801306, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -312,6 +316,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3127345563496671434, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_ReverseArrangement
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3171480210157963677, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -548,6 +556,10 @@ PrefabInstance:
       propertyPath: m_ReverseArrangement
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 6909659982530303695, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_ReverseArrangement
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7072916730854507196, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_Padding.m_Left
       value: 24
@@ -557,6 +569,10 @@ PrefabInstance:
       value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 7072916730854507196, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
+      propertyPath: m_ReverseArrangement
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7185955433157357841, guid: a60ed23e1a36813409b7535b4d655120, type: 3}
       propertyPath: m_ReverseArrangement
       value: 1
       objectReference: {fileID: 0}

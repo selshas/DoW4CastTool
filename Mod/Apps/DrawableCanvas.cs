@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -13,7 +15,9 @@ public abstract class DrawableCanvas : UtilityAppBase
     private const float PenRadius = 4.0f;
     private const float EraserRadius = 32.0f;
 
-    private static readonly Color PenColor = Color.red; // Until the matches and their player colours arrive (Step 3).
+    private const int PenColorKeyCount = 6; // Keys 1 ~ 6 pick the pen colours.
+
+    public Helper Helper;
 
     public RectTransform Transform_TargetCanvas;
     public RectTransform ChunksRoot;
@@ -29,8 +33,11 @@ public abstract class DrawableCanvas : UtilityAppBase
 
     private Vector2 cursorPos_prev;
 
+    private Color penColor;
+    private int penColorIndex; // Of the pen colours.
+
     /// <summary>
-    /// Makes the chunks' container cover the drawable area, and the cursor ring the pen's colour.
+    /// Makes the chunks' container cover the drawable area, and follows the match.
     /// </summary>
     public override void Initialize()
     {
@@ -41,7 +48,9 @@ public abstract class DrawableCanvas : UtilityAppBase
         ChunksRoot.offsetMin = Vector2.zero;
         ChunksRoot.offsetMax = Vector2.zero;
 
-        RawImage_EmulatedCursor.color = PenColor;
+        LoadMatch(MatchDataManager.MatchData);
+        MatchDataManager.MatchDataChanged += LoadMatch;
+        MatchDataManager.PlayerColorsChanged += _ => SelectPenColor(penColorIndex);
 
         return;
     }
@@ -57,7 +66,7 @@ public abstract class DrawableCanvas : UtilityAppBase
     public void Clear() => chunkedCanvas?.Clear();
 
     /// <summary>
-    /// Moves the cursor ring, and draws or erases from the previous frame's cursor to this frame's.
+    /// Moves the cursor ring, draws or erases from the previous frame's cursor to this frame's, and handles the keys.
     /// </summary>
     public override void Update()
     {
@@ -69,12 +78,101 @@ public abstract class DrawableCanvas : UtilityAppBase
         RawImage_EmulatedCursor.transform.position = cursorPos;
         RawImage_EmulatedCursor.gameObject.SetActive(IsInsideCanvas(cursorPos));
 
-        if (mouse.leftButton.isPressed)
-            DrawLine(cursorPos_prev, cursorPos, PenRadius, Mat_DrawSpot, PenColor);
-        else if (mouse.rightButton.isPressed)
+        if (mouse.leftButton.isPressed && InputGate.AllowsDrawing)
+            DrawLine(cursorPos_prev, cursorPos, PenRadius, Mat_DrawSpot, penColor);
+        else if (mouse.rightButton.isPressed && InputGate.AllowsErasing)
             DrawLine(cursorPos_prev, cursorPos, EraserRadius, Mat_EraseSpot, Color.clear);
 
         cursorPos_prev = cursorPos;
+
+        if (!ConfigWindow.IsTyping)
+            HandleKeys(Keyboard.current);
+
+        return;
+    }
+
+    /// <summary>
+    /// The pen's palette: the colours of the match's players, the teams taking turns (T1P1, T2P1, T1P2, T2P2...). Each colour once, at most
+    /// one per pen colour key. Empty without a match.
+    /// </summary>
+    public static List<Color> GetPenColors()
+    {
+        var colors = new List<Color>();
+        if (!MatchDataManager.HasMatch)
+            return colors;
+
+        var teams = MatchDataManager.MatchData.Teams;
+        var turnCount = teams.Max(team => team.Players.Count);
+        for (var turn = 0; turn < turnCount; turn++)
+        {
+            foreach (var team in teams.Where(team => turn < team.Players.Count))
+                colors.Add(team.Players[turn].Color);
+        }
+
+        return colors
+            .Distinct()
+            .Take(PenColorKeyCount)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Handles the keys: the pen colours, and clearing.
+    /// </summary>
+    private void HandleKeys(Keyboard keyboard)
+    {
+        if (keyboard.deleteKey.wasPressedThisFrame)
+            Clear();
+
+        if (keyboard.digit1Key.wasPressedThisFrame)
+            SelectPenColor(0);
+        if (keyboard.digit2Key.wasPressedThisFrame)
+            SelectPenColor(1);
+        if (keyboard.digit3Key.wasPressedThisFrame)
+            SelectPenColor(2);
+        if (keyboard.digit4Key.wasPressedThisFrame)
+            SelectPenColor(3);
+        if (keyboard.digit5Key.wasPressedThisFrame)
+            SelectPenColor(4);
+        if (keyboard.digit6Key.wasPressedThisFrame)
+            SelectPenColor(5);
+
+        return;
+    }
+
+    /// <summary>
+    /// Picks the pen colour of the index (key 1 is 0). Nothing when the match has fewer colours.
+    /// </summary>
+    private void SelectPenColor(int index)
+    {
+        var penColors = GetPenColors();
+        if (index >= penColors.Count)
+            return;
+
+        penColorIndex = index;
+        SetPenColor(penColors[index]);
+
+        return;
+    }
+
+    /// <summary>
+    /// Sets the pen's colour, and the cursor ring's.
+    /// </summary>
+    private void SetPenColor(Color color)
+    {
+        penColor = color;
+        RawImage_EmulatedCursor.color = color;
+
+        return;
+    }
+
+    /// <summary>
+    /// Starts the new match: clears the previous one's drawings, and takes the first colour of the new palette.
+    /// </summary>
+    private void LoadMatch(MatchData matchData)
+    {
+        Clear();
+        SetPenColor(Color.white); // Without a match there are no player colours.
+        SelectPenColor(0);
 
         return;
     }
@@ -98,11 +196,11 @@ public abstract class DrawableCanvas : UtilityAppBase
 
     /// <summary>
     /// Draws spots of the material along the line of screen positions, close enough to look continuous.
-    /// Nothing while the cursor is over another element of the UI.
+    /// Nothing without a battle.
     /// </summary>
     private void DrawLine(Vector2 from, Vector2 to, float radius, Material material, Color color)
     {
-        if (!InputGate.IsOnBlocker(to))
+        if (!MatchDataManager.IsBattleRunning)
             return;
 
         var scaledRadius = radius * rootCanvas.scaleFactor;

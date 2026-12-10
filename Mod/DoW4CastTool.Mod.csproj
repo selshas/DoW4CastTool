@@ -4,7 +4,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>DoW4CastTool.Mod</AssemblyName>
     <RootNamespace>DoW4CastTool.Mod</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <LangVersion>latest</LangVersion>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
 
@@ -23,8 +23,22 @@
     <Reference Include="$(InteropDir)\UnityEngine.AssetBundleModule.dll" Private="false" />
     <Reference Include="$(InteropDir)\UnityEngine.UI.dll" Private="false" />
     <Reference Include="$(InteropDir)\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.IMGUIModule.dll" Private="false" />
     <Reference Include="$(InteropDir)\Unity.InputSystem.dll" Private="false" />
     <Reference Include="$(InteropDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.ImageConversionModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Unity.TextMeshPro.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- The game's own assemblies, to read the match and the map (Game/). -->
+  <ItemGroup>
+    <Reference Include="$(InteropDir)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Dow4.*.dll" Private="false" />
+    <Reference Include="$(InteropDir)\KingArt.*.Public.dll" Private="false" />
+    <Reference Include="$(InteropDir)\KingArt.localization.Internal.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Il2CppSystem.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Unity.Addressables.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Unity.ResourceManager.dll" Private="false" />
   </ItemGroup>
 
 </Project>

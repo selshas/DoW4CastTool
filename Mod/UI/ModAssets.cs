@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using Il2CppInterop.Runtime;
@@ -38,6 +39,25 @@ public static class ModAssets
         asset.hideFlags = HideFlags.DontUnloadUnusedAsset;
 
         return Activator.CreateInstance(type, asset.Pointer); // The asset, seen as the type (LoadAsset returns a plain Object).
+    }
+
+    /// <summary>
+    /// Loads the sprites of a sprite sheet of the bundle.
+    /// </summary>
+    public static List<Sprite> LoadSprites(string path)
+    {
+        if (bundle == null)
+            bundle = LoadBundle();
+
+        var sprites = new List<Sprite>();
+        var request = bundle.LoadAssetWithSubAssetsAsync(path, Il2CppType.Of<Sprite>()); // The game has no synchronous one: the next line waits for it.
+        foreach (var asset in request.allAssets)
+        {
+            asset.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            sprites.Add(asset.Cast<Sprite>());
+        }
+
+        return sprites;
     }
 
     /// <summary>

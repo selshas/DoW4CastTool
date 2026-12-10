@@ -13130,6 +13130,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1631292543}
     m_Modifications:
+    - target: {fileID: 1523871979472663323, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -1823362597, guid: f40d3e20a93756f449aab02524f52cec, type: 3}
     - target: {fileID: 1624584367453716490, guid: 9896de964eee3d64e8a5e5b20bf29555, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

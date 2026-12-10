@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace DoW4CastTool.Mod;
@@ -11,6 +12,9 @@ namespace DoW4CastTool.Mod;
 /// </summary>
 public class IngameAppController : UIElement
 {
+    private const float ToggleOnAlpha = 1.0f;
+    private const float ToggleOffAlpha = 0.4f;
+
     public List<UtilityAppBase> apps;
     public RectTransform appTogglesRoot;
 
@@ -25,9 +29,13 @@ public class IngameAppController : UIElement
         for (var i = 0; i < apps.Count; i++)
         {
             var app = apps[i];
-            toggles[i].SetIsOnWithoutNotify(app.IsActive);
+            toggles[i].gameObject.AddComponent<CanvasGroup>();
+            ShowState(toggles[i], app.IsActive);
             toggles[i].onValueChanged.AddListener((Action<bool>)(active => SetAppActive(app, active)));
         }
+
+        ModConfig.HelpersVisible.SettingChanged += OnHelpersVisibleChanged;
+        ShowHelpers();
 
         return;
     }
@@ -39,6 +47,8 @@ public class IngameAppController : UIElement
     {
         foreach (var canvas in apps.OfType<DrawableCanvas>())
             canvas.InputGate = inputGate;
+
+        inputGate.DrawSurface = apps.OfType<MinimapCanvas>().First().Transform_TargetCanvas;
 
         return;
     }
@@ -54,6 +64,10 @@ public class IngameAppController : UIElement
             ToggleApp<MinimapCanvas>();
         if (ModConfig.MatchPanelKey.IsPressed())
             ToggleApp<MatchPanel>();
+        if (ModConfig.HelpersKey.IsPressed())
+            ModConfig.HelpersVisible.Value = !ModConfig.HelpersVisible.Value;
+        if (Keyboard.current.tabKey.wasPressedThisFrame && !ConfigWindow.IsTyping)
+            SwitchCanvas();
 
         foreach (var app in apps.Where(app => app.IsActive))
             app.Update();
@@ -71,12 +85,13 @@ public class IngameAppController : UIElement
     /// Shows the app of the type if hidden, hides it if shown.
     /// </summary>
     public void ToggleApp<T>() where T : UtilityAppBase
-    {
-        var app = apps.OfType<T>().First();
-        SetAppActive(app, !app.IsActive);
+        => SetAppActive<T>(!IsAnyActive<T>());
 
-        return;
-    }
+    /// <summary>
+    /// Shows or hides the app of the type.
+    /// </summary>
+    public void SetAppActive<T>(bool active) where T : UtilityAppBase
+        => SetAppActive(apps.OfType<T>().First(), active);
 
     /// <summary>
     /// Shows or hides the app, its toggle following. Showing it hides the others of its exclusion group.
@@ -84,7 +99,7 @@ public class IngameAppController : UIElement
     private void SetAppActive(UtilityAppBase app, bool active)
     {
         app.GameObject.SetActive(active);
-        toggles[apps.IndexOf(app)].SetIsOnWithoutNotify(active);
+        ShowState(toggles[apps.IndexOf(app)], active);
         if (!active)
             return;
 
@@ -95,6 +110,48 @@ public class IngameAppController : UIElement
 
         foreach (var other in apps.Where(other => (other != app) && (other.ExclusionGroup == app.ExclusionGroup)))
             SetAppActive(other, false);
+
+        return;
+    }
+
+    /// <summary>
+    /// Shows on the toggle whether its app is on.
+    /// </summary>
+    private static void ShowState(Toggle toggle, bool isOn)
+    {
+        toggle.SetIsOnWithoutNotify(isOn);
+        toggle.GetComponent<CanvasGroup>().alpha = (isOn)
+            ? ToggleOnAlpha
+            : ToggleOffAlpha;
+
+        return;
+    }
+
+    /// <summary>
+    /// Switches between the two canvases. Nothing while neither is shown.
+    /// </summary>
+    private void SwitchCanvas()
+    {
+        if (IsAnyActive<ScreenCanvas>())
+            SetAppActive<MinimapCanvas>(true);
+        else if (IsAnyActive<MinimapCanvas>())
+            SetAppActive<ScreenCanvas>(true);
+
+        return;
+    }
+
+    /// <summary>
+    /// Shows or hides the helpers as changed in the configuration.
+    /// </summary>
+    private void OnHelpersVisibleChanged(object sender, EventArgs arguments) => ShowHelpers();
+
+    /// <summary>
+    /// Shows or hides the helpers of every canvas at once, as configured.
+    /// </summary>
+    private void ShowHelpers()
+    {
+        foreach (var canvas in apps.OfType<DrawableCanvas>())
+            canvas.Helper.GameObject.SetActive(ModConfig.HelpersVisible.Value);
 
         return;
     }

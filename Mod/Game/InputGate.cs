@@ -1,32 +1,71 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
+using KingArt.UI.Views;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace DoW4CastTool.Mod;
 
 /// <summary>
-/// Keeps the left and right mouse buttons from the game while the mod uses them: disables the game's input actions bound to them.
-/// The rest of the input (e.g. the camera's keys and wheel) still reaches the game. The buttons can still be read from Mouse.current.
-/// The UI's own click actions stay enabled, so the mod's UI takes clicks.
+/// Keeps the input the canvases use from the game while the mod uses it: disables the game's input actions bound to it.
+/// The rest of the input (e.g. the camera's keys and wheel) still reaches the game, and so does the left button (the pen) pressed on the game's UI
+/// (e.g. its minimap). The right button (the eraser) is the canvases' everywhere. The kept input can still be read from the devices.
+/// The UI's own left click action stays enabled, so the mod's UI takes clicks.
 /// </summary>
 public class InputGate
 {
-    private readonly GameObject blocker; // Transparent, behind the rest of the mod's UI: clicks stop here instead of at the game's UI.
-    private readonly List<InputAction> blockedActions = new List<InputAction>();
+    // The kept keys, by the Input System's names.
+    private static readonly HashSet<string> KeyboardControls = new HashSet<string> { "1", "2", "3", "4", "5", "6", "tab", "delete" };
+
+    // What the cursor is on.
+    private enum CursorPlace
+    {
+        Field, // Nothing but the battlefield, or a canvas to draw on.
+        ModUI,
+        OtherUI, // The game's, or the configuration window.
+    }
+
+    private const float ScreenCoverRatio = 0.9f; // Of the screen on both axes. A larger object is a cover, not an element of the game's UI.
+
+    private readonly Transform uiRoot;
+    private readonly Image blocker; // Transparent, behind the rest of the mod's UI: clicks stop here instead of at the game's UI.
+
+    private readonly ActionBlocker keyBlocker = new ActionBlocker(
+        control => control.device.TryCast<Keyboard>() != null && KeyboardControls.Contains(control.name), true);
+    private readonly ActionBlocker penBlocker = new ActionBlocker(
+        control => control.device.TryCast<Mouse>() != null && control.name == "leftButton", true);
+    private readonly ActionBlocker eraserBlocker = new ActionBlocker(
+        control => control.device.TryCast<Mouse>() != null && control.name == "rightButton", false);
+
+    private readonly HashSet<string> loggedElements = new HashSet<string>();
 
     private bool closed;
+    private CursorPlace place; // Kept while the left button is held: a press belongs to where it began.
+
+    /// <summary>
+    /// The opaque canvas: drawn on even where it covers the game's UI.
+    /// </summary>
+    public Transform DrawSurface { get; set; }
+
+    /// <summary>
+    /// Returns whether the pen may draw: not on a UI.
+    /// </summary>
+    public bool AllowsDrawing => closed && place == CursorPlace.Field;
+
+    /// <summary>
+    /// Returns whether the eraser may erase: on a UI too.
+    /// </summary>
+    public bool AllowsErasing => closed;
 
     public InputGate(Transform uiRoot)
     {
-        var image = new GameObject("ClickBlocker").AddComponent<Image>();
-        image.color = Color.clear;
+        this.uiRoot = uiRoot;
 
-        var rectTransform = image.rectTransform;
+        blocker = new GameObject("ClickBlocker").AddComponent<Image>();
+        blocker.color = Color.clear;
+        blocker.raycastTarget = false;
+
+        var rectTransform = blocker.rectTransform;
         rectTransform.SetParent(uiRoot, false);
         rectTransform.SetAsFirstSibling();
         rectTransform.anchorMin = Vector2.zero;
@@ -34,108 +73,94 @@ public class InputGate
         rectTransform.offsetMin = Vector2.zero;
         rectTransform.offsetMax = Vector2.zero;
 
-        blocker = image.gameObject;
-        blocker.SetActive(false);
+        blocker.gameObject.SetActive(false);
 
         return;
     }
 
     /// <summary>
-    /// Closes or opens the gate. Nothing when it already is.
+    /// Closes or opens the gate. Called each frame: while closed, it follows the cursor onto the game's UI and off it.
     /// </summary>
-    public void SetClosed(bool closed)
+    public void Update(bool closed)
     {
-        if (this.closed == closed)
-            return;
-
-        this.closed = closed;
-        blocker.SetActive(closed);
-        if (closed)
-            DisableGameActions();
-        else
-            EnableGameActions();
-
-        return;
-    }
-
-    /// <summary>
-    /// Returns whether a click at the screen position hits the blocker: no element of the mod's UI is over it.
-    /// </summary>
-    public bool IsOnBlocker(Vector2 screenPos)
-    {
-        var eventSystem = EventSystem.current;
-        if (eventSystem == null)
-            return true;
-
-        var pointer = new PointerEventData(eventSystem)
+        if (this.closed != closed)
         {
-            position = screenPos,
-        };
-        var results = new Il2CppSystem.Collections.Generic.List<RaycastResult>();
-        eventSystem.RaycastAll(pointer, results); // The topmost first.
-
-        return (results.Count > 0) && (results[0].gameObject == blocker);
-    }
-
-    /// <summary>
-    /// Disables the game's enabled actions on the mouse buttons.
-    /// </summary>
-    private void DisableGameActions()
-    {
-        var uiActions = GetUIClickActions();
-        foreach (var action in InputSystem.ListEnabledActions())
-        {
-            if (IsOnMouseButton(action) && !uiActions.Contains(action.Pointer))
-                blockedActions.Add(action);
+            this.closed = closed;
+            place = CursorPlace.Field;
+            blocker.gameObject.SetActive(closed);
         }
 
-        blockedActions.ForEach(action => action.Disable());
+        var mouse = Mouse.current;
+        if (closed && !mouse.leftButton.isPressed)
+            place = FindPlace(mouse.position.ReadValue());
+
+        // The configuration window keeps its input from the game by itself.
+        // The eraser comes after the pen: an action on both buttons, given back for the pen, is still kept for the eraser.
+        blocker.raycastTarget = closed && place != CursorPlace.OtherUI;
+        penBlocker.SetBlocked(blocker.raycastTarget);
+        eraserBlocker.SetBlocked(closed && !ConfigWindow.HasCursor);
+        keyBlocker.SetBlocked(closed && !ConfigWindow.IsTyping);
 
         return;
     }
 
     /// <summary>
-    /// Enables the disabled actions again.
+    /// Finds what the screen position is on.
     /// </summary>
-    private void EnableGameActions()
+    private CursorPlace FindPlace(Vector2 screenPos)
     {
-        blockedActions.ForEach(action => action.Enable());
-        blockedActions.Clear();
+        if (ConfigWindow.HasCursor)
+            return CursorPlace.OtherUI; // The window keeps the mouse from the game by itself.
 
-        return;
-    }
-
-    /// <summary>
-    /// Returns whether the action is bound to the left or right mouse button, alone or with others (e.g. in a key combination).
-    /// </summary>
-    private static bool IsOnMouseButton(InputAction action)
-    {
-        var controls = action.controls;
-        for (var i = 0; i < controls.Count; i++)
+        var hits = UIPointer.Raycast(screenPos); // The topmost first.
+        for (var i = 0; i < hits.Count; i++)
         {
-            var control = controls[i];
-            if (control.device.TryCast<Mouse>() == null)
+            var transform = hits[i].gameObject.transform;
+            if (transform == blocker.transform)
+                continue;
+            if (transform.IsChildOf(DrawSurface))
+                return CursorPlace.Field;
+            if (transform.IsChildOf(uiRoot))
+                return CursorPlace.ModUI;
+            if (!IsGameUIElement(transform))
                 continue;
 
-            if (control.name == "leftButton" || control.name == "rightButton")
-                return true;
+            LogElement(transform);
+
+            return CursorPlace.OtherUI;
         }
 
-        return false;
+        return CursorPlace.Field;
     }
 
     /// <summary>
-    /// Returns the click actions of the game's UI, by their native pointers. Empty when the UI does not use the Input System's module.
+    /// Logs the element of the game's UI the pen gives way to, once each.
     /// </summary>
-    private static List<IntPtr> GetUIClickActions()
+    private void LogElement(Transform element)
     {
-        var inputModule = EventSystem.current?.currentInputModule?.TryCast<InputSystemUIInputModule>();
-        if (inputModule == null)
-            return new List<IntPtr>();
+        var path = element.name;
+        for (var parent = element.parent; parent != null; parent = parent.parent)
+            path = $"{parent.name}/{path}";
 
-        return new[] { inputModule.leftClick, inputModule.rightClick }
-            .Where(reference => reference != null && reference.action != null)
-            .Select(reference => reference.action.Pointer)
-            .ToList();
+        if (loggedElements.Add(path))
+            Plugin.Logger.LogInfo($"The pen gives way to the game's UI: {path}");
+
+        return;
+    }
+
+    /// <summary>
+    /// Returns whether the object hit is an element of the game's UI: not an object of the world, nor an icon over one (e.g. a squad's),
+    /// nor a cover of the whole screen.
+    /// </summary>
+    private static bool IsGameUIElement(Transform transform)
+    {
+        var graphic = transform.GetComponent<Graphic>();
+        if (graphic == null || transform.GetComponentInParent<DynamicOverheadInfoWindowView>(true) != null)
+            return false;
+
+        var size = graphic.rectTransform.rect.size;
+        var screenSize = graphic.canvas.rootCanvas.GetComponent<RectTransform>().rect.size * ScreenCoverRatio;
+
+        return (size.x < screenSize.x) || (size.y < screenSize.y);
     }
 }
