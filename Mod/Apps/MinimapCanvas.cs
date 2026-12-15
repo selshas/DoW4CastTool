@@ -48,6 +48,7 @@ public class MinimapCanvas : DrawableCanvas
         background = new MinimapBackground(RawImg_MinimapCanvas_Background);
         entities = new MinimapCanvasEntities(Transform_TargetCanvas, StartPointsRoot.parent);
         Filter.Connect(this);
+        Transform.Find("Root/ClearButton").gameObject.AddComponent<ClickHandler>().Clicked = Clear;
         MatchDataManager.MatchDataChanged += ShowGameMode;
         MatchDataManager.PlayerColorsChanged += _ => ShowStartPointColors();
         MatchDataManager.MapDataChanged += ShowMap;
