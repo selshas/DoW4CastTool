@@ -13,6 +13,7 @@ public static class ModConfig
     public static ConfigEntry<bool> AutoTitle { get; private set; }
     public static ConfigEntry<string> CustomTitle { get; private set; }
 
+    public static ConfigEntry<bool> AppPanelVisible { get; private set; }
     public static Hotkey ScreenCanvasKey { get; private set; }
     public static Hotkey MinimapCanvasKey { get; private set; }
     public static Hotkey MatchPanelKey { get; private set; }
@@ -34,6 +35,7 @@ public static class ModConfig
         AutoTitle = config.Bind("Match", "AutoTitle", true, "Titles the match by the map's name.");
         CustomTitle = config.Bind("Match", "CustomTitle", "", "The match's title when it is not automatic.");
 
+        AppPanelVisible = config.Bind("Apps", "AppPanelVisible", true, "Whether the panel of the apps' toggles is shown.");
         ScreenCanvasKey = new Hotkey(config.Bind("Apps", "ScreenCanvasKey", Key.F1, "Shows or hides the screen canvas."));
         MinimapCanvasKey = new Hotkey(config.Bind("Apps", "MinimapCanvasKey", Key.F2, "Shows or hides the minimap canvas."));
         MatchPanelKey = new Hotkey(config.Bind("Apps", "MatchPanelKey", Key.F3, "Shows or hides the match panel."));

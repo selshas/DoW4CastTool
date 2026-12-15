@@ -18,7 +18,7 @@ public class ConfigWindow
     private const float TextInset = 8.0f;
     private const float FontSize = 16.0f;
 
-    private const int MaxRowCount = 5;
+    private const int MaxRowCount = 6;
     private const int MaxTitleLength = 64;
 
     private static readonly Color WindowColor = new Color(0.08f, 0.08f, 0.1f, 0.95f);
@@ -119,6 +119,7 @@ public class ConfigWindow
         GUI.Box(window, new GUIContent(""), windowStyle);
         GUI.Label(new Rect(window.x, window.y, window.width, HeaderHeight * scale), new GUIContent("DoW4 Cast Tool"), titleStyle);
         DrawOverlayRow();
+        DrawAppPanelRow();
         DrawHelpersRow();
         DrawTitleRows();
         DrawCloseButton();
@@ -145,6 +146,17 @@ public class ConfigWindow
     {
         if (DrawToggle("Toggle Overlay", core.Active))
             core.Toggle();
+
+        return;
+    }
+
+    /// <summary>
+    /// Draws the button showing and hiding the panel of the apps' toggles.
+    /// </summary>
+    private void DrawAppPanelRow()
+    {
+        if (DrawToggle("Toggle App Panel", ModConfig.AppPanelVisible.Value))
+            ModConfig.AppPanelVisible.Value = !ModConfig.AppPanelVisible.Value;
 
         return;
     }

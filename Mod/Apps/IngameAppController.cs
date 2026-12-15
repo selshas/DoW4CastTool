@@ -34,6 +34,9 @@ public class IngameAppController : UIElement
             toggles[i].onValueChanged.AddListener((Action<bool>)(active => SetAppActive(app, active)));
         }
 
+        ModConfig.AppPanelVisible.SettingChanged += OnAppPanelVisibleChanged;
+        ShowAppPanel();
+
         ModConfig.HelpersVisible.SettingChanged += OnHelpersVisibleChanged;
         ShowHelpers();
 
@@ -139,6 +142,16 @@ public class IngameAppController : UIElement
 
         return;
     }
+
+    /// <summary>
+    /// Shows or hides the panel of the toggles as changed in the configuration.
+    /// </summary>
+    private void OnAppPanelVisibleChanged(object sender, EventArgs arguments) => ShowAppPanel();
+
+    /// <summary>
+    /// Shows or hides the panel of the toggles, as configured. The hotkeys work either way.
+    /// </summary>
+    private void ShowAppPanel() => GameObject.SetActive(ModConfig.AppPanelVisible.Value);
 
     /// <summary>
     /// Shows or hides the helpers as changed in the configuration.
